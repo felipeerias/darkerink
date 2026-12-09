@@ -58,7 +58,11 @@ def render_cells(sheet, names, backing, rgb, selected, *, seal=False):
 
 
 class WetGroup:
-    """Strokes on the same wet patch share water, moving pigment and paper tooth."""
+    """Strokes on a wet patch share water, moving pigment and paper tooth.
+
+    With strokes=None the whole supplied backing accepts direct areal doses
+    for the species in paints, using the same transport and optical model.
+    """
     def __init__(self, strokes, ppm, backing, display, *, paper=PAPER, paints=PAINTS, elevation_um=None,
                  full_sheet=False, max_step_s=None):
         self.ppm = ppm
@@ -67,14 +71,16 @@ class WetGroup:
         if max_step_s is not None and (not isfinite(max_step_s) or max_step_s <= 0):
             raise ValueError('The maximum transport step must be positive and finite')
         self.max_step_s = max_step_s
-        x0,y0,x1,y1 = self.box = self.page if full_sheet else patch_bounds(strokes,ppm,size_mm=(w/ppm,h/ppm))
+        x0,y0,x1,y1 = self.box = self.page if full_sheet or strokes is None else patch_bounds(strokes,ppm,size_mm=(w/ppm,h/ppm))
         self.origin = np.array((x0,y0))/ppm
         if elevation_um is None:
             x,y = np.meshgrid((np.arange(x0,x1)+.5)/ppm,(np.arange(y0,y1)+.5)/ppm)
             z = 1.7*sine_grain(x,y) + .85*np.sin(.9*x+1.7*y)
         else:
             z = elevation_um[y0:y1,x0:x1]
-        self.names = tuple(n for n in paints if any(n in s.pigment_ug for s in strokes))
+        # A full sheet can also receive prescribed areal doses directly.
+        self.names = tuple(paints) if strokes is None else tuple(
+            n for n in paints if any(n in s.pigment_ug for s in strokes))
         self.sheet = PaintSheet(z.shape,spacing_mm=1./ppm,paper=paper,
                                 colourants=tuple(paints[n] for n in self.names),elevation_um=z)
         self.backing = backing[y0:y1,x0:x1]

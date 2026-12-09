@@ -4,6 +4,7 @@ The v1 painting model and the specialist benchmarks each generate their own figu
 
 | Output | What to look for | Evidence and replay |
 |---|---|---|
+| [After the Rain · film](after-the-rain.mp4) · [Dry hibiscus · PNG](after-the-rain.png) | Three pink and coral pulls open each petal. A darker charge gathers in the throat before the anthers and five stigma pads go on. | [Flower references and replay](#after-the-rain) |
 | [Five brush movements · HD grid](brush-movements.png) · [Animated grid](brush-movements.mp4) | Compare a fold, reversal, rounded bend, hook and press-and-lift stroke in carbon ink and ultramarine. Each pair shares the same handle path and timing. | [Sources and controls](../paint-brush.md#turns-and-changes-in-brush-pressure) · [Simulation and replay](../brush_movements_view.py) · [Turns in the poem](torinaku-turns.png) |
 | 鳥啼歌 · [Mixed-script film](torinaku-mixed.mp4) · [Dry sheet](torinaku-mixed.png) · [Hiragana film](torinaku-kana.mp4) · [Dry kana sheet](torinaku-kana.png) | Read each sheet down the rightmost column first. Follow the eleven strokes of 鳥 in the mixed text or the single turning stroke of ゑ in the kana text. | [Stroke data and attribution](../data/torinaku/README.md) · [Brush gestures and simulation](../torinaku_movie.py) |
 | [The Last Pool · MP4](the-last-pool.mp4) · [Dry landscape · HD PNG](the-last-pool.png) | A grey heron stands in a tidal channel. Watch the reflected sky develop, then the hills, sedges and broken reflections. | [Salt grass with two brush loads](salt-grass-soft-load.png) · [Brush paths and pigment loads](../saltmarsh_strokes.py) · [Simulation and rendering](../saltmarsh_movie.py) |
@@ -26,6 +27,16 @@ The v1 painting model and the specialist benchmarks each generate their own figu
 | [Fifty-microlitre ink drops on three Xuan papers · PNG](finite-drops.png) | The same dose leaves different dry stain areas and contours. Qianlong sets the model coefficients, while Bamboo and Jingpi supply the two cross-paper checks. | [Drop comparison](../finite-ink-drops.md) · [Source observations](../../studies/reference/marks/README.md) |
 | [From an ink bath to a dry strip · MP4, 15 s](strip-immersion.mp4) | Four synchronised views show the stock strip's water, mobile solids, deposited solids and tone if dried. The timer marks 60 s withdrawal and advances faster through drying. | [Model and optical assumptions](../japanese-ink.md) |
 | [Clean water on a dry ink stroke · MP4, 7.5 s](rewetting.mp4) | Both formulations develop a water halo. Only the formulation allowed to release ink shows a visible extension beyond the original stroke. The photographs provide a qualitative endpoint and the dose and elapsed time are assumed. | [Rewetting comparison](../finite-ink-drops.md#clean-water-on-a-dry-stroke) |
+
+## After the Rain
+
+One open Chinese hibiscus leans out from a leafy branch. The ruffled margins and colour differ on each of its five petals. The column crosses the face of the flower, with short gold anthers along its sides and five carmine stigma pads near the tip. Gabriel De Aza’s frontal photograph shows the petal overlap and dark eye. The oblique view from I.E.S. Universidad Laboral shows the depth of the cup. Giuliano Maiolini’s pale flower in the NC State collection shows how much light a fold can catch beside the red throat. The composition, silhouettes and brushwork were drawn for this painting. [Frontal flower](https://commons.wikimedia.org/wiki/File:Hibiscus_rosa_-sinensis.jpg) · [Oblique flower](https://unilaboralbiodiversidad.wordpress.com/2016/10/12/hibiscus-rosa-sinensis/) · [NC State flower gallery](https://plants.ces.ncsu.edu/plants/hibiscus-rosa-sinensis/)
+
+The paper is 80 × 60 mm with 0.5 µm RMS cold-press relief. The broad washes use prescribed brush loads. Each petal receives three overlapping curved pulls from lip to throat, with more carmine at the base and diluted paint over the folded edge. On the supporting leaves, the flower’s silhouette guides the negative painting. A narrow reserve in the petal washes leaves light for the projecting column. Short strokes of fresh water open two petal folds while they are still wet. The existing pressure-driven brush paints those accents, the stems and the pollen. All marks pass through the reference sheet’s water and pigment transport and spectral colour calculation. The film compresses drying between passes. Its final hold and the PNG come from the same dry sheet, simulated at 960 × 720 cells and exported at 1920 × 1440. [Brush paths](../hibiscus_strokes.py) · [Wash and film replay](../hibiscus_movie.py)
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 -m reference.hibiscus_movie
+```
 
 ## Regenerate the gallery
 

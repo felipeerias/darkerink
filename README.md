@@ -3,6 +3,8 @@ Physically grounded ink and watercolour simulation on paper.
 
 The [research baseline](studies/reference/research-baseline.md) summarises the measured brush, ink, wash, colour and paper comparisons, including the cases the CPU model misses. It also gives the commands for reproducing a painting and checking its physical and spatial checkpoints.
 
+*After the Rain* paints a single coral hibiscus in flowing washes. Pale folds open around a carmine throat, and a few touches of gold pick out the pollen. [Watch the painting](reference/gallery/after-the-rain.mp4) · [View the dry watercolour](reference/gallery/after-the-rain.png) · [Flower references and replay](reference/gallery/README.md#after-the-rain)
+
 *The Last Pool* follows a grey heron in a saltmarsh at low tide. Sky washes mingle over the water, then the hills, banks and reeds take shape. [Watch the landscape develop](reference/gallery/the-last-pool.mp4) · [View the dry painting in HD](reference/gallery/the-last-pool.png)
 
 *Switchwater* layers seven fluid washes and eight slower-flowing foreground strokes on generated cold-pressed paper at 0.5 µm RMS. The blue and vermilion zigzags cross with the same brush. [Watch the painting](reference/gallery/switchwater.mp4) · [View the dry painting in HD](reference/gallery/switchwater.png)
