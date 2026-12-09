@@ -1,0 +1,254 @@
+[
+  {
+    "geometry": "grid",
+    "surface_share": 1.0,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.36,
+    "source_connected_fraction": 0.36,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 3600.0,
+    "diameter_mm": [
+      62.31677632421503,
+      54.68202166470241,
+      46.46007873092587
+    ],
+    "edge_peak_ug_mm2": 0.006179063071934196,
+    "water_error_ug": -9.313225746154785e-10,
+    "pigment_error_ug": -5.4001247917767614e-12,
+    "capacity_ug_mm2": 320.0,
+    "infiltration_per_s": 0.0005
+  },
+  {
+    "geometry": "islands",
+    "surface_share": 0.5,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.36,
+    "source_connected_fraction": 0.0225,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 3887.5,
+    "diameter_mm": [
+      59.8911890843185,
+      53.50513563075481,
+      46.58836267154838
+    ],
+    "edge_peak_ug_mm2": 0.0030630332311762545,
+    "water_error_ug": 3.958120942115784e-09,
+    "pigment_error_ug": -4.149569576838985e-12,
+    "capacity_ug_mm2": 320.0,
+    "infiltration_per_s": 0.0005
+  },
+  {
+    "geometry": "internal",
+    "surface_share": 0.0,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.0,
+    "source_connected_fraction": 0.0,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 4317.5,
+    "diameter_mm": [
+      37.71534573464513,
+      37.60970030097581,
+      37.50375727276702
+    ],
+    "edge_peak_ug_mm2": 0.0,
+    "water_error_ug": -2.561137080192566e-09,
+    "pigment_error_ug": -1.8758328224066645e-12,
+    "capacity_ug_mm2": 320.0,
+    "infiltration_per_s": 0.0005
+  },
+  {
+    "geometry": "grid",
+    "surface_share": 1.0,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.36,
+    "source_connected_fraction": 0.36,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 4365.0,
+    "diameter_mm": [
+      35.17711873561401,
+      32.47154905426913,
+      29.887407349973714
+    ],
+    "edge_peak_ug_mm2": 1.1716494060333901e-07,
+    "water_error_ug": 1.862645149230957e-09,
+    "pigment_error_ug": -6.252776074688882e-13,
+    "capacity_ug_mm2": 320.0,
+    "infiltration_per_s": 0.05
+  },
+  {
+    "geometry": "islands",
+    "surface_share": 0.5,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.36,
+    "source_connected_fraction": 0.0225,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 4355.0,
+    "diameter_mm": [
+      37.71534573464513,
+      35.06382659358347,
+      32.194666745999534
+    ],
+    "edge_peak_ug_mm2": 7.418422198133418e-08,
+    "water_error_ug": 3.725290298461914e-09,
+    "pigment_error_ug": -6.821210263296962e-13,
+    "capacity_ug_mm2": 320.0,
+    "infiltration_per_s": 0.05
+  },
+  {
+    "geometry": "internal",
+    "surface_share": 0.0,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.0,
+    "source_connected_fraction": 0.0,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 4377.5,
+    "diameter_mm": [
+      35.514826819277474,
+      35.346376098143054,
+      35.2900471761385
+    ],
+    "edge_peak_ug_mm2": 0.0,
+    "water_error_ug": 4.6566128730773926e-09,
+    "pigment_error_ug": -1.1937117960769683e-12,
+    "capacity_ug_mm2": 320.0,
+    "infiltration_per_s": 0.05
+  },
+  {
+    "geometry": "grid",
+    "surface_share": 1.0,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.36,
+    "source_connected_fraction": 0.36,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 4625.0,
+    "diameter_mm": [
+      61.33534843248774,
+      54.2436817556793,
+      46.02988355308817
+    ],
+    "edge_peak_ug_mm2": 0.005644945667378924,
+    "water_error_ug": 1.1641532182693481e-09,
+    "pigment_error_ug": -5.172751116333529e-12,
+    "capacity_ug_mm2": 640.0,
+    "infiltration_per_s": 0.0005
+  },
+  {
+    "geometry": "islands",
+    "surface_share": 0.5,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.36,
+    "source_connected_fraction": 0.0225,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 5267.5,
+    "diameter_mm": [
+      57.29372305296926,
+      51.53540640031864,
+      45.179222493902635
+    ],
+    "edge_peak_ug_mm2": 0.0019011962152292795,
+    "water_error_ug": 4.889443516731262e-09,
+    "pigment_error_ug": -3.751665644813329e-12,
+    "capacity_ug_mm2": 640.0,
+    "infiltration_per_s": 0.0005
+  },
+  {
+    "geometry": "internal",
+    "surface_share": 0.0,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.0,
+    "source_connected_fraction": 0.0,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 6100.0,
+    "diameter_mm": [
+      33.52658326740902,
+      33.46719157636645,
+      33.348090872711424
+    ],
+    "edge_peak_ug_mm2": 0.0,
+    "water_error_ug": -1.1641532182693481e-09,
+    "pigment_error_ug": -2.2737367544323206e-12,
+    "capacity_ug_mm2": 640.0,
+    "infiltration_per_s": 0.0005
+  },
+  {
+    "geometry": "grid",
+    "surface_share": 1.0,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.36,
+    "source_connected_fraction": 0.36,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 7320.0,
+    "diameter_mm": [
+      26.5379091712523,
+      25.07313353398387,
+      23.517300594335573
+    ],
+    "edge_peak_ug_mm2": 3.637452365622083e-12,
+    "water_error_ug": -5.587935447692871e-09,
+    "pigment_error_ug": -2.2737367544323206e-13,
+    "capacity_ug_mm2": 640.0,
+    "infiltration_per_s": 0.05
+  },
+  {
+    "geometry": "islands",
+    "surface_share": 0.5,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.36,
+    "source_connected_fraction": 0.0225,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 7282.5,
+    "diameter_mm": [
+      27.02079387127754,
+      25.544769849751454,
+      24.01950600466464
+    ],
+    "edge_peak_ug_mm2": 5.283181237662034e-13,
+    "water_error_ug": -6.984919309616089e-10,
+    "pigment_error_ug": -2.8421709430404007e-13,
+    "capacity_ug_mm2": 640.0,
+    "infiltration_per_s": 0.05
+  },
+  {
+    "geometry": "internal",
+    "surface_share": 0.0,
+    "advancing": true,
+    "spacing_mm": 0.625,
+    "dt_s": 2.5,
+    "initially_wet_fraction": 0.0,
+    "source_connected_fraction": 0.0,
+    "input_water_ug": 1770875.0,
+    "dry_time_s": 7290.0,
+    "diameter_mm": [
+      22.78690417404937,
+      22.523462902169737,
+      21.941825422078796
+    ],
+    "edge_peak_ug_mm2": 0.0,
+    "water_error_ug": 1.862645149230957e-09,
+    "pigment_error_ug": -2.8421709430404007e-13,
+    "capacity_ug_mm2": 640.0,
+    "infiltration_per_s": 0.05
+  }
+]

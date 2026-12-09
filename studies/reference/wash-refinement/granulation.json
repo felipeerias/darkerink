@@ -1,0 +1,411 @@
+{
+  "controls": [
+    {
+      "target_rms_um": 0.0,
+      "spacing_mm": 0.125,
+      "early_step_s": 0.25,
+      "valley_area": 0.25,
+      "water_error_ug": 7.958078640513122e-13,
+      "rows": [
+        {
+          "capture_per_s": 0.005,
+          "passage": 0.0,
+          "valley_fraction": 0.25,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.760000000000012,
+          "pigment_error_ug": -1.0658141036401503e-14
+        },
+        {
+          "capture_per_s": 0.005,
+          "passage": 1.0,
+          "valley_fraction": 0.25,
+          "pore_retained_fraction": 0.9065121099564084,
+          "dry_mass_ug": 5.7600000000000255,
+          "pigment_error_ug": -2.398081733190338e-14
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 0.0,
+          "valley_fraction": 0.25,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.7600000000000025,
+          "pigment_error_ug": -8.881784197001252e-16
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 1.0,
+          "valley_fraction": 0.25,
+          "pore_retained_fraction": 0.11843549499699885,
+          "dry_mass_ug": 5.759999999999998,
+          "pigment_error_ug": 3.552713678800501e-15
+        }
+      ]
+    },
+    {
+      "target_rms_um": 0.5,
+      "spacing_mm": 0.125,
+      "early_step_s": 0.25,
+      "valley_area": 0.25,
+      "water_error_ug": 9.094947017729282e-13,
+      "rows": [
+        {
+          "capture_per_s": 0.005,
+          "passage": 0.0,
+          "valley_fraction": 0.2711481282442529,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.760000000000009,
+          "pigment_error_ug": -7.105427357601002e-15
+        },
+        {
+          "capture_per_s": 0.005,
+          "passage": 1.0,
+          "valley_fraction": 0.25484072851179734,
+          "pore_retained_fraction": 0.9055448273852603,
+          "dry_mass_ug": 5.760000000000028,
+          "pigment_error_ug": -2.6645352591003757e-14
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 0.0,
+          "valley_fraction": 0.2549599513999213,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.76,
+          "pigment_error_ug": 1.7763568394002505e-15
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 1.0,
+          "valley_fraction": 0.25489328827385976,
+          "pore_retained_fraction": 0.1184346684710806,
+          "dry_mass_ug": 5.76,
+          "pigment_error_ug": 1.7763568394002505e-15
+        }
+      ]
+    },
+    {
+      "target_rms_um": 6.5,
+      "spacing_mm": 0.125,
+      "early_step_s": 0.25,
+      "valley_area": 0.25,
+      "water_error_ug": 1.1368683772161603e-13,
+      "rows": [
+        {
+          "capture_per_s": 0.005,
+          "passage": 0.0,
+          "valley_fraction": 0.44813548945414455,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.760000000000009,
+          "pigment_error_ug": -7.105427357601002e-15
+        },
+        {
+          "capture_per_s": 0.005,
+          "passage": 1.0,
+          "valley_fraction": 0.2742422783273138,
+          "pore_retained_fraction": 0.9186999231193601,
+          "dry_mass_ug": 5.760000000000028,
+          "pigment_error_ug": -2.6645352591003757e-14
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 0.0,
+          "valley_fraction": 0.3128299464502208,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.76,
+          "pigment_error_ug": 1.7763568394002505e-15
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 1.0,
+          "valley_fraction": 0.3119224724049717,
+          "pore_retained_fraction": 0.11830701099100015,
+          "dry_mass_ug": 5.76,
+          "pigment_error_ug": 1.7763568394002505e-15
+        }
+      ]
+    },
+    {
+      "target_rms_um": 26.0,
+      "spacing_mm": 0.125,
+      "early_step_s": 0.25,
+      "valley_area": 0.25,
+      "water_error_ug": -1.1368683772161603e-13,
+      "rows": [
+        {
+          "capture_per_s": 0.005,
+          "passage": 0.0,
+          "valley_fraction": 0.6757760193202045,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.760000000000009,
+          "pigment_error_ug": -7.105427357601002e-15
+        },
+        {
+          "capture_per_s": 0.005,
+          "passage": 1.0,
+          "valley_fraction": 0.28315405419677137,
+          "pore_retained_fraction": 0.9257378030040414,
+          "dry_mass_ug": 5.760000000000028,
+          "pigment_error_ug": -2.6645352591003757e-14
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 0.0,
+          "valley_fraction": 0.4509815146083171,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.76,
+          "pigment_error_ug": 1.7763568394002505e-15
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 1.0,
+          "valley_fraction": 0.447453741207306,
+          "pore_retained_fraction": 0.11744085557563325,
+          "dry_mass_ug": 5.76,
+          "pigment_error_ug": 1.7763568394002505e-15
+        }
+      ]
+    },
+    {
+      "target_rms_um": 0.0,
+      "spacing_mm": 0.0625,
+      "early_step_s": 0.125,
+      "valley_area": 0.25,
+      "water_error_ug": -7.958078640513122e-13,
+      "rows": [
+        {
+          "capture_per_s": 0.005,
+          "passage": 0.0,
+          "valley_fraction": 0.25,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.760000000000005,
+          "pigment_error_ug": -3.552713678800501e-15
+        },
+        {
+          "capture_per_s": 0.005,
+          "passage": 1.0,
+          "valley_fraction": 0.25,
+          "pore_retained_fraction": 0.9036729800444327,
+          "dry_mass_ug": 5.75999999999994,
+          "pigment_error_ug": 6.128431095930864e-14
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 0.0,
+          "valley_fraction": 0.25,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.759999999999995,
+          "pigment_error_ug": 6.217248937900877e-15
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 1.0,
+          "valley_fraction": 0.25,
+          "pore_retained_fraction": 0.11154085779998303,
+          "dry_mass_ug": 5.759999999999995,
+          "pigment_error_ug": 6.217248937900877e-15
+        }
+      ]
+    },
+    {
+      "target_rms_um": 0.5,
+      "spacing_mm": 0.0625,
+      "early_step_s": 0.125,
+      "valley_area": 0.25,
+      "water_error_ug": -9.094947017729282e-13,
+      "rows": [
+        {
+          "capture_per_s": 0.005,
+          "passage": 0.0,
+          "valley_fraction": 0.2719949265393716,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.760000000000011,
+          "pigment_error_ug": -9.769962616701378e-15
+        },
+        {
+          "capture_per_s": 0.005,
+          "passage": 1.0,
+          "valley_fraction": 0.25528420217635095,
+          "pore_retained_fraction": 0.9048838698160381,
+          "dry_mass_ug": 5.759999999999955,
+          "pigment_error_ug": 4.618527782440651e-14
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 0.0,
+          "valley_fraction": 0.2549156510027132,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.759999999999998,
+          "pigment_error_ug": 3.552713678800501e-15
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 1.0,
+          "valley_fraction": 0.2548462846154631,
+          "pore_retained_fraction": 0.11154007494306839,
+          "dry_mass_ug": 5.759999999999996,
+          "pigment_error_ug": 5.329070518200751e-15
+        }
+      ]
+    },
+    {
+      "target_rms_um": 6.5,
+      "spacing_mm": 0.0625,
+      "early_step_s": 0.125,
+      "valley_area": 0.25,
+      "water_error_ug": -1.5916157281026244e-12,
+      "rows": [
+        {
+          "capture_per_s": 0.005,
+          "passage": 0.0,
+          "valley_fraction": 0.4586700700435507,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.760000000000011,
+          "pigment_error_ug": -9.769962616701378e-15
+        },
+        {
+          "capture_per_s": 0.005,
+          "passage": 1.0,
+          "valley_fraction": 0.27645218529191096,
+          "pore_retained_fraction": 0.9236224585600248,
+          "dry_mass_ug": 5.759999999999954,
+          "pigment_error_ug": 4.796163466380676e-14
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 0.0,
+          "valley_fraction": 0.3132051058086172,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.759999999999997,
+          "pigment_error_ug": 4.440892098500626e-15
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 1.0,
+          "valley_fraction": 0.3122472415590939,
+          "pore_retained_fraction": 0.11141572762346137,
+          "dry_mass_ug": 5.759999999999996,
+          "pigment_error_ug": 5.329070518200751e-15
+        }
+      ]
+    },
+    {
+      "target_rms_um": 26.0,
+      "spacing_mm": 0.0625,
+      "early_step_s": 0.125,
+      "valley_area": 0.25,
+      "water_error_ug": -1.0231815394945443e-12,
+      "rows": [
+        {
+          "capture_per_s": 0.005,
+          "passage": 0.0,
+          "valley_fraction": 0.7008912120157278,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.760000000000011,
+          "pigment_error_ug": -9.769962616701378e-15
+        },
+        {
+          "capture_per_s": 0.005,
+          "passage": 1.0,
+          "valley_fraction": 0.28478164080350155,
+          "pore_retained_fraction": 0.9327185056651658,
+          "dry_mass_ug": 5.759999999999953,
+          "pigment_error_ug": 4.884981308350689e-14
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 0.0,
+          "valley_fraction": 0.46681968567314047,
+          "pore_retained_fraction": 0.0,
+          "dry_mass_ug": 5.759999999999998,
+          "pigment_error_ug": 3.552713678800501e-15
+        },
+        {
+          "capture_per_s": 1.0,
+          "passage": 1.0,
+          "valley_fraction": 0.46282992384192706,
+          "pore_retained_fraction": 0.11045722579866396,
+          "dry_mass_ug": 5.759999999999997,
+          "pigment_error_ug": 4.440892098500626e-15
+        }
+      ]
+    }
+  ],
+  "particle_scales": {
+    "film_height_um": 20.0,
+    "temperature_k": 295.15,
+    "viscosity_pa_s": 0.001,
+    "rows": [
+      {
+        "paint": "Ultramarine",
+        "diameter_nm": 1669,
+        "assumed_excess_density_kg_m3": 500,
+        "diffusion_um2_s": 0.25905895310283195,
+        "settling_um_s": 0.7588061605736112,
+        "settling_time_s": 26.35719244145464,
+        "settling_peclet_over_film": 58.58173604773331
+      },
+      {
+        "paint": "Ultramarine",
+        "diameter_nm": 1669,
+        "assumed_excess_density_kg_m3": 1500,
+        "diffusion_um2_s": 0.25905895310283195,
+        "settling_um_s": 2.2764184817208335,
+        "settling_time_s": 8.785730813818214,
+        "settling_peclet_over_film": 175.74520814319993
+      },
+      {
+        "paint": "Ultramarine",
+        "diameter_nm": 3810,
+        "assumed_excess_density_kg_m3": 500,
+        "diffusion_um2_s": 0.113482780243734,
+        "settling_um_s": 3.95428644625,
+        "settling_time_s": 5.057802531975589,
+        "settling_peclet_over_film": 696.8962934741525
+      },
+      {
+        "paint": "Ultramarine",
+        "diameter_nm": 3810,
+        "assumed_excess_density_kg_m3": 1500,
+        "diffusion_um2_s": 0.113482780243734,
+        "settling_um_s": 11.86285933875,
+        "settling_time_s": 1.685934177325196,
+        "settling_peclet_over_film": 2090.6888804224577
+      },
+      {
+        "paint": "Permanent Rose",
+        "diameter_nm": 99,
+        "assumed_excess_density_kg_m3": 500,
+        "diffusion_um2_s": 4.36736760331946,
+        "settling_um_s": 0.0026698604624999997,
+        "settling_time_s": 7491.02819451187,
+        "settling_peclet_over_film": 0.012226405949756766
+      },
+      {
+        "paint": "Permanent Rose",
+        "diameter_nm": 99,
+        "assumed_excess_density_kg_m3": 1500,
+        "diffusion_um2_s": 4.36736760331946,
+        "settling_um_s": 0.008009581387499999,
+        "settling_time_s": 2497.0093981706236,
+        "settling_peclet_over_film": 0.0366792178492703
+      },
+      {
+        "paint": "Permanent Rose",
+        "diameter_nm": 272,
+        "assumed_excess_density_kg_m3": 500,
+        "diffusion_um2_s": 1.5895933556199506,
+        "settling_um_s": 0.020153755377777777,
+        "settling_time_s": 992.3708820070669,
+        "settling_peclet_over_film": 0.25357120808947636
+      },
+      {
+        "paint": "Permanent Rose",
+        "diameter_nm": 272,
+        "assumed_excess_density_kg_m3": 1500,
+        "diffusion_um2_s": 1.5895933556199506,
+        "settling_um_s": 0.06046126613333332,
+        "settling_time_s": 330.79029400235567,
+        "settling_peclet_over_film": 0.760713624268429
+      }
+    ]
+  }
+}

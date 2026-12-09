@@ -1,0 +1,14 @@
+figure,series,speed_mm_s,frequency_hz,time_s,peak_excess_kg_kg
+3.6a,experiment,.05,30,600,0.2759
+3.6a,experiment,.05,100,600,0.4831
+3.6a,experiment,.05,300,600,0.8802
+3.6a,experiment,.05,500,600,1.1259
+3.6a,experiment,.05,1000,600,1.1259
+3.6a,author_simulation,.05,10,600,0.1800
+3.6a,author_simulation,.05,20,600,0.2768
+3.6a,author_simulation,.05,30,600,0.3464
+3.6a,author_simulation,.05,50,600,0.4474
+3.6a,author_simulation,.05,100,600,0.6063
+3.6a,author_simulation,.05,300,600,0.8803
+3.6a,author_simulation,.05,500,600,0.9890
+3.6a,author_simulation,.05,1000,600,1.0554

@@ -1,0 +1,447 @@
+{
+  "period_mm": 18.75,
+  "cutoffs_ug_mm2": [
+    0.0125,
+    0.025,
+    0.05
+  ],
+  "measured_ratios": {
+    "I": 6.531021897810218,
+    "II": 3.4593326381647547,
+    "III": 1.0
+  },
+  "runs": [
+    {
+      "geometry": "grid",
+      "surface_share": 1.0,
+      "advancing": true,
+      "spacing_mm": 0.9375,
+      "dt_s": 5.0,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.36,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 3605.0,
+      "diameter_mm": [
+        62.51200854318466,
+        54.886288426266184,
+        46.64171017863029
+      ],
+      "edge_peak_ug_mm2": 0.0065365563671335,
+      "water_error_ug": 6.752088665962219e-09,
+      "pigment_error_ug": -1.5347723092418164e-12,
+      "ratio_to_internal": [
+        1.6517036659158928,
+        1.4547687793109465,
+        1.2362450755382013
+      ]
+    },
+    {
+      "geometry": "grid",
+      "surface_share": 1.0,
+      "advancing": false,
+      "spacing_mm": 0.9375,
+      "dt_s": 5.0,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.36,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 6325.0,
+      "diameter_mm": [
+        44.83111102496057,
+        40.69651246175814,
+        35.779918578658524
+      ],
+      "edge_peak_ug_mm2": 0.047360341635349246,
+      "water_error_ug": -8.381903171539307e-09,
+      "pigment_error_ug": -3.069544618483633e-12,
+      "ratio_to_internal": [
+        1.1845357740482134,
+        1.0786667755051216,
+        0.9483517644747598
+      ]
+    },
+    {
+      "geometry": "grid",
+      "surface_share": 0.5,
+      "advancing": true,
+      "spacing_mm": 0.9375,
+      "dt_s": 5.0,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.36,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 3890.0,
+      "diameter_mm": [
+        59.87873121853956,
+        53.649023047745196,
+        47.40325782874736
+      ],
+      "edge_peak_ug_mm2": 0.003131921699972477,
+      "water_error_ug": -1.1641532182693481e-09,
+      "pigment_error_ug": -1.1937117960769683e-12,
+      "ratio_to_internal": [
+        1.5821267332296738,
+        1.4219748867741486,
+        1.256430002905557
+      ]
+    },
+    {
+      "geometry": "grid",
+      "surface_share": 0.5,
+      "advancing": false,
+      "spacing_mm": 0.9375,
+      "dt_s": 5.0,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.36,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 5145.0,
+      "diameter_mm": [
+        42.52526356040208,
+        38.781622093698076,
+        35.65459448579543
+      ],
+      "edge_peak_ug_mm2": 0.045344997492089305,
+      "water_error_ug": 5.122274160385132e-09,
+      "pigment_error_ug": -2.3874235921539366e-12,
+      "ratio_to_internal": [
+        1.1236102527122116,
+        1.0279123375000931,
+        0.9450300318012593
+      ]
+    },
+    {
+      "geometry": "islands",
+      "surface_share": 1.0,
+      "advancing": true,
+      "spacing_mm": 0.9375,
+      "dt_s": 5.0,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.0225,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 3610.0,
+      "diameter_mm": [
+        62.79777921470527,
+        55.13040952013724,
+        46.73758224316127
+      ],
+      "edge_peak_ug_mm2": 0.007056014110991681,
+      "water_error_ug": 6.984919309616089e-09,
+      "pigment_error_ug": -1.6484591469634324e-12,
+      "ratio_to_internal": [
+        1.6592543506045117,
+        1.4612392431720973,
+        1.2387861780664788
+      ]
+    },
+    {
+      "geometry": "islands",
+      "surface_share": 1.0,
+      "advancing": false,
+      "spacing_mm": 0.9375,
+      "dt_s": 5.0,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.0225,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 8255.0,
+      "diameter_mm": [
+        12.694265629824516,
+        12.694265629824516,
+        12.694265629824516
+      ],
+      "edge_peak_ug_mm2": 0.0,
+      "water_error_ug": -6.752088665962219e-09,
+      "pigment_error_ug": -3.865352482534945e-12,
+      "ratio_to_internal": [
+        0.3354101966249684,
+        0.33646329245522655,
+        0.33646329245522655
+      ]
+    },
+    {
+      "geometry": "islands",
+      "surface_share": 0.5,
+      "advancing": true,
+      "spacing_mm": 0.9375,
+      "dt_s": 5.0,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.0225,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 3890.0,
+      "diameter_mm": [
+        60.10257772332949,
+        54.394759526242666,
+        46.83325804901024
+      ],
+      "edge_peak_ug_mm2": 0.003575349975863433,
+      "water_error_ug": -2.3283064365386963e-09,
+      "pigment_error_ug": -1.2505552149377763e-12,
+      "ratio_to_internal": [
+        1.5880412463157245,
+        1.4417407368182598,
+        1.24132207873084
+      ]
+    },
+    {
+      "geometry": "islands",
+      "surface_share": 0.5,
+      "advancing": false,
+      "spacing_mm": 0.9375,
+      "dt_s": 5.0,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.0225,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 7090.0,
+      "diameter_mm": [
+        12.694265629824516,
+        12.694265629824516,
+        12.694265629824516
+      ],
+      "edge_peak_ug_mm2": 0.0,
+      "water_error_ug": 5.587935447692871e-09,
+      "pigment_error_ug": -4.206412995699793e-12,
+      "ratio_to_internal": [
+        0.3354101966249684,
+        0.33646329245522655,
+        0.33646329245522655
+      ]
+    },
+    {
+      "geometry": "internal",
+      "surface_share": 0.0,
+      "advancing": true,
+      "spacing_mm": 0.9375,
+      "dt_s": 5.0,
+      "initially_wet_fraction": 0.0,
+      "source_connected_fraction": 0.0,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 4330.0,
+      "diameter_mm": [
+        37.8469878303024,
+        37.728530613822464,
+        37.728530613822464
+      ],
+      "edge_peak_ug_mm2": 0.0,
+      "water_error_ug": -1.3969838619232178e-09,
+      "pigment_error_ug": -6.821210263296962e-13,
+      "ratio_to_internal": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "geometry": "grid",
+      "surface_share": 1.0,
+      "advancing": true,
+      "spacing_mm": 0.625,
+      "dt_s": 2.5,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.36,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 3600.0,
+      "diameter_mm": [
+        62.31677632421503,
+        54.68202166470241,
+        46.46007873092587
+      ],
+      "edge_peak_ug_mm2": 0.006179063071934196,
+      "water_error_ug": -9.313225746154785e-10,
+      "pigment_error_ug": -5.4001247917767614e-12,
+      "ratio_to_internal": [
+        1.6522923258521567,
+        1.4539339911539697,
+        1.2388113114379182
+      ]
+    },
+    {
+      "geometry": "grid",
+      "surface_share": 1.0,
+      "advancing": false,
+      "spacing_mm": 0.625,
+      "dt_s": 2.5,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.36,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 6305.0,
+      "diameter_mm": [
+        44.60310290381928,
+        40.6108741323031,
+        35.84935376637988
+      ],
+      "edge_peak_ug_mm2": 0.045007896661525826,
+      "water_error_ug": -3.4691765904426575e-08,
+      "pigment_error_ug": -1.0061285138363019e-11,
+      "ratio_to_internal": [
+        1.1826247919781652,
+        1.0797978661704313,
+        0.9558869930190043
+      ]
+    },
+    {
+      "geometry": "grid",
+      "surface_share": 0.5,
+      "advancing": true,
+      "spacing_mm": 0.625,
+      "dt_s": 2.5,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.36,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 3885.0,
+      "diameter_mm": [
+        59.25669525011449,
+        53.430719550749764,
+        46.63104555972362
+      ],
+      "edge_peak_ug_mm2": 0.002734169014861972,
+      "water_error_ug": 1.6298145055770874e-09,
+      "pigment_error_ug": -4.149569576838985e-12,
+      "ratio_to_internal": [
+        1.5711560929874118,
+        1.4206632630189682,
+        1.243369970122548
+      ]
+    },
+    {
+      "geometry": "grid",
+      "surface_share": 0.5,
+      "advancing": false,
+      "spacing_mm": 0.625,
+      "dt_s": 2.5,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.36,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 5132.5,
+      "diameter_mm": [
+        42.26717681850215,
+        39.16447068515214,
+        35.346376098143054
+      ],
+      "edge_peak_ug_mm2": 0.040127692784551854,
+      "water_error_ug": -1.1641532182693481e-08,
+      "pigment_error_ug": -8.412825991399586e-12,
+      "ratio_to_internal": [
+        1.1206890986995706,
+        1.0413396111038935,
+        0.9424755989397754
+      ]
+    },
+    {
+      "geometry": "islands",
+      "surface_share": 1.0,
+      "advancing": true,
+      "spacing_mm": 0.625,
+      "dt_s": 2.5,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.0225,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 3602.5,
+      "diameter_mm": [
+        62.44434406534699,
+        54.79105870551212,
+        46.52426491681278
+      ],
+      "edge_peak_ug_mm2": 0.006551805841231065,
+      "water_error_ug": 1.3969838619232178e-09,
+      "pigment_error_ug": -5.172751116333529e-12,
+      "ratio_to_internal": [
+        1.6556747087694312,
+        1.4568331645038535,
+        1.240522771583633
+      ]
+    },
+    {
+      "geometry": "islands",
+      "surface_share": 1.0,
+      "advancing": false,
+      "spacing_mm": 0.625,
+      "dt_s": 2.5,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.0225,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 8227.5,
+      "diameter_mm": [
+        12.694265629824516,
+        12.694265629824516,
+        12.694265629824516
+      ],
+      "edge_peak_ug_mm2": 0.0,
+      "water_error_ug": -3.003515303134918e-08,
+      "pigment_error_ug": -1.3585577107733116e-11,
+      "ratio_to_internal": [
+        0.33658091640304455,
+        0.33752637027780713,
+        0.33847983650007063
+      ]
+    },
+    {
+      "geometry": "islands",
+      "surface_share": 0.5,
+      "advancing": true,
+      "spacing_mm": 0.625,
+      "dt_s": 2.5,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.0225,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 3887.5,
+      "diameter_mm": [
+        59.8911890843185,
+        53.50513563075481,
+        46.58836267154838
+      ],
+      "edge_peak_ug_mm2": 0.0030630332311762545,
+      "water_error_ug": 3.958120942115784e-09,
+      "pigment_error_ug": -4.149569576838985e-12,
+      "ratio_to_internal": [
+        1.5879793202930323,
+        1.4226419036199174,
+        1.2422318738015634
+      ]
+    },
+    {
+      "geometry": "islands",
+      "surface_share": 0.5,
+      "advancing": false,
+      "spacing_mm": 0.625,
+      "dt_s": 2.5,
+      "initially_wet_fraction": 0.36,
+      "source_connected_fraction": 0.0225,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 7077.5,
+      "diameter_mm": [
+        12.694265629824516,
+        12.694265629824516,
+        12.694265629824516
+      ],
+      "edge_peak_ug_mm2": 0.0,
+      "water_error_ug": -1.234002411365509e-08,
+      "pigment_error_ug": -1.3301360013429075e-11,
+      "ratio_to_internal": [
+        0.33658091640304455,
+        0.33752637027780713,
+        0.33847983650007063
+      ]
+    },
+    {
+      "geometry": "internal",
+      "surface_share": 0.0,
+      "advancing": true,
+      "spacing_mm": 0.625,
+      "dt_s": 2.5,
+      "initially_wet_fraction": 0.0,
+      "source_connected_fraction": 0.0,
+      "input_water_ug": 1770875.0,
+      "dry_time_s": 4317.5,
+      "diameter_mm": [
+        37.71534573464513,
+        37.60970030097581,
+        37.50375727276702
+      ],
+      "edge_peak_ug_mm2": 0.0,
+      "water_error_ug": -2.561137080192566e-09,
+      "pigment_error_ug": -1.8758328224066645e-12,
+      "ratio_to_internal": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ]
+}

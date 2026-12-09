@@ -1,0 +1,45 @@
+Terschelling cold-pressed paper, relative surface height
+
+Santiago E. Montesdeoca, Yee Xin Chiew and Amir Semmo. Substrate profiles for
+MNPR, version 1.2. Nanyang Technological University.
+https://doi.org/10.21979/N9/HI7GT7
+
+The source file is coldPress_Terschelling_4k.jpg from the light archive
+seamless_substrates_light.zip (publisher MD5 323b6e9dd5eee7f76f5fbbbba4b79545).
+The PNG contains the blue channel of the central 960 by 960 pixels of the
+4096 by 4096 JPEG. Its crop starts at x=1568, y=1568, measured from the top
+left. Each value is an 8-bit relative elevation. The crop preserves the
+source orientation, sample ordering and decoded blue values.
+
+The authors reconstructed relief from scans taken in two directions, rescaled
+the vertical range and blended the data to make a seamless texture. Their
+Terschelling reconstruction tutorial describes resizing at several stages.
+The simulation assigns this crop a 48 by 48 mm extent and selects its RMS
+height independently. These two model choices set its lateral and vertical
+scales. The raw scanner pitch applies to the original scans.
+https://mnpr.artineering.io/substrates/extraction-tutorial
+
+Recreate the crop with Python and Pillow:
+python3 -m studies.reference.appearance.extract_grain_profile seamless_substrates_light.zip
+
+Upstream permission notice for the data
+
+Copyright (c) Nanyang Technological University
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,403 @@
+{
+  "glazes": {
+    "reversed_pairs": [
+      {
+        "first": "Hansa Yellow Light",
+        "second": "New Gamboge",
+        "first_under_second_rgb": [
+          247.0,
+          169.0,
+          7.0
+        ],
+        "second_under_first_rgb": [
+          251.0,
+          195.0,
+          34.0
+        ],
+        "rms_rgb_levels": 21.76,
+        "offset_range": [
+          19.92,
+          29.1
+        ]
+      },
+      {
+        "first": "Hansa Yellow Light",
+        "second": "Pyrrol Scarlet",
+        "first_under_second_rgb": [
+          239.0,
+          102.0,
+          55.0
+        ],
+        "second_under_first_rgb": [
+          247.0,
+          104.0,
+          64.0
+        ],
+        "rms_rgb_levels": 7.05,
+        "offset_range": [
+          4.55,
+          17.84
+        ]
+      },
+      {
+        "first": "Hansa Yellow Light",
+        "second": "Quinacridone Rose",
+        "first_under_second_rgb": [
+          194.5,
+          29.0,
+          35.0
+        ],
+        "second_under_first_rgb": [
+          232.0,
+          134.0,
+          115.0
+        ],
+        "rms_rgb_levels": 79.23,
+        "offset_range": [
+          70.87,
+          91.05
+        ]
+      },
+      {
+        "first": "Hansa Yellow Light",
+        "second": "French Ultramarine",
+        "first_under_second_rgb": [
+          79.0,
+          154.0,
+          154.0
+        ],
+        "second_under_first_rgb": [
+          61.0,
+          133.0,
+          174.0
+        ],
+        "rms_rgb_levels": 19.71,
+        "offset_range": [
+          16.95,
+          25.67
+        ]
+      },
+      {
+        "first": "Hansa Yellow Light",
+        "second": "Phthalo Blue",
+        "first_under_second_rgb": [
+          156.0,
+          215.0,
+          178.0
+        ],
+        "second_under_first_rgb": [
+          22.0,
+          141.0,
+          88.0
+        ],
+        "rms_rgb_levels": 102.52,
+        "offset_range": [
+          91.86,
+          106.69
+        ]
+      },
+      {
+        "first": "New Gamboge",
+        "second": "Pyrrol Scarlet",
+        "first_under_second_rgb": [
+          242.0,
+          104.0,
+          67.0
+        ],
+        "second_under_first_rgb": [
+          249.0,
+          124.0,
+          76.0
+        ],
+        "rms_rgb_levels": 13.29,
+        "offset_range": [
+          6.0,
+          19.62
+        ]
+      },
+      {
+        "first": "New Gamboge",
+        "second": "Quinacridone Rose",
+        "first_under_second_rgb": [
+          214.0,
+          35.0,
+          51.0
+        ],
+        "second_under_first_rgb": [
+          236.0,
+          112.0,
+          110.0
+        ],
+        "rms_rgb_levels": 57.43,
+        "offset_range": [
+          46.03,
+          65.46
+        ]
+      },
+      {
+        "first": "New Gamboge",
+        "second": "French Ultramarine",
+        "first_under_second_rgb": [
+          128.0,
+          164.0,
+          178.0
+        ],
+        "second_under_first_rgb": [
+          104.0,
+          130.0,
+          120.0
+        ],
+        "rms_rgb_levels": 41.21,
+        "offset_range": [
+          32.5,
+          57.47
+        ]
+      },
+      {
+        "first": "New Gamboge",
+        "second": "Phthalo Blue",
+        "first_under_second_rgb": [
+          148.0,
+          189.0,
+          158.0
+        ],
+        "second_under_first_rgb": [
+          24.0,
+          109.0,
+          136.0
+        ],
+        "rms_rgb_levels": 86.14,
+        "offset_range": [
+          76.06,
+          92.16
+        ]
+      },
+      {
+        "first": "Pyrrol Scarlet",
+        "second": "Quinacridone Rose",
+        "first_under_second_rgb": [
+          229.0,
+          48.5,
+          72.0
+        ],
+        "second_under_first_rgb": [
+          236.0,
+          81.0,
+          103.0
+        ],
+        "rms_rgb_levels": 26.24,
+        "offset_range": [
+          6.76,
+          42.93
+        ]
+      },
+      {
+        "first": "Pyrrol Scarlet",
+        "second": "French Ultramarine",
+        "first_under_second_rgb": [
+          160.0,
+          129.0,
+          170.0
+        ],
+        "second_under_first_rgb": [
+          126.0,
+          122.0,
+          173.0
+        ],
+        "rms_rgb_levels": 20.12,
+        "offset_range": [
+          10.41,
+          38.18
+        ]
+      },
+      {
+        "first": "Pyrrol Scarlet",
+        "second": "Phthalo Blue",
+        "first_under_second_rgb": [
+          146.0,
+          152.0,
+          173.0
+        ],
+        "second_under_first_rgb": [
+          20.0,
+          47.0,
+          86.0
+        ],
+        "rms_rgb_levels": 107.19,
+        "offset_range": [
+          81.43,
+          120.17
+        ]
+      },
+      {
+        "first": "Quinacridone Rose",
+        "second": "French Ultramarine",
+        "first_under_second_rgb": [
+          143.0,
+          100.0,
+          180.0
+        ],
+        "second_under_first_rgb": [
+          140.0,
+          60.0,
+          136.0
+        ],
+        "rms_rgb_levels": 34.38,
+        "offset_range": [
+          28.18,
+          54.59
+        ]
+      },
+      {
+        "first": "Quinacridone Rose",
+        "second": "Phthalo Blue",
+        "first_under_second_rgb": [
+          119.0,
+          110.0,
+          171.0
+        ],
+        "second_under_first_rgb": [
+          29.0,
+          27.0,
+          43.0
+        ],
+        "rms_rgb_levels": 102.26,
+        "offset_range": [
+          84.26,
+          118.51
+        ]
+      },
+      {
+        "first": "French Ultramarine",
+        "second": "Phthalo Blue",
+        "first_under_second_rgb": [
+          26.0,
+          153.0,
+          223.0
+        ],
+        "second_under_first_rgb": [
+          13.0,
+          78.0,
+          181.0
+        ],
+        "rms_rgb_levels": 50.19,
+        "offset_range": [
+          38.88,
+          56.52
+        ]
+      }
+    ],
+    "same_paint_single_passes": [
+      {
+        "paint": "Hansa Yellow Light",
+        "first_rgb": [
+          241.0,
+          231.0,
+          112.0
+        ],
+        "second_rgb": [
+          234.0,
+          224.0,
+          139.0
+        ],
+        "rms_rgb_levels": 16.6
+      },
+      {
+        "paint": "New Gamboge",
+        "first_rgb": [
+          250.0,
+          219.0,
+          153.5
+        ],
+        "second_rgb": [
+          243.0,
+          208.0,
+          155.0
+        ],
+        "rms_rgb_levels": 7.58
+      },
+      {
+        "paint": "Pyrrol Scarlet",
+        "first_rgb": [
+          246.0,
+          140.0,
+          135.0
+        ],
+        "second_rgb": [
+          245.0,
+          145.0,
+          139.0
+        ],
+        "rms_rgb_levels": 3.74
+      },
+      {
+        "paint": "Quinacridone Rose",
+        "first_rgb": [
+          235.0,
+          133.0,
+          175.0
+        ],
+        "second_rgb": [
+          231.0,
+          77.0,
+          136.0
+        ],
+        "rms_rgb_levels": 39.47
+      },
+      {
+        "paint": "French Ultramarine",
+        "first_rgb": [
+          75.0,
+          164.0,
+          234.0
+        ],
+        "second_rgb": [
+          176.0,
+          203.0,
+          240.0
+        ],
+        "rms_rgb_levels": 62.6
+      },
+      {
+        "paint": "Phthalo Blue",
+        "first_rgb": [
+          14.5,
+          134.5,
+          199.5
+        ],
+        "second_rgb": [
+          109.0,
+          198.0,
+          241.0
+        ],
+        "rms_rgb_levels": 69.96
+      }
+    ]
+  },
+  "beam": [
+    {
+      "time_s": 3.1,
+      "wet_length_mm": 5.0,
+      "axis_peak_mm": 0.638,
+      "endpoint_peak_mm": 0.529
+    },
+    {
+      "time_s": 14.3,
+      "wet_length_mm": 10.0,
+      "axis_peak_mm": 0.825,
+      "endpoint_peak_mm": 0.778
+    },
+    {
+      "time_s": 37.7,
+      "wet_length_mm": 15.0,
+      "axis_peak_mm": 1.074,
+      "endpoint_peak_mm": 1.027
+    },
+    {
+      "time_s": 66.0,
+      "wet_length_mm": 20.0,
+      "axis_peak_mm": 1.385,
+      "endpoint_peak_mm": 1.307
+    }
+  ]
+}

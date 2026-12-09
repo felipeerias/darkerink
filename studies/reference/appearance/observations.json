@@ -1,0 +1,367 @@
+{
+  "wada_dilution": [
+    {
+      "ink": "寶笏",
+      "stock_fraction": 0.25,
+      "single_pct": 19.318
+    },
+    {
+      "ink": "寶笏",
+      "stock_fraction": 0.7,
+      "single_pct": 10.0
+    },
+    {
+      "ink": "寶笏",
+      "stock_fraction": 1,
+      "single_pct": 5.227
+    },
+    {
+      "ink": "大器",
+      "stock_fraction": 0.25,
+      "single_pct": 10.682
+    },
+    {
+      "ink": "大器",
+      "stock_fraction": 0.7,
+      "single_pct": 7.727
+    },
+    {
+      "ink": "大器",
+      "stock_fraction": 1,
+      "single_pct": 5.909
+    },
+    {
+      "ink": "賢者",
+      "stock_fraction": 0.25,
+      "single_pct": 10.909
+    },
+    {
+      "ink": "賢者",
+      "stock_fraction": 0.7,
+      "single_pct": 25.227
+    },
+    {
+      "ink": "賢者",
+      "stock_fraction": 1,
+      "single_pct": 8.636
+    }
+  ],
+  "wada_overlap": [
+    {
+      "single_pct": 14.9,
+      "cross_pct": 11.504
+    },
+    {
+      "single_pct": 16.16,
+      "cross_pct": 15.462
+    },
+    {
+      "single_pct": 31.748,
+      "cross_pct": 30.818
+    },
+    {
+      "single_pct": 36.447,
+      "cross_pct": 33.404
+    }
+  ],
+  "wada_identified": [
+    {
+      "ink": "寶笏",
+      "paper": "毛辺",
+      "stock_fraction": 0.25,
+      "single_table_pct": 23.74,
+      "cross_plot_pct": 18.047
+    },
+    {
+      "ink": "五百",
+      "paper": "毛辺",
+      "stock_fraction": 0.25,
+      "single_table_pct": 33.57,
+      "cross_plot_pct": 29.024
+    }
+  ],
+  "wada_aoki_named_lightness": [
+    {
+      "ink": "五百",
+      "paper": "polyester",
+      "stock_fraction": 0.25,
+      "L_star": 64.646,
+      "paper_L_star": 96.25
+    },
+    {
+      "ink": "五百",
+      "paper": "polyester",
+      "stock_fraction": 0.7,
+      "L_star": 39.596,
+      "paper_L_star": 96.25
+    },
+    {
+      "ink": "五百",
+      "paper": "polyester",
+      "stock_fraction": 1,
+      "L_star": 33.737,
+      "paper_L_star": 96.25
+    }
+  ],
+  "rim": [
+    {
+      "relative_concentration": 0.0593,
+      "thickness_ratio": 0.08157,
+      "plotted_half_bar": 0.0115
+    },
+    {
+      "relative_concentration": 0.1112,
+      "thickness_ratio": 0.13796,
+      "plotted_half_bar": 0.01752
+    },
+    {
+      "relative_concentration": 0.2007,
+      "thickness_ratio": 0.15329,
+      "plotted_half_bar": 0.01752
+    },
+    {
+      "relative_concentration": 0.3319,
+      "thickness_ratio": 0.20146,
+      "plotted_half_bar": 0.03394
+    },
+    {
+      "relative_concentration": 0.5031,
+      "thickness_ratio": 0.30931,
+      "plotted_half_bar": 0.0115
+    }
+  ],
+  "profile": [
+    {
+      "relative_radius": 0.02,
+      "radial_intensity": 0.04131
+    },
+    {
+      "relative_radius": 0.1,
+      "radial_intensity": 0.05639
+    },
+    {
+      "relative_radius": 0.2,
+      "radial_intensity": 0.06557
+    },
+    {
+      "relative_radius": 0.3,
+      "radial_intensity": 0.08656
+    },
+    {
+      "relative_radius": 0.4,
+      "radial_intensity": 0.07082
+    },
+    {
+      "relative_radius": 0.5,
+      "radial_intensity": 0.05377
+    },
+    {
+      "relative_radius": 0.6,
+      "radial_intensity": 0.05902
+    },
+    {
+      "relative_radius": 0.7,
+      "radial_intensity": 0.09705
+    },
+    {
+      "relative_radius": 0.75,
+      "radial_intensity": 0.12197
+    },
+    {
+      "relative_radius": 0.8,
+      "radial_intensity": 0.18885
+    },
+    {
+      "relative_radius": 0.85,
+      "radial_intensity": 0.25443
+    },
+    {
+      "relative_radius": 0.88,
+      "radial_intensity": 0.2977
+    },
+    {
+      "relative_radius": 0.9,
+      "radial_intensity": 0.32656
+    },
+    {
+      "relative_radius": 0.92,
+      "radial_intensity": 0.3423
+    },
+    {
+      "relative_radius": 0.94,
+      "radial_intensity": 0.31082
+    },
+    {
+      "relative_radius": 0.96,
+      "radial_intensity": 0.24525
+    },
+    {
+      "relative_radius": 0.98,
+      "radial_intensity": 0.14951
+    },
+    {
+      "relative_radius": 0.995,
+      "radial_intensity": 0.06295
+    }
+  ],
+  "wet_growth": [
+    {
+      "stage": "I",
+      "time_over_tc": 0.03,
+      "diameter_over_dry": 6.8485
+    },
+    {
+      "stage": "I",
+      "time_over_tc": 0.06,
+      "diameter_over_dry": 7.9697
+    },
+    {
+      "stage": "I",
+      "time_over_tc": 0.12,
+      "diameter_over_dry": 10.3636
+    },
+    {
+      "stage": "I",
+      "time_over_tc": 0.18,
+      "diameter_over_dry": 11.3333
+    },
+    {
+      "stage": "I",
+      "time_over_tc": 0.24,
+      "diameter_over_dry": 12.6061
+    },
+    {
+      "stage": "I",
+      "time_over_tc": 0.36,
+      "diameter_over_dry": 12.9091
+    },
+    {
+      "stage": "I",
+      "time_over_tc": 0.48,
+      "diameter_over_dry": 12.8788
+    },
+    {
+      "stage": "I",
+      "time_over_tc": 0.58,
+      "diameter_over_dry": 12.9091
+    },
+    {
+      "stage": "II",
+      "time_over_tc": 0.03,
+      "diameter_over_dry": 8.0844
+    },
+    {
+      "stage": "II",
+      "time_over_tc": 0.06,
+      "diameter_over_dry": 9.7403
+    },
+    {
+      "stage": "II",
+      "time_over_tc": 0.12,
+      "diameter_over_dry": 11.5584
+    },
+    {
+      "stage": "II",
+      "time_over_tc": 0.18,
+      "diameter_over_dry": 12.4026
+    },
+    {
+      "stage": "II",
+      "time_over_tc": 0.24,
+      "diameter_over_dry": 12.5974
+    },
+    {
+      "stage": "II",
+      "time_over_tc": 0.36,
+      "diameter_over_dry": 12.4675
+    },
+    {
+      "stage": "II",
+      "time_over_tc": 0.48,
+      "diameter_over_dry": 12.3052
+    },
+    {
+      "stage": "II",
+      "time_over_tc": 0.58,
+      "diameter_over_dry": 12.2403
+    },
+    {
+      "stage": "III",
+      "time_over_tc": 0.03,
+      "diameter_over_dry": 4.7468
+    },
+    {
+      "stage": "III",
+      "time_over_tc": 0.06,
+      "diameter_over_dry": 4.855
+    },
+    {
+      "stage": "III",
+      "time_over_tc": 0.12,
+      "diameter_over_dry": 5.2229
+    },
+    {
+      "stage": "III",
+      "time_over_tc": 0.18,
+      "diameter_over_dry": 5.6775
+    },
+    {
+      "stage": "III",
+      "time_over_tc": 0.24,
+      "diameter_over_dry": 5.9156
+    },
+    {
+      "stage": "III",
+      "time_over_tc": 0.36,
+      "diameter_over_dry": 6.6515
+    },
+    {
+      "stage": "III",
+      "time_over_tc": 0.48,
+      "diameter_over_dry": 6.6299
+    },
+    {
+      "stage": "III",
+      "time_over_tc": 0.58,
+      "diameter_over_dry": 6.6407
+    }
+  ],
+  "equal_loading": [
+    {
+      "stage": "III",
+      "position": "left",
+      "diameter_over_d0": 1.006,
+      "plotted_half_bar": null
+    },
+    {
+      "stage": "III",
+      "position": "right",
+      "diameter_over_d0": 2.83,
+      "plotted_half_bar": 0.419
+    },
+    {
+      "stage": "II",
+      "position": "left",
+      "diameter_over_d0": 5.66,
+      "plotted_half_bar": 1.006
+    },
+    {
+      "stage": "II",
+      "position": "right",
+      "diameter_over_d0": 7.61,
+      "plotted_half_bar": 1.09
+    },
+    {
+      "stage": "I",
+      "position": "left",
+      "diameter_over_d0": 11.866,
+      "plotted_half_bar": 1.048
+    },
+    {
+      "stage": "I",
+      "position": "right",
+      "diameter_over_d0": 13.187,
+      "plotted_half_bar": 0.797
+    }
+  ]
+}

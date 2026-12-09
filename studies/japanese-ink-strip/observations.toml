@@ -1,0 +1,82 @@
+# Published measurements for the Japanese paper in the ink-strip study.
+# Each condition contains the mean and standard deviation across five strips.
+# Table 3 and Figure 2 describe specimens selected from the same groups.
+
+[study]
+authors = ["Toshiaki Uchiyama", "Tatsuo Yamauchi"]
+title = "Chinese Ink Blurring on Paper and Its Evaluation"
+year = 2010
+doi = "10.2115/fiber.66.199"
+pdf = "https://www.jstage.jst.go.jp/article/fiber/66/8/66_8_199/_pdf/-char/ja"
+pdf_sha256 = "e36abaa0357a99f472044627f9d0043456d77ceeaec69af4cc476db3b07b4c93"
+protocol_source = "Sections 2.1–2.3, pp. 199–201"
+threshold_source = "Table 1, p. 200, Japanese paper"
+observations_source = "Table 2, p. 202, Japanese paper"
+
+[paper]
+name = "楮白本草紙"
+origin = "Tottori, Japan"
+furnish = ["kōzo", "Manila hemp", "wood pulp"]
+basis_weight_g_m2 = 29
+density_kg_m3 = 438
+brightness_percent = 74
+
+[ink]
+name = "墨運堂 墨の精"
+dispersant = "synthetic adhesive"
+stock_density_g_ml = 1.05
+
+[protocol]
+strip_length_mm = 50
+strip_width_mm = 20
+orientation = "Thread marks (糸目) parallel to the short edge"
+immersion_depth_mm = 5
+immersion_time_s = 60
+tested_immersion_times_s = [5, 30, 60]
+air_temperature_c = 23
+relative_humidity_percent = 50
+ink_temperature_c = 21
+observation = "Wire side after removal and thorough drying"
+distance_origin = "Immersion line, 5 mm from the short edge"
+specimens_per_condition = 5
+# Section 3.1 reports no difference by immersion duration or face and presents
+# only the 60 s wire-side results. The table gives dry endpoints for this protocol.
+
+[image_method]
+doi = "10.2115/fiber.66.82"
+pdf = "https://www.jstage.jst.go.jp/article/fiber/66/3/66_3_82/_pdf"
+pdf_sha256 = "32dabb8c44d4b08fc1b36b13378eb89300786e63f3bdce1ad013586e862e26f9"
+sections = "2.2.2 and 2.3.2–2.3.3 of the companion methods paper"
+scan_dpi = 800
+reported_pixel_pitch_mm = 0.0315
+# Nominal 25.4 / 800 gives 0.03175 mm. State the convention used in a replay.
+cropped_strip_width_px = 580
+luminance_rgb_weights = [0.29891, 0.58661, 0.11448]
+dark_pixel_rule = "8-bit scan luminance at or below the threshold"
+# A uses brightness in the immersed part. B uses brightness of blank paper.
+# Use the thresholds in each condition, as reported in the main study.
+front_connectivity = "Diagonally touching pixels count as connected"
+box_window_side_px = 512
+# Use powers of two within each inclusive interval. Count occupied boxes
+# on the leading contour extracted at A. Fit log(count) against log(size).
+box_fit_ranges_px = [[2, 64], [2, 32], [4, 64], [4, 32], [2, 16], [8, 64]]
+box_fit_rule = "Use the negative slope for the correlation closest to -1. Break ties in the listed order."
+# The exact window placement and box grid origin are unspecified.
+
+[[conditions]]
+preparation = "Stock"
+solids_percent = 14.5
+threshold_a = 115
+threshold_b = 232
+max_rise_at_a_mm = { mean = 6.7, sd = 1.3 }
+front_box_dimension_at_a = { mean = 1.1129, sd = 0.0534 }
+max_rise_b_minus_a_mm = { mean = 0.2, sd = 0.1 }
+
+[[conditions]]
+preparation = "Twentyfold dilution"
+solids_percent = 0.7
+threshold_a = 117
+threshold_b = 232
+max_rise_at_a_mm = { mean = 20.2, sd = 1.7 }
+front_box_dimension_at_a = { mean = 1.5060, sd = 0.0541 }
+max_rise_b_minus_a_mm = { mean = 1.8, sd = 0.5 }
