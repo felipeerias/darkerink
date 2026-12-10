@@ -2,7 +2,7 @@
 
 On the two reserved papers, the simulated 50 µL stain covers **22.46 cm² on Bamboo** and **20.49 cm² on Jingpi**. Wu, Wu and Chu report 22.7 and 19.6 cm². Edge irregularity increases from Qianlong to Bamboo to Jingpi in both the simulation and the pictured stains. For rewetting, the shared transport solver produces a water halo for both formulations. Soot moves beyond the original stroke when the deposited ink can release particles. [Drop study, Fig. 1](https://pl.nju.edu.cn/DFS/plweb/pdf/16.2.pdf) · [Rewetting study, Fig. 6](https://doi.org/10.1186/s40494-022-00739-w)
 
-![Dry soot maps and comparison of stain area and edge irregularity](gallery/finite-drops.png)
+![Dry soot maps and comparison of stain area and edge irregularity](../examples/ink_drops/finite-drops.png)
 
 ## Equal drops on three papers
 
@@ -28,7 +28,7 @@ Two additional paired field seeds preserve both three-paper rankings. Across the
 
 Liu and Liu wrote with commercial Guhuan ink (CM) and a gelatin–chitosan ink (CG) on semi-processed PiMade Xuan. Before adding water, CM showed a dark extension and CG showed a water halo with retained pigment. After adding water near the top of the stroke, CM pigment spread while CG showed a water mark. The measured comparison is the presence or absence of a dark extension beyond the old mark. The authors provide no drop volume, waiting time or released mass for this test. [Methods and Fig. 6](https://doi.org/10.1186/s40494-022-00739-w)
 
-The replay starts with the same idealized dry stroke for both formulations and adds an assumed 4 µL of clean water near its tip. It uses the pre-drop observations to assign releasable CM and fixed CG deposits. Both receive the same water and dry-pigment dose, initial support, paper mobility and wet capture rate. The controls hold release at zero or let it scale with local wet saturation. A fully fixed model for both inks misses the CM extension. In the paired model the maximum area outside the original support with water above 1 µg/mm² is 352 mm² for each ink at 20 s sampling intervals. Once dry, 13.70 µg of the initial 60.98 µg of soot lies outside the CM mark, while 0 µg lies outside the CG mark. The 68.4 mm² of visible CM extension uses the same 0.025 µg/mm² cutoff as the drop study. These magnitudes are simulation diagnostics. The figure supports the qualitative contrast. [Two-formulation movie](gallery/rewetting.mp4) · [Rewetting driver](ink_drops.py)
+The replay starts with the same idealized dry stroke for both formulations and adds an assumed 4 µL of clean water near its tip. It uses the pre-drop observations to assign releasable CM and fixed CG deposits. Both receive the same water and dry-pigment dose, initial support, paper mobility and wet capture rate. The controls hold release at zero or let it scale with local wet saturation. A fully fixed model for both inks misses the CM extension. In the paired model the maximum area outside the original support with water above 1 µg/mm² is 352 mm² for each ink at 20 s sampling intervals. Once dry, 13.70 µg of the initial 60.98 µg of soot lies outside the CM mark, while 0 µg lies outside the CG mark. The 68.4 mm² of visible CM extension uses the same 0.025 µg/mm² cutoff as the drop study. These magnitudes are simulation diagnostics. The figure supports the qualitative contrast. [Two-formulation movie](../examples/ink_drops/rewetting.mp4) · [Rewetting driver](ink_drops.py)
 
 The assumed stroke is 2.2 mm wide with 3 µg/mm² of dry soot inside it. The rewetting example uses sheet and surface diffusivities of 0.15 and 0.6 mm²/s, the same 65 µg/mm² capacity, evaporation at 0.06 µg/mm²/s and wet capture at 0.002/s. The illustrative CM release rate at saturation is 0.02/s. Reducing it to 0.005/s still gives visible release but only 4.32 µg outside the original mark. Reducing the 0.30 mm mesh and 2 s steps to 0.24 mm and 1 s gives 13.37 µg for the original CM rate. The movie’s 1,200 s duration is simulated time. A new rate estimate would require timed pigment or liquid measurements. [Rewetting input and diagnostics](ink_drops.py)
 
@@ -42,6 +42,6 @@ python3 -m reference.ink_drops --suite
 python3 -m reference.ink_drops --paper Bamboo --mode spreading_pool --spacing .45 --dt 2.5
 python3 -m reference.ink_drops --paper Bamboo --mode stationary_pool --diffusivity .31
 python3 -m reference.ink_drops --paper Bamboo --seed 79
-python3 -m reference.drop_gallery both
+python3 -m examples.ink_drops.render both
 python3 -m unittest reference.test_ink_drops
 ```

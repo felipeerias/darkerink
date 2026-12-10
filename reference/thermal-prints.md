@@ -2,7 +2,7 @@
 
 A sheet with finite heat capacity cools progressively as water evaporates. On Murali et al.’s Mondi DNS HSI NF paper, the transient calculation reduces the error over eleven infrared stations to **0.98 K** with the model-text hydraulic scale and **1.33 K** with the table scale. Reading the same moisture fields with a local steady heat balance gives 3.40 and 2.86 K. The transient calculation still cools too slowly during the first 100 s, and both scales spread the 1000 Hz water line too widely. [Infrared and moisture experiment](https://doi.org/10.1016/j.ijheatmasstransfer.2021.121466) · [Eleven paired stations](../studies/reference/transport/venditti-dynamics.md#temperature-at-the-same-position) · [Hydraulic scales and earlier water comparison](hydraulic-prints.md)
 
-![Added moisture and sheet temperature for a 150 s print, measured and predicted centreline profiles, held-out 500 Hz cooling history and 300 Hz coldest positions](gallery/moving-print.png)
+![Added moisture and sheet temperature for a 150 s print, measured and predicted centreline profiles, held-out 500 Hz cooling history and 300 Hz coldest positions](../examples/moving_print/moving-print.png)
 
 The maps show the model-text scale at 1000 Hz and 0.2 mm/s after 150 s. The cross marks the nozzle. Positive downstream distance points toward the beginning of the print. The lower-left and lower-middle panels sample the same print on its centreline. The right-hand panels show separate runs at 0.05 mm/s. Open circles are measurements. At 300 s the infrared trace has two equally cold sampled downstream positions. [Measured profiles](../studies/reference/transport/venditti-dynamics-profile.csv) · [Cooling amplitudes](../studies/reference/print-geometry/ir-cooling-history.csv) · [Coldest positions](../studies/reference/print-geometry/ir-centerline-minima.csv)
 
@@ -71,7 +71,7 @@ python3 -m reference.thermal_print --jobs 4 --output /tmp/nf-heat.json
 python3 -m reference.thermal_print --speed .05 --frequency 300 500 --time 1 10 \
     --dx .04 --dy .02 --step .015625 --side 5 --margin 7 --jobs 4 --output /tmp/nf-heat-early.json
 python3 -m reference.thermal_compare /tmp/nf-heat.json --refinement /tmp/nf-heat-early.json \
-    --figure reference/gallery/moving-print.png
+    --figure examples/moving_print/moving-print.png
 python3 -m reference.thermal_print --speed .05 --frequency 300 500 --time 1 10 \
     --dx .06 --dy .03 --step .03125 --side 6 --margin 8 --jobs 4 --output /tmp/nf-heat-early-check.json
 python3 -m reference.thermal_print --speed .05 .2 1 --frequency 500 1000 \

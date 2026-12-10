@@ -1,0 +1,42 @@
+{
+  "mode": "archived_rounded_scores",
+  "source": "https://www.azadehasadi.net/paintdatasets.html",
+  "model_report_revision": "5f59f00",
+  "scores": {
+    "single_paint_fit": {
+      "rows": 49,
+      "reflectance_rmse": 0.0325,
+      "signed_mean_Lstar_error": 0.28,
+      "mean_delta_e76": 5.63,
+      "p90_delta_e76": 9.73
+    },
+    "reserved_mixtures": {
+      "rows": 348,
+      "reflectance_rmse": 0.1093,
+      "signed_mean_Lstar_error": 0.77,
+      "mean_delta_e76": 11.34,
+      "p90_delta_e76": 23.96
+    },
+    "2_paints": {
+      "rows": 256,
+      "reflectance_rmse": 0.1118,
+      "signed_mean_Lstar_error": 0.57,
+      "mean_delta_e76": 12.12,
+      "p90_delta_e76": 26.45
+    },
+    "3_paints": {
+      "rows": 77,
+      "reflectance_rmse": 0.1075,
+      "signed_mean_Lstar_error": 1.52,
+      "mean_delta_e76": 9.16,
+      "p90_delta_e76": 14.26
+    },
+    "4_paints": {
+      "rows": 15,
+      "reflectance_rmse": 0.0696,
+      "signed_mean_Lstar_error": 0.38,
+      "mean_delta_e76": 9.21,
+      "p90_delta_e76": 15.93
+    }
+  }
+}

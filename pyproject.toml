@@ -12,14 +12,18 @@ dependencies = ["numpy", "scipy", "Pillow"]
 
 [project.optional-dependencies]
 test = ["pytest", "matplotlib"]
-gallery = ["matplotlib"]
+gallery = ["matplotlib", "fonttools"]
 
 [tool.setuptools.packages.find]
-include = ["reference*"]
+include = ["reference*", "examples*", "benchmarks*"]
 namespaces = false
 
 [tool.setuptools.package-data]
 reference = ["*.csv"]
+benchmarks = ["scenes/*.json", "expected/cpu-v1/*", "evidence/*.json"]
+"examples.flowering_branch" = ["*.json", "*.csv"]
+"examples.paper_tooth" = ["*.json"]
+"examples.torinaku" = ["data/*.json", "data/README.md"]
 
 [tool.pytest.ini_options]
-testpaths = ["reference", "studies"]
+testpaths = ["reference", "studies", "benchmarks", "examples"]

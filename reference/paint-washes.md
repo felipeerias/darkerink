@@ -2,7 +2,7 @@
 
 The general painting solver moves about **64% of the half-stock drop’s pigment into the outer tenth of its radius** when evaporation is concentrated near a pinned edge. As the grid is refined the deposit becomes narrower. Its peak lies at **0.995 of the radius**, compared with **0.92** measured. In the equal-water experiment the model predicts a pooled-to-internally-wet diameter ratio of **1.43**. The published stage means give **6.53**. These failures distinguish mass conservation and a visible edge from reproducing the measured profile or the response to prewetting. [Primary experiment, Figs. 2–3 and 6](https://arxiv.org/pdf/1909.09098v1) · [Extracted observations](../studies/reference/appearance/observations.json)
 
-![Measured and predicted dry drop profiles, followed by final stain diameter ratios for three initial water distributions](gallery/paint-washes.png)
+![Measured and predicted dry drop profiles, followed by final stain diameter ratios for three initial water distributions](../examples/washes/paint-washes.png)
 
 A separate wash on paper with a known height field tests water storage and pigment retention in valleys. The published stain comparisons below use the original flat surface. [Paper-tooth benchmark](paper-tooth.md) · [Cavity-water observations](../studies/reference/appearance/paper-tooth.md)
 
@@ -46,6 +46,6 @@ A reflection-symmetric quarter mesh uses sealed centre lines and reports full-sh
 
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 -m reference.paint_washes --jobs 4 \
-    --figure reference/gallery/paint-washes.png > /tmp/darkerink-paint-washes.json
+    --figure examples/washes/paint-washes.png > /tmp/darkerink-paint-washes.json
 python3 -m unittest reference.test_paint_washes
 ```

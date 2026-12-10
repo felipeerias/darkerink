@@ -2,9 +2,9 @@
 
 Stock ink sets one transport coefficient. With that coefficient fixed, the simulated dark rise of the twentyfold dilution averages **2.39 mm**. The published mean is **20.2 ± 1.7 mm**. The pale fringe is too wide on both preparations and the diluted edge is too smooth. Slowing water locally where deposited ink accumulates raises the dilute prediction to 2.56 mm. Neither candidate reproduces the concentration effect. [Published study, Tables 1–2](https://doi.org/10.2115/fiber.66.199) · [Source measurements](../studies/japanese-ink-strip/observations.toml)
 
-![Two simulated dry scans and the three measured endpoints](gallery/japanese-strips.png)
+![Two simulated dry scans and the three measured endpoints](../examples/ink_strips/japanese-strips.png)
 
-The panels show the same synthetic sheet under the two preparations. The diamonds on the scans locate the observed mean dark rise. The movie follows the stock specimen from its initially dry state, through immersion, withdrawal and complete drying. Water, mobile solids, deposited solids and the tone that would result from locally drying the present solids share one clock. The physical clock accelerates during the drying part of playback. Only the final dry appearance has a corresponding measurement. [Strip lifecycle movie](gallery/strip-immersion.mp4)
+The panels show the same synthetic sheet under the two preparations. The diamonds on the scans locate the observed mean dark rise. The movie follows the stock specimen from its initially dry state, through immersion, withdrawal and complete drying. Water, mobile solids, deposited solids and the tone that would result from locally drying the present solids share one clock. The physical clock accelerates during the drying part of playback. Only the final dry appearance has a corresponding measurement. [Strip lifecycle movie](../examples/ink_strips/strip-immersion.mp4)
 
 ## What entered the calculation
 
@@ -57,5 +57,5 @@ From the repository root, the first command emits individual predictions, mass b
 ```sh
 python3 -m reference.ink_strip --jobs 4 --refine --controls > /tmp/darkerink-strips.json
 python3 -m reference.ink_strip --jobs 4 --fit > /tmp/darkerink-strip-fits.json
-python3 -m reference.strip_gallery
+python3 -m examples.ink_strips.render
 ```

@@ -21,8 +21,8 @@ The research-only pickup and finite-band trapping laws are isolated experiments.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 -m pytest
-OPENBLAS_NUM_THREADS=1 python3 -m reference.painting reference/scenes/flowering-branch.json --fields --out /tmp/darkerink-branch
-python3 -m reference.check_baseline /tmp/darkerink-branch
+OPENBLAS_NUM_THREADS=1 python3 -m reference.painting examples/flowering_branch/flowering-branch.json --fields --out /tmp/darkerink-branch
+python3 -m examples.flowering_branch.check_baseline /tmp/darkerink-branch
 ```
 
 The clean-export replay used Python 3.14.4, NumPy 2.3.5, SciPy 1.16.3 and Pillow 12.1.1. The existing comparison across space and time steps reports full-field changes including the post-blot water and final pigment distributions. The drawing benchmark uses public masks, finished marks and successive states. The artist's deposited doses, brush refills, physical path and timing remain unknown in that benchmark. Human gestures in the gallery are consequently illustrations; they are not additional independent calibration data. [Scene, assumptions and refinement](../../reference/painting-v1.md) · [Whole drawings](../../reference/paint-drawings.md) · [Source and licensing notes](../../README.md#sources-and-licences)

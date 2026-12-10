@@ -2,15 +2,15 @@
 
 In the paired wash, the lowest quarter of the deep sheet carries **66.7% of the surface water at 5 s** and ends with **47.9% of the slow-capture pigment**. The flat control gives 25.0% for both. All three washes start with the same finite, uniformly distributed water and pigments. Their coefficients for absorption, spreading, capture and evaporation are identical. Only the vertical amplitude of the paper varies. [Benchmark](paint_tooth.py) · [Surface transport](paint_transport.py)
 
-![Comparison of elevation, surface water and dry retained pigment, and rendered wash swatches on flat, shallow and deep paper](gallery/paper-tooth.png)
+![Comparison of elevation, surface water and dry retained pigment, and rendered wash swatches on flat, shallow and deep paper](../examples/paper_tooth/paper-tooth.png)
 
-A companion animation follows two brushstrokes on flat and toothed paper from application through drying. [Brushstroke animation](gallery/paper-tooth.mp4) · [Replayable brush scene](scenes/paper-tooth.json)
+A companion animation follows two brushstrokes on flat and toothed paper from application through drying. [Brushstroke animation](../examples/paper_tooth/paper-tooth.mp4) · [Replayable brush scene](../examples/paper_tooth/paper-tooth.json)
 
 ## Brush marks
 
 The upper mark starts with a full brush. The lower mark starts with 270 µg of water in a brush whose full load is 600 µg. On the toothed sheet, more of that depleted brush touches the crests. Water subsequently carries suspended pigment toward the valleys. Each brush keeps the part of its load it does not deliver. Both painted panels use the same optical response and illumination. [Brush contact model](paint-brush.md) · [Scene parameters and height-map input](painting-v1.md#setting-paper-tooth)
 
-At 400 s the deep sheet is dry. Its 0.1 mm replay deposits 6.836 µg of pigment. Halving the time step changes the final image by 2.30 RMS levels per 8-bit colour channel. At that finer time step, halving the cell size changes the image by 7.92 levels after averaging the fine image over the coarse cells. The integrated absolute changes in the final pigment map are 0.229 and 1.198 µg, respectively. The location and strength of individual dry-brush gaps are still sensitive to resolution. The largest pigment-balance residual across all three replays is below 2 × 10⁻¹⁴ µg. [Two-stroke inputs](scenes/paper-tooth.json) · [Refinement driver](paint_scene_check.py)
+At 400 s the deep sheet is dry. Its 0.1 mm replay deposits 6.836 µg of pigment. Halving the time step changes the final image by 2.30 RMS levels per 8-bit colour channel. At that finer time step, halving the cell size changes the image by 7.92 levels after averaging the fine image over the coarse cells. The integrated absolute changes in the final pigment map are 0.229 and 1.198 µg, respectively. The location and strength of individual dry-brush gaps are still sensitive to resolution. The largest pigment-balance residual across all three replays is below 2 × 10⁻¹⁴ µg. [Two-stroke inputs](../examples/paper_tooth/paper-tooth.json) · [Refinement driver](../benchmarks/tools/refinement.py)
 
 ## Paper geometry and wash
 
@@ -56,7 +56,7 @@ Run from the repository root to regenerate both the figure and the numerical res
 
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 -m reference.paint_tooth --jobs 4 \
-    --figure reference/gallery/paper-tooth.png > /tmp/darkerink-paper-tooth.json
-OPENBLAS_NUM_THREADS=1 python3 -m reference.paint_scene_check reference/scenes/paper-tooth.json \
+    --figure examples/paper_tooth/paper-tooth.png > /tmp/darkerink-paper-tooth.json
+OPENBLAS_NUM_THREADS=1 python3 -m benchmarks.tools.refinement examples/paper_tooth/paper-tooth.json \
     --jobs 3 > /tmp/darkerink-tooth-stroke-refinement.json
 ```

@@ -1,6 +1,6 @@
 # Reference knowledge base
 
-The [transient infrared measurements](print-geometry/infrared-transients.md) add two cooling histories and the positions of the centreline minima. The [soot evidence review](strip/soot-evidence.md) compares retained ink solids and depth-dependent optical response. The [CPU reference gallery](../../reference/gallery/README.md) connects these measurements and the mark studies to executable simulations.
+The [transient infrared measurements](print-geometry/infrared-transients.md) add two cooling histories and the positions of the centreline minima. The [soot evidence review](strip/soot-evidence.md) compares retained ink solids and depth-dependent optical response. The [CPU reference gallery](../../examples/README.md) connects these measurements and the mark studies to executable simulations.
 
 Twelve literature-based studies connect the simulation brief to physical observations. The records include source figures, materials, units, extraction procedures, fit/evaluation splits, signed errors and limitations. Their scripts are small research comparisons. An error below belongs to the named material, observable and model. The [v1 scope report](../../reference/painting-v1.md) records which observations have been replayed on the coupled model.
 

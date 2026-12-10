@@ -1,8 +1,8 @@
 # Reference simulation of water, heat and ink on paper
 
-The [paper-tooth benchmark](paper-tooth.md) compares surface-water pooling and the resulting dry pigment on three relief amplitudes. A [painting scene](scenes/paper-tooth.json) also uses the resolved height in dry-brush contact.
+The [paper-tooth benchmark](paper-tooth.md) compares surface-water pooling and the resulting dry pigment on three relief amplitudes. A [painting scene](../examples/paper_tooth/paper-tooth.json) also uses the resolved height in dry-brush contact.
 
-The [v1 painting reference](painting-v1.md) runs ink and watercolour together from a finite brush or prescribed dose through drying, overpainting and lifting. Its scope report connects the shared model with the held-out measurements, numerical checks and open physical questions. [Gallery](gallery/README.md) · [Example input](scenes/flowering-branch.json)
+The [v1 painting reference](painting-v1.md) runs ink and watercolour together from a finite brush or prescribed dose through drying, overpainting and lifting. Its scope report connects the shared model with the held-out measurements, numerical checks and open physical questions. [Gallery](../examples/README.md) · [Example input](../examples/flowering_branch/flowering-branch.json)
 
 The specialist [thermal benchmark](thermal-prints.md) tests how a moving print builds up a cold region. The earlier conservative ink model supports [strip immersion through drying](japanese-ink.md), [finite drops and rewetting](finite-ink-drops.md). Each comparison records its calibration, reserved observations, mass or heat balance and limits.
 
