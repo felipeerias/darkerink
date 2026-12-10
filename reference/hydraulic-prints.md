@@ -107,5 +107,5 @@ run_print --hydraulics table --speed .05 --frequency 500 --frequency 1000 --term
 run_print --hydraulics text --speed .05 --frequency 300 --time 1 --time 10 --dx .04 --dy .02 --time-scale .0078125
 python3 -m reference.steady_print_peak --law text --spacing .003125
 python3 -m reference.steady_print_peak --law table --spacing .003125
-python3 -m unittest discover -s reference
+python3 -m pytest
 ```

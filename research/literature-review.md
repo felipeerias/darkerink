@@ -6,13 +6,13 @@
 
 **Project licence:** MPL 2.0
 
-**Companion document:** [PROJECT_BRIEF.md](PROJECT_BRIEF.md)
+**Companion document:** [docs/project-brief.md](../docs/project-brief.md)
 
 ## Status and how to use this dossier
 
-**Subsequent research.** The project selected the published Japanese ink-strip study (R09) as its first workflow trial, then agreed to investigate twelve published cases ahead of library implementation. The sections below preserve the initial literature review and its open questions as of that review. [Current brief](PROJECT_BRIEF.md) · [Original strip benchmark](studies/japanese-ink-strip/README.md) · [Findings and evidence limits for the twelve cases](studies/reference/README.md)
+**Subsequent research.** The project selected the published Japanese ink-strip study (R09) as its first workflow trial, then agreed to investigate twelve published cases ahead of library implementation. The sections below preserve the initial literature review and its open questions as of that review. [Current brief](../docs/project-brief.md) · [Original strip benchmark](../studies/japanese-ink-strip/README.md) · [Findings and evidence limits for the twelve cases](../studies/reference/README.md)
 
-Read [PROJECT_BRIEF.md](PROJECT_BRIEF.md) first for the agreed goals and broad project direction. This companion dossier supplies the evidence, model comparison, annotated reading queue, implementation inventory, and proposed experiments. Together they are a self-contained starting point for Codex; the original conversation and earlier drafts are not needed.
+Read [docs/project-brief.md](../docs/project-brief.md) first for the agreed goals and broad project direction. This companion dossier supplies the evidence, model comparison, annotated reading queue, implementation inventory, and proposed experiments. Together they are a self-contained starting point for Codex; the original conversation and earlier drafts are not needed.
 
 The initial literature pass is complete. Focused source review, model selection, derivation, and validation design remain open work. The next discussion with Codex should assess the research and help shape an implementation plan; §12 provides questions and a possible starting approach.
 
@@ -20,7 +20,7 @@ The initial literature pass is complete. Focused source review, model selection,
 
 The review examined relevant methods, results, and limitations in primary research papers, plus selected source files in three existing implementations. It is not an independent reproduction of the papers, a complete audit of their proofs or software, or an exhaustive systematic review. Access limitations are recorded below.
 
-**No reference engine has been implemented or calibrated. No new physical measurements or performance benchmarks have been run.** The proposed architecture and experiments are research recommendations, not established results.
+**At the time of this initial review, implementation, calibration and benchmarking had yet to begin.** The proposed architecture and experiments are research recommendations, not established results.
 
 The central recommendation is to develop a **versioned reference with a stated material scope and measured error**. Increasing the cost or resolution of an artistic simulator alone would not establish physical accuracy. A reference can serve as the comparison target for optimisation while remaining accountable to independent numerical checks and material observations.
 
@@ -488,7 +488,7 @@ The remaining papers are focused follow-ups. There is no reason to download ever
 
 ### Planning discussion with Codex
 
-Use this dossier with [PROJECT_BRIEF.md](PROJECT_BRIEF.md) to assess the evidence, identify consequential choices, and discuss a practical implementation plan. No milestones or initial deliverables have been agreed. The initial task is to clarify that plan with the user.
+Use this dossier with [docs/project-brief.md](../docs/project-brief.md) to assess the evidence, identify consequential choices, and discuss a practical implementation plan. No milestones or initial deliverables have been agreed. The initial task is to clarify that plan with the user.
 
 ### One possible starting approach
 

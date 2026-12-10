@@ -45,7 +45,7 @@ python3 -m reference.print_planar --hydraulics text --source fixed_disk --factor
 python3 -m reference.reservoir
 python3 -m reference.swelling
 python3 -m reference.liu --profiles > /tmp/liu-profiles.json
-python3 -m unittest discover -s reference -v
+python3 -m pytest
 ```
 
 The first two commands run the original Liu baseline and the mass-calibrated candidate. The Rath commands compare the power laws, the authors’ tabulated hydraulic parameters and the digitised hydraulic curves against measured sectional saturations. The Liu JSON includes predictions, observations, signed errors and water balances at all 24 digitised width/time pairs. With `--profiles`, saturation values are dimensionless cell averages in order away from the reservoir. Cell centre i is at (i + ½) × length / cells, starting with i = 0. Add `--refit` to repeat a 5 mm calibration, or use `--cells` and `--step-s` to refine space and time independently. The optional `--plot path.png` uses Matplotlib.

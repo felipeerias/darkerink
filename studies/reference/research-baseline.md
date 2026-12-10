@@ -20,9 +20,7 @@ The [physical evaluation scope](evaluation-foundation.md) links the evidence to 
 The research-only pickup and finite-band trapping laws are isolated experiments. The versioned painting scene retains its published assumptions. Its expected values cover **15 physical times** and four quadrants at 20 s (wet colour), 1,305 s (rewet and blotted) and 2,200 s (dry). They include surface and pore water, mobile and deposited mass by species, the subset deposited from the pores, and quadrant mean display colour. This catches some spatial errors that conserve total mass. It remains possible to rearrange pigment within a quadrant without changing its mean. The fixture tolerance of 10⁻⁶ in each output unit checks reproducibility of this CPU version; errors against physical experiments are reported separately.
 
 ```sh
-OPENBLAS_NUM_THREADS=1 python3 -m unittest discover -s reference -t .
-python3 -m unittest discover -s studies/japanese-ink-strip
-python3 -m unittest discover -s studies/reference/print-geometry
+OPENBLAS_NUM_THREADS=1 python3 -m pytest
 OPENBLAS_NUM_THREADS=1 python3 -m reference.painting reference/scenes/flowering-branch.json --fields --out /tmp/darkerink-branch
 python3 -m reference.check_baseline /tmp/darkerink-branch
 ```
