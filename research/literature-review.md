@@ -10,7 +10,7 @@
 
 ## Status and how to use this dossier
 
-**Subsequent research.** The project selected the published Japanese ink-strip study (R09) as its first workflow trial, then agreed to investigate twelve published cases ahead of library implementation. The sections below preserve the initial literature review and its open questions as of that review. [Current brief](../docs/project-brief.md) · [Original strip benchmark](../studies/japanese-ink-strip/README.md) · [Findings and evidence limits for the twelve cases](../studies/reference/README.md)
+**Subsequent research.** The project selected the published Japanese ink-strip study (R09) as its first workflow trial, then agreed to investigate twelve published cases ahead of library implementation. The sections below preserve the initial literature review and its open questions as of that review. [Current brief](../docs/project-brief.md) · [Original strip benchmark](studies/japanese-ink-strip/README.md) · [Findings and evidence limits for the twelve cases](studies/README.md)
 
 Read [docs/project-brief.md](../docs/project-brief.md) first for the agreed goals and broad project direction. This companion dossier supplies the evidence, model comparison, annotated reading queue, implementation inventory, and proposed experiments. Together they are a self-contained starting point for Codex; the original conversation and earlier drafts are not needed.
 

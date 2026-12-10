@@ -21,9 +21,9 @@ Run `python -m pytest` from the root for the complete model, benchmark and study
 
 | Task | Start here |
 |---|---|
-| Run or change the simulator | [Painting model and Python API](reference/painting-v1.md) · [Architecture](docs/architecture.md) |
+| Run or change the simulator | [CPU model and mechanism map](reference/README.md) · [Python API](reference/painting-v1.md) · [Architecture](docs/architecture.md) |
 | Check accuracy or measure cost | [Evaluation bench](benchmarks/README.md) · [17 scene inputs and controls](benchmarks/scenes/README.md) |
-| Trace a result to a published experiment | [Research index](research/README.md) · [Evidence and limits](studies/reference/evaluation-foundation.md) |
+| Trace a result to a published experiment | [Research index](research/README.md) · [Evidence and limits](research/evaluation-foundation.md) |
 | Explore the artwork or make a painting | [Gallery and replay instructions](examples/README.md) · [Flowering Branch scene](examples/flowering_branch/flowering-branch.json) |
 
 *Copper in the Current* takes a loaded round brush through 534 gestures. [Watch the film](examples/copper_in_the_current/copper-in-the-current.mp4) · [Open the finished watercolour](examples/copper_in_the_current/copper-in-the-current.png)
@@ -32,4 +32,4 @@ The [project brief](docs/project-brief.md) records the agreed scope, licensing a
 
 ## Sources and licences
 
-Project code and fitted model parameters use the [Mozilla Public License 2.0](LICENSE). The [CIE-based display integration weights](reference/paint-d65-weights.csv) have their own CC BY-SA 4.0 attribution. The [KanjiVG stroke data and derived poem media](examples/torinaku/data/README.md) use CC BY-SA 3.0. The [Terschelling relief crop](studies/reference/appearance/terschelling-relative-height.txt) includes Nanyang Technological University's permission notice, which also accompanies images that include the crop. The [measured brush-turn data](studies/reference/brush-turns/README.md) derive from Karimov et al. under CC BY 4.0. Individual study reports credit the primary measurements, distinguish adaptations and link the upstream originals for replay. Publisher PDFs stay external.
+Project code and fitted model parameters use the [Mozilla Public License 2.0](LICENSE). The [CIE-based display integration weights](reference/materials/paint-d65-weights.csv) have their own CC BY-SA 4.0 attribution. The [KanjiVG stroke data and derived poem media](examples/torinaku/data/README.md) use CC BY-SA 3.0. The [Terschelling relief crop](research/studies/appearance/terschelling-relative-height.txt) includes Nanyang Technological University's permission notice, which also accompanies images that include the crop. The [measured brush-turn data](research/studies/brush-turns/README.md) derive from Karimov et al. under CC BY 4.0. Individual study reports credit the primary measurements, distinguish adaptations and link the upstream originals for replay. Publisher PDFs stay external.

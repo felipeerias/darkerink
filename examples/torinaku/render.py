@@ -12,10 +12,10 @@ from PIL import Image
 
 from examples.shared.brush_film import FPS, PAPER, WetGroup, export_film, place_stroke
 from examples.shared.strokes import Stroke
-from reference.paint_brush import footprint_mm
-from reference.paint_optics import spectrum_srgb
+from reference.brush.contact import footprint_mm
+from reference.optics.reflectance import spectrum_srgb
 from examples.shared.materials import SOLIDS_PER_WATER
-from reference.paint_transport import Colourant
+from reference.transport.sheet import Colourant
 from examples.shared.sheet import paper
 
 HERE = Path(__file__).resolve().parent

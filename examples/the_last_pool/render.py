@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 from examples.shared.brush_film import FPS, export_film, place_stroke
-from reference.paint_optics import spectrum_srgb
+from reference.optics.reflectance import spectrum_srgb
 from .score import passes
 from examples.shared.sheet import SIZE_MM, new_layer, paper
 

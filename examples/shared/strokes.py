@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
 
-from reference.paint_brush import footprint_mm
+from reference.brush.contact import footprint_mm
 
 
 @dataclass(frozen=True)

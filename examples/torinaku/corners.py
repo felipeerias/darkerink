@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 
 from examples.shared.brush_film import FPS, PAPER, WetGroup, place_stroke
-from reference.paint_optics import dry_spectrum, spectrum_srgb
+from reference.optics.reflectance import dry_spectrum, spectrum_srgb
 from .render import CREDIT, HERE, INK, PPM, SIZE_MM, SOLIDS_PER_WATER, STROKE_DATA, characters, glyph_strokes, paper
 
 # Stroke number and turn in the ordered SVG centreline (109 units per em).

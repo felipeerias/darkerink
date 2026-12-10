@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 """Illustrative wash and pigment settings used by the example paintings."""
-from reference.paint_transport import Colourant, Paper
+from reference.transport.sheet import Colourant, Paper
 
 
 PAPER = Paper(capacity_ug_mm2=65., surface_diffusivity_mm2_s=1.1, pore_diffusivity_mm2_s=.08,

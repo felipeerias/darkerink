@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 
 from .render import DROP_CENTRE_MM, PAPER, advance_drop, water_dose
-from reference.paint_transport import PaintSheet
+from reference.transport.sheet import PaintSheet
 
 
 class GradientDropTest(unittest.TestCase):

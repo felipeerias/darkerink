@@ -11,7 +11,7 @@ from matplotlib.colors import PowerNorm
 from matplotlib.ticker import MaxNLocator
 import numpy as np
 
-from reference.ink_strip import (CONDITIONS, DEPTH, EXTINCTION, FROZEN_D, HEIGHT, IMMERSION,
+from reference.cases.strips.ink_strip import (CONDITIONS, DEPTH, EXTINCTION, FROZEN_D, HEIGHT, IMMERSION,
                         METRICS, PITCH, RATIO, WIDTH, dry_scan, measurements, simulate)
 
 

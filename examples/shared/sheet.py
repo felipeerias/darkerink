@@ -7,9 +7,9 @@ import numpy as np
 from examples.shared.brush_film import WetGroup
 from examples.shared.grain import _sample
 from examples.shared.materials import PAPER as WASH_PAPER
-from reference.coldpress_paper import coldpress_surface
-from reference.paint_optics import WAVELENGTHS
-from reference.paint_transport import Colourant
+from reference.paper.coldpress import coldpress_surface
+from reference.optics.reflectance import WAVELENGTHS
+from reference.transport.sheet import Colourant
 
 SIZE_MM = (80, 45)
 SEED = 31

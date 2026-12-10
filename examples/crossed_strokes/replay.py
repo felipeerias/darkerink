@@ -11,9 +11,9 @@ from examples.shared.materials import PAPER, PAINTS
 from examples.shared.grain import paper_surface
 from examples.shared.brush_view import show_brush
 from examples.shared.strokes import stroke
-from reference.paint_brush import BrushStroke
-from reference.paint_optics import WAVELENGTHS, spectrum_srgb
-from reference.paint_transport import PaintSheet
+from reference.brush.contact import BrushStroke
+from reference.optics.reflectance import WAVELENGTHS, spectrum_srgb
+from reference.transport.sheet import PaintSheet
 
 GALLERY = Path(__file__).resolve().parent
 NAMES = ('ultramarine', 'lemon_yellow')

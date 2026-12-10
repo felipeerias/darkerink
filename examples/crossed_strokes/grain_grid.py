@@ -13,12 +13,12 @@ import numpy as np
 from PIL import Image, PngImagePlugin
 from scipy.ndimage import gaussian_filter
 
-from reference.coldpress_paper import coldpress_surface
+from reference.paper.coldpress import coldpress_surface
 from .replay import GALLERY, SIDE_MM
-from reference.fibre_paper import fibre_surface
+from reference.paper.fibres import fibre_surface
 from examples.shared.grain import _sample
 from .flow_grid import PPM, REFERENCE_HEIGHT_UM, prepare, simulate
-from studies.reference.appearance.audit_surface import correlation_length
+from research.studies.appearance.topography import SCAN, geometry
 
 
 LABELS = ('Original tooth', 'Mixed fibres', 'Directional fibres', 'Scanned grain')
@@ -26,8 +26,6 @@ HEIGHTS_UM = (.25, .5, 2., 6.5)
 FLOW = .25
 SEED = 31
 ANGLE = 35.
-SCAN = (Path(__file__).resolve().parents[2] / 'studies/reference/appearance'
-        / 'terschelling-relative-height.png')
 
 
 def specimens(trial, *, generated=False):
@@ -52,19 +50,6 @@ def specimens(trial, *, generated=False):
         sampled = _sample(surface, *original.shape).astype(float)
         beds.append((sampled-sampled.mean()) * (original.std(dtype=float)/sampled.std()))
     return beds
-
-
-def geometry(bed, ppm):
-    dy, dx = np.gradient(bed, 1000/ppm)
-    slope = np.hypot(dx, dy)
-    # The smaller eigenvalue of the gradient tensor is along the ridges.
-    tensor = [[np.mean(dx*dx), np.mean(dx*dy)], [np.mean(dx*dy), np.mean(dy*dy)]]
-    values, axes = np.linalg.eigh(tensor)
-    return dict(rms_slope=np.sqrt(np.mean(slope**2)), p95_slope=np.percentile(slope,95),
-                ridge_axis_deg=np.rad2deg(np.arctan2(axes[1,0],axes[0,0])) % 180,
-                gradient_variance_ratio=values[1]/values[0],
-                correlation_x_mm=correlation_length(bed,1/ppm),
-                correlation_y_mm=correlation_length(bed.T,1/ppm))
 
 
 def replay(case, *, trial, beds, labels=LABELS):

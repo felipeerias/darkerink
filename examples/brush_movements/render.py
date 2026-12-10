@@ -8,9 +8,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from examples.shared.brush_film import FPS, PAPER, export_film
-from reference.coldpress_paper import coldpress_surface
+from reference.paper.coldpress import coldpress_surface
 from examples.shared.grain import _sample
-from reference.paint_optics import render_srgb
+from reference.optics.reflectance import render_srgb
 from reference.painting import Painting
 from examples.shared.materials import SOLIDS_PER_WATER
 

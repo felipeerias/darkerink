@@ -9,10 +9,10 @@ import numpy as np
 from PIL import Image, PngImagePlugin
 
 from .brush_view import show_brush
-from reference.paint_brush import BrushStroke, footprint_mm
-from reference.brush_movements import apply_movements
-from reference.paint_optics import dry_spectrum, spectrum_srgb
-from reference.paint_transport import Colourant, PaintSheet, Paper
+from reference.brush.contact import BrushStroke, footprint_mm
+from reference.brush.movements import apply_movements
+from reference.optics.reflectance import dry_spectrum, spectrum_srgb
+from reference.transport.sheet import Colourant, PaintSheet, Paper
 
 SIZE_MM = (128, 72)
 FPS = 24

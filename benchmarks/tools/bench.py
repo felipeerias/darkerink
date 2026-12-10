@@ -30,14 +30,17 @@ def digest(path):
 
 def freeze(out):
     """Write reference snapshots and provenance. Ordinary checks never update them."""
-    from reference import (brush_movements, hydraulic_line, ink_drops, paint_brush, paint_optics,
-                           paint_transport, painting, paper_ink, paper_relief)
+    from reference import painting
+    from reference.brush import contact, movements
+    from reference.materials import TABLES, parameters
+    from reference.optics import reflectance
+    from reference.paper import relief
+    from reference.transport import flux, sheet, sources
 
     root = DATA.parent
-    sources = (painting, paint_brush, brush_movements, paint_transport, hydraulic_line,
-               paper_ink, ink_drops, paper_relief, paint_optics)
-    inputs = [Path(module.__file__) for module in sources]
-    inputs.extend(paint_optics.HERE / name for name in
+    model = (painting, contact, movements, parameters, flux, sheet, sources, relief, reflectance)
+    inputs = [Path(module.__file__) for module in model]
+    inputs.extend(TABLES / name for name in
                   ('paint-depths.csv', 'paint-paper.csv', 'paint-d65-weights.csv'))
     paths = [path.resolve().relative_to(root) for path in inputs]
     revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()

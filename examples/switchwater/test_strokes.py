@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from reference.paint_brush import BrushStroke
+from reference.brush.contact import BrushStroke
 from .score import _mark
 
 

@@ -13,11 +13,12 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from .ink_drops import disk_coverage
-from .paint_brush import BrushStroke, DRY_CONTACT_SCALE_UM
-from .paint_optics import PAINTS, render_srgb
-from .paint_transport import Colourant, PaintSheet, Paper
-from .paper_relief import elevation_from_scene
+from reference.transport.sources import disk_coverage
+from reference.brush.contact import BrushStroke, DRY_CONTACT_SCALE_UM
+from reference.optics.reflectance import PAINTS, render_srgb
+from reference.materials.parameters import Colourant, Paper
+from reference.transport.sheet import PaintSheet
+from reference.paper.relief import elevation_from_scene
 
 VERSION = 1
 

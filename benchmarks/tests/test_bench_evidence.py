@@ -11,6 +11,9 @@ class PhysicalEvidenceTests(unittest.TestCase):
     def test_report_keeps_censoring_and_calibration_separate(self):
         cases = evidence.evidence_report()["cases"]
         self.assertEqual(len(cases), len({r["id"] for r in cases}))
+        for case in cases:
+            with self.subTest(study=case["study"]):
+                self.assertTrue((evidence.BENCHMARKS.parent / case["study"]).is_file())
         frames = evidence.one(cases, id="fabriano-prewetted-spread")["readings"]
         self.assertEqual(len(frames), 6)
         for frame in frames:

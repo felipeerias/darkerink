@@ -9,7 +9,7 @@ from PIL import Image
 from examples.shared.brush_film import FPS, WetGroup, export_film, place_stroke
 from examples.shared.materials import inks, stock
 from .score import SIZE, passes
-from reference.paint_optics import spectrum_srgb
+from reference.optics.reflectance import spectrum_srgb
 from examples.shared.sheet import paper
 
 

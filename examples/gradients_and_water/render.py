@@ -12,9 +12,9 @@ from examples.shared.brush_film import (FPS, WetGroup, brush_colour, export_film
                          offscreen, place_stroke, render_cells)
 from examples.shared.grain import paper_fields
 from .score import gradient_strokes
-from reference.paint_optics import spectrum_srgb
+from reference.optics.reflectance import spectrum_srgb
 from examples.shared.materials import PAPER, PAINTS
-from reference.paint_transport import Colourant, PaintSheet
+from reference.transport.sheet import Colourant, PaintSheet
 
 HERE = Path(__file__).resolve().parent
 DROP_UL = 50.

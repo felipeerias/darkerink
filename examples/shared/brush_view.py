@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy.spatial import cKDTree
 
-from reference.paint_brush import footprint_mm
+from reference.brush.contact import footprint_mm
 
 
 def _fibre_geometry(toe, heading, depth, lift, footprint):

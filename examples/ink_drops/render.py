@@ -12,7 +12,7 @@ from matplotlib.colors import AsinhNorm, LinearSegmentedColormap, ListedColormap
 import numpy as np
 from scipy import ndimage
 
-from reference.ink_drops import PAPERS, SOOT_EDGE, rewet, run_drop
+from reference.cases.painting.ink_drops import PAPERS, SOOT_EDGE, rewet, run_drop
 
 
 OUT = Path(__file__).resolve().parent

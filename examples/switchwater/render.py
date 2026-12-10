@@ -8,7 +8,7 @@ from PIL import Image
 
 from examples.shared.brush_film import FPS, brush_colour, export_film, move_in_air, place_stroke
 from examples.shared.sheet import SIZE_MM, new_layer, paper
-from reference.paint_optics import spectrum_srgb
+from reference.optics.reflectance import spectrum_srgb
 from .score import layers
 
 

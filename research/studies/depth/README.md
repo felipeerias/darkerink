@@ -1,0 +1,34 @@
+# Through-thickness penetration and swelling on printing paper
+
+Nicasy et al. measured the depth of a liquid front and the thickness of a cellulose sheet during the same uptake experiment. They report penetration through the sheet in about **65 ms**, with swelling continuing for about **30 s**. In our extraction, the front advances from 45 to 86 µm between 12 and 58 ms. By 46 ms the measured thickness increase is only 1.4%. At 790 ms the thickness increase is 36.5%. A simulation that immediately gives a wetted sheet its equilibrium thickness would miss this sequence. [Primary study, §§3.2.1–3.2.3 and Figs. 5–8](https://doi.org/10.1016/j.carbpol.2023.121615)
+
+## Material and measurement
+
+The industrial uncoated paper contains bleached eucalyptus kraft pulp and 21.25% scalenohedral precipitated calcium carbonate. Its basis weight is 89.6 g/m², nominal thickness 120–130 µm and mean pore radius 2.8 µm. The liquid was 0.04 mol/L Clariscan in demineralized water, with measured viscosity 1.09 mPa·s and surface tension 67.3 mN/m. An 8–12 µL drop covered the roughly 4 mm diameter measurement area. Through-thickness NMR profiles give liquid distributions in the sheet, which was taped to a support. The first minute used bursts of fast acquisition. The authors then added five more drops and closed the sample enclosure to limit evaporation. [Substrate, test liquid and protocol, §§2.1–2.3](https://pure.tue.nl/ws/portalfiles/portal/317660369/1-s2.0-S0144861723010809-main.pdf)
+
+For the advancing front, the experiment records where the depth profile crosses a liquid volume fraction of 0.2. For sheet thickness, it tracks the drop–sheet interface where this fraction crosses 0.8. The thickness increase is relative to the initial sheet. These are two spatial observations made from the same data. The instrument’s effective depth resolution is 14.5–18 µm, with early profiles every 11.6 ms in this test. The first plateau in the plotted 0.2-threshold position is about 98 µm, while the initial sheet spans about 120 µm in Fig. 5. Using a threshold position as if it were a physical sheet thickness would change the inferred speed. [Nicasy et al., Figs. 5–8](https://doi.org/10.1016/j.carbpol.2023.121615)
+
+## Numerical replay
+
+Fitting $x=a\sqrt{t}$ through the origin on the first three front readings gives $a=401$ µm/√s. The predictions at 46.5 and 58.0 ms have **9.2 µm RMSE**, compared with **43.7 µm** for a constant speed fitted on the same readings. The five later points in the file span contact with the back and subsequent fluctuations. Only the first five positions precede the authors’ 65 ms phase boundary. Two reserved measurements on one substrate support square-root scaling over this interval and leave its microscopic origin unresolved. [Front positions](front.csv) · [Replay](replay.py)
+
+The study fitted a final thickness increase of 45% and a swelling rate of 2.06 s⁻¹ using an exponential response. Half of that fitted amplitude is 22.5%. The first retained measurements bracketing this threshold are 18.1% at 0.279 s and 23.1% at 0.372 s. This observed interval spans 4.3–5.7 times the reported front-transit duration. The time to half swelling, the fitted e-folding time of 0.485 s and the roughly 30 s practical end of swelling describe different landmarks. The 30 s estimate is approximate. By late times the markers overlap and fluctuations obscure the exact plateau. Between 2,000 and 8,000 s the orange ink of the swelling symbols falls within a conservative 43–62% envelope. The later observations include replenishment of the drop. [Early thickness readings](swelling.csv) · [Late graphical bounds](late-swelling.csv)
+
+Liquid content can continue changing after measurable swelling ends. The authors report local liquid volume fractions around 0.40 at the end of penetration, 0.55 after swelling and 0.72 late in the run. They attribute the late increase mainly to displacement of trapped air. The NMR moisture signal, changing sheet volume and unobserved solid and gas fractions limit the interpretation of a fibre-water stock. These profiles establish distinct time dependences on this material. Predicting the capacity and uptake of Mondi paper or Japanese calligraphy paper requires evidence on those sheets. [Liquid-phase interpretation and model of air release, §§3.2.2–4](https://doi.org/10.1016/j.carbpol.2023.121615)
+
+## Reproduction
+
+Run `python3 research/studies/depth/replay.py` from the repository root with NumPy. To regenerate the readings, download the TU/e publisher-version PDF and extract the original JPEG streams with Poppler. The script uses Pillow, NumPy and SciPy. The article is by R. J. K. Nicasy, C. Waldner, S. J. F. Erich, O. C. G. Adan, U. Hirn and H. P. Huinink and is available under CC BY. The CSV files contain this project's digitizations of the published figures. [Institutional PDF](https://pure.tue.nl/ws/portalfiles/portal/317660369/1-s2.0-S0144861723010809-main.pdf) · [Source licence](https://creativecommons.org/licenses/by/4.0/) · [Extractor](extract.py)
+
+```sh
+pdfimages -f 9 -l 10 -j nicasy.pdf /tmp/nicasy-fig
+mkdir -p /tmp/nicasy-readings
+python3 research/studies/depth/extract.py /tmp/nicasy-fig-000.jpg /tmp/nicasy-fig-001.jpg /tmp/nicasy-fig-002.jpg --output /tmp/nicasy-readings
+diff research/studies/depth/front.csv /tmp/nicasy-readings/front.csv
+diff research/studies/depth/swelling.csv /tmp/nicasy-readings/swelling.csv
+diff research/studies/depth/late-swelling.csv /tmp/nicasy-readings/late-swelling.csv
+```
+
+Figure 7 contains ten orange open symbols, extracted from the 1010 × 826 native image. The script measures the centres of the coloured rings and squares the calibrated horizontal coordinate on the $\sqrt{t}$ axis. Figure 8a contains black open circles for swelling and a dashed blue fitted curve. Using the native 1792 × 804 image, the script looks for black rings at every fourth exposure from 4 through 68. The ordinate comes from the right-hand thickness axis. It retains the 13 positions where a black annulus around a light centre scores at least 0.8 on the contrast template. Four interlocking or partly obscured symbols fail this criterion. The small selectable set describes broad time dependence, while nearby readings sometimes differ by several percentage points. Pixel precision is approximately 1–2 px for isolated symbols. Physical spatial resolution and sample heterogeneity have greater influence on the interpretation.
+
+Figure 6b uses a broken time axis. For the late window we retain the entire vertical extent of orange pigment in the relevant horizontal band, including marker radii, and round bounds outwards. The resulting range is a graphical bound on the plotted observations. It supplies neither a replicate error estimate nor a mean swelling value. The extractor pins each JPEG stream by SHA-256 because repositories may regenerate a PDF cover while preserving the figure content.

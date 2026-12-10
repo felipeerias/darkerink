@@ -5,9 +5,9 @@ from numbers import Real
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
-from reference.fibre_paper import _scatter_fibres, _standardise
-from reference.paint_optics import WAVELENGTHS
-from reference.paper_relief import _average_axis
+from reference.paper.fibres import _scatter_fibres, _standardise
+from reference.optics.reflectance import WAVELENGTHS
+from reference.paper.relief import _average_axis
 
 WIDTH_MM, HEIGHT_MM = 128, 72
 NATIVE_PPM = 15

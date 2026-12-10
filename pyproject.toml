@@ -15,15 +15,16 @@ test = ["pytest", "matplotlib"]
 gallery = ["matplotlib", "fonttools"]
 
 [tool.setuptools.packages.find]
-include = ["reference*", "examples*", "benchmarks*"]
+include = ["reference*", "examples*", "benchmarks*", "research*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-reference = ["*.csv"]
+"reference.materials" = ["*.csv"]
+"research.studies" = ["*/*.py", "*/*.csv", "*/*.json", "*/*.toml", "*/*.txt", "*/*.png", "*/*.md"]
 benchmarks = ["scenes/*.json", "expected/cpu-v1/*", "evidence/*.json"]
 "examples.flowering_branch" = ["*.json", "*.csv"]
 "examples.paper_tooth" = ["*.json"]
 "examples.torinaku" = ["data/*.json", "data/README.md"]
 
 [tool.pytest.ini_options]
-testpaths = ["reference", "studies", "benchmarks", "examples"]
+testpaths = ["reference/tests", "research/studies", "benchmarks", "examples"]

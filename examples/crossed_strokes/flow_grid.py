@@ -14,8 +14,8 @@ import numpy as np
 from examples.shared.brush_film import FPS
 from .replay import (CHANGE_BRUSH, COLOURANTS, DURATION, GALLERY, NAMES,
                               PAPER, SIDE_MM, bare_view, cross_metrics, dry_view, gestures, substrates)
-from reference.paint_brush import BrushStroke
-from reference.paint_transport import PaintSheet
+from reference.brush.contact import BrushStroke
+from reference.transport.sheet import PaintSheet
 
 HEIGHTS_UM = (0., .75, 2., 6.5)
 MOBILITY = (.25, 1., 4.)

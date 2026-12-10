@@ -8,7 +8,7 @@ from PIL import Image
 
 from examples.shared.brush_film import WetGroup, brush_colour, export_film, move_in_air, offscreen, place_stroke, sine_grain
 from .score import composition
-from reference.paint_optics import WAVELENGTHS, spectrum_srgb
+from reference.optics.reflectance import WAVELENGTHS, spectrum_srgb
 
 HERE = Path(__file__).resolve().parent
 

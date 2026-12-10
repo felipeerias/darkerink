@@ -8,15 +8,17 @@ import json
 from pathlib import Path
 
 import numpy as np
-from studies.reference.spectra.replay import lab
+from research import STUDIES
+from research.studies.spectra.replay import lab
 
-from reference import brush_turn_benchmark as turn
-from reference import ink_strip, paint_optics, paint_optics_calibrate, saturated_dye, wash_research
-from reference.paint_washes import peak_width
+from reference.cases.painting import brush_turn_benchmark as turn
+from reference.cases.strips import ink_strip, saturated_dye
+from reference.optics import reflectance as paint_optics, calibrate as paint_optics_calibrate
+from reference.cases.painting import wash_research
+from reference.cases.painting.paint_washes import peak_width
 
 
 BENCHMARKS = Path(__file__).resolve().parents[1]
-STUDIES = BENCHMARKS.parent / "studies" / "reference"
 WASH = STUDIES / "wash-refinement"
 
 
@@ -56,8 +58,8 @@ def strip_evidence():
                                    else "excluded_from_fit"))
     return dict(id="japanese-ink-strip", mode="archived_cpu_predictions", readings=readings,
                 matched_apex=strip_shape_evidence(),
-                source="https://doi.org/10.2115/fiber.66.199", study="studies/reference/ink-dilution/README.md",
-                replay="python3 -m reference.ink_dilution",
+                source="https://doi.org/10.2115/fiber.66.199", study="research/studies/ink-dilution/README.md",
+                replay="python3 -m reference.cases.strips.ink_dilution",
                 split="Stock dark rise calibrated mobility on seed 0. Prediction averages seeds 0–4.",
                 limits="Five physical strips per concentration. Pale-height SD requires unpublished covariance. "
                        "Dry thresholds observe neither solvent history nor retained carbon separately.")
@@ -88,8 +90,8 @@ def strip_shape_evidence():
                                  matched_apex_mm=apex, observed_span_mm=obs["span_mm"],
                                  simulated_seeds=len(ink_strip.SEEDS), seeds_reaching_apex=len(upper),
                                  maximum_model_upper_bound_mm=max(upper) if upper else None))
-    return dict(readings=readings, study="studies/reference/ink-dilution/front-shape-and-transfer.md",
-                replay="python3 -m studies.reference.ink-dilution.front_shape",
+    return dict(readings=readings, study="research/studies/ink-dilution/front-shape-and-transfer.md",
+                replay="python3 -m research.studies.ink-dilution.front_shape",
                 observable="90th minus 10th percentile of connected column-front heights",
                 limits="One printed specimen per preparation. Each seed may use any scalar monotone visibility "
                        "threshold matching the apex within one plate pixel. The reported maximum takes the "
@@ -130,13 +132,13 @@ def spread_evidence():
                                    role="calibration_target" if calibrated else "excluded_from_fit"))
     return dict(id="fabriano-prewetted-spread", mode="archived_cpu_predictions", readings=readings,
                 open_path_storage=dict(readings=transfer, fitted_storage_um=storage["selected_depth_um"],
-                                       replay="python3 -m reference.wash_storage --out /tmp/darkerink-storage.json",
-                                       study="studies/reference/wash-refinement/surface-storage-and-rim-geometry.md",
+                                       replay="python3 -m reference.cases.painting.wash_storage --out /tmp/darkerink-storage.json",
+                                       study="research/studies/wash-refinement/surface-storage-and-rim-geometry.md",
                                        split="Fit storage to early III at 0.9375 mm and 5 s; use the same depth "
                                              "at 0.625 mm and 2.5 s in all three stages. "
                                              "Open prewet paths are a separate mechanism control."),
-                source="https://arxiv.org/pdf/1909.09098v1", study="studies/reference/wash-refinement/README.md",
-                replay="python3 -m reference.wash_research wet --jobs 1 --output /tmp/darkerink-wet.json",
+                source="https://arxiv.org/pdf/1909.09098v1", study="research/studies/wash-refinement/README.md",
+                replay="python3 -m reference.cases.painting.wash_research wet --jobs 1 --output /tmp/darkerink-wet.json",
                 split="Fig. 6a photographs excluded from the freely advancing film setup. "
                       "Stage II is the intermediate preparation.",
                 limits="Early and late are times of drop placement during prewet-paper drying. "
@@ -170,13 +172,13 @@ def rim_evidence():
     return dict(id="fabriano-dry-rim", mode="archived_cpu_predictions", readings=readings,
                 outline_control=dict(mode="archived_image_geometry_control", panels=control, contrast_threshold=8,
                                      unit="fraction_of_maximum_radius_circular_or_local_radius_edge_aligned",
-                                     study="studies/reference/wash-refinement/surface-storage-and-rim-geometry.md",
+                                     study="research/studies/wash-refinement/surface-storage-and-rim-geometry.md",
                                      interpretation="One-pixel signal along each photographed contour, smoothed as "
                                          "for the measured profile. No simulated pigment. The seven panels have no "
                                          "unambiguous concentration mapping. Null widths lack a half-peak crossing."),
                 reserved_intensity_rmse=reserved, intensity_unit="normalized_radial_intensity",
-                source="https://arxiv.org/pdf/1909.09098v1", study="studies/reference/wash-refinement/README.md",
-                replay="python3 -m reference.wash_research rim --jobs 1 --output /tmp/darkerink-rim.json",
+                source="https://arxiv.org/pdf/1909.09098v1", study="research/studies/wash-refinement/README.md",
+                replay="python3 -m reference.cases.painting.wash_research rim --jobs 1 --output /tmp/darkerink-rim.json",
                 split="Even-indexed radial samples selected gain and trapping parameters. "
                       "The complementary nine radii supply the intensity check.",
                 limits="Peak and width describe the entire same profile and overlap the fit. "
@@ -197,7 +199,7 @@ def brush_evidence():
                 for at, obs, pred in zip(x, y, predicted, strict=True)]
     return dict(id="karimov-brush-turn", mode="recomputed_cpu_predictions", readings=readings,
                 rms_mm=turn.errors(predicted, y)[1], source="https://doi.org/10.3390/robotics13060094",
-                study="studies/reference/brush-turns/README.md", replay="python3 -m reference.brush_turn_benchmark",
+                study="research/studies/brush-turns/README.md", replay="python3 -m reference.cases.painting.brush_turn_benchmark",
                 split="Fig. 10 measures lag independently. Three Fig. 12 points register axes; six other "
                       "stations score the centroid model at 10 mm penetration.",
                 limits="One measured canvas turn with a taut brush. Traced positions are correlated.")
@@ -224,8 +226,8 @@ def dye_evidence():
                                    p["predicted_width_mm"], time_s=p["time_s"]))
     return dict(id="rath-saturated-dye", mode="recomputed_analytical_predictions", readings=readings,
                 midpoint_rmse_mm=run["late"]["midpoint_rmse_mm"], fitted_drift_mm_s=velocity,
-                source="https://doi.org/10.26434/chemrxiv.12696545.v1", study="reference/saturated-dye.md",
-                replay="python3 -m reference.saturated_dye",
+                source="https://doi.org/10.26434/chemrxiv.12696545.v1", study="reference/cases/strips/saturated-dye.md",
+                replay="python3 -m reference.cases.strips.saturated_dye",
                 split="First three midpoints fit the drift. Later times are reserved from that fit; the "
                       "published diffusivity uses the experiment.",
                 limits="Optical dye crossings on presaturated nitrocellulose. The 20% crossing at 3600 s "
@@ -244,7 +246,7 @@ def ink_lightness_evidence():
                                role="excluded_from_fit" if fraction == .7 else "calibration_target"))
     return dict(id="wada-aoki-ink-lightness", mode="recomputed_cpu_predictions", readings=readings,
                 source="https://www.jstage.jst.go.jp/article/jasis/19/0/19_1/_pdf/-char/ja",
-                study="reference/paint-optics.md", split="25% and 100% fit. 70% reserved.",
+                study="reference/optics/paint-optics.md", split="25% and 100% fit. 70% reserved.",
                 limits="Ink designated 五百 on polyester. The unit loading is relative to the wet recipe.")
 
 
@@ -263,8 +265,8 @@ def mixture_evidence(spectral_inputs):
     return dict(id="dry-watercolour-mixtures", mode=mode, swatches=count, scores=metrics,
                 units=dict(reflectance_rmse="reflectance_fraction", mean_delta_e76="CIELAB_delta_E76",
                            p90_delta_e76="CIELAB_delta_E76"),
-                source="https://www.azadehasadi.net/paintdatasets.html", study="reference/paint-optics.md",
-                replay="python3 -m reference.paint_optics_calibrate SWATCHES_ZIP OBSERVER_CSV D65_CSV",
+                source="https://www.azadehasadi.net/paintdatasets.html", study="reference/optics/paint-optics.md",
+                replay="python3 -m reference.optics.calibrate SWATCHES_ZIP OBSERVER_CSV D65_CSV",
                 split="49 single-paint swatches calibrated the palette. All 348 two-to-four-paint mixtures "
                       "were excluded from the fit.",
                 limits="Original swatch measurements stay external. Scores concern dry relative recipes on "
@@ -279,12 +281,12 @@ def glaze_control():
     if len(set(paints)) != 6 or len(paints) != 6 or len(pairs) != 15 or (
             set(pairs) != {frozenset(pair) for pair in combinations(paints, 2)}):
         raise ValueError("Glaze control requires both passes of six paints and all 15 distinct pairs")
-    estimator = import_module("studies.reference.optics-deformation.glaze_null")
+    estimator = import_module("research.studies.optics-deformation.glaze_null")
     result = estimator.evaluate(chart, chart["bare_paper"]["median_rgb"])
     return dict(id="photographed-glaze-pass-strength", mode="recomputed_observational_control",
                 source="https://myartaspirations.com/the-best-way-to-make-a-watercolor-glazing-chart/",
-                study="studies/reference/optics-deformation/README.md",
-                replay="python3 studies/reference/optics-deformation/glaze_null.py",
+                study="research/studies/optics-deformation/README.md",
+                replay="python3 research/studies/optics-deformation/glaze_null.py",
                 unit="8_bit_RGB_levels", reversed_pairs=result["pairs"],
                 observed_median_pair_rms=result["observed_median_pair_rms"],
                 zero_difference_rmse=result["zero_difference_rmse"],

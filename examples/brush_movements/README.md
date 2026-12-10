@@ -4,7 +4,7 @@
 
 Compare a fold, reversal, rounded bend, hook and press-and-lift stroke in carbon ink and ultramarine. Each pair shares the same handle path and timing.
 
-[Sources and controls](../../reference/paint-brush.md#turns-and-changes-in-brush-pressure) · [Simulation and replay](render.py) · [Turns in the poem](../torinaku/torinaku-turns.png)
+[Sources and controls](../../reference/brush/paint-brush.md#turns-and-changes-in-brush-pressure) · [Simulation and replay](render.py) · [Turns in the poem](../torinaku/torinaku-turns.png)
 
 ## Replay
 

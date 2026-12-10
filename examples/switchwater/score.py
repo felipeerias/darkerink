@@ -3,7 +3,7 @@
 import numpy as np
 
 from examples.shared.strokes import Stroke
-from reference.paint_brush import footprint_mm
+from reference.brush.contact import footprint_mm
 
 
 DEPTH_MM = 2.6

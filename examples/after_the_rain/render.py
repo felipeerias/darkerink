@@ -10,7 +10,7 @@ from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter
 
 from examples.shared.brush_film import FPS, WetGroup, export_film, place_stroke
-from reference.paint_optics import spectrum_srgb
+from reference.optics.reflectance import spectrum_srgb
 from examples.shared.materials import inks, stock
 from .score import (BLUE, EARTH, GREEN, LEAVES, PETALS, RED, ROSE, SIZE,
                                atmosphere, branches, calyx, column, leaf, leaf_accents,
