@@ -59,7 +59,13 @@ def glaze(path):
         second = np.median([patch(X[i], y, 1.5) for y in Y_GAPS], axis=0)
         controls.append({"paint": colour, "first_rgb": first.tolist(), "second_rgb": second.tolist(),
                          "rms_rgb_levels": distance(first, second)})
-    return {"reversed_pairs": pairs, "same_paint_single_passes": controls}
+    # Intersections of the horizontal and vertical gaps contain bare paper.
+    gaps = np.array([patch(x, y, 1.5) for y in Y_GAPS for x in X_GAPS])
+    brightness = gaps.mean(axis=1)
+    blank = {"patch_count": len(gaps), "median_rgb": np.median(gaps, axis=0).tolist(),
+             "darkest_mean_rgb": gaps[brightness.argmin()].tolist(),
+             "brightest_mean_rgb": gaps[brightness.argmax()].tolist()}
+    return {"reversed_pairs": pairs, "same_paint_single_passes": controls, "bare_paper": blank}
 
 
 def beam(path):

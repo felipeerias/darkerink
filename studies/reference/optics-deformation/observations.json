@@ -372,7 +372,25 @@
         ],
         "rms_rgb_levels": 69.96
       }
-    ]
+    ],
+    "bare_paper": {
+      "patch_count": 25,
+      "median_rgb": [
+        235.0,
+        245.0,
+        252.0
+      ],
+      "darkest_mean_rgb": [
+        223.0,
+        232.0,
+        241.0
+      ],
+      "brightest_mean_rgb": [
+        254.0,
+        254.0,
+        254.0
+      ]
+    }
   },
   "beam": [
     {

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "Cumulative finite brush dose at a clipped fold",
+  "size_mm": [16, 12],
+  "spacing_mm": 0.4,
+  "step_s": 1.25,
+  "brush_step_s": 0.125,
+  "paper": {
+    "capacity_ug_mm2": 65,
+    "surface_diffusivity_mm2_s": 0,
+    "pore_diffusivity_mm2_s": 0,
+    "infiltration_per_s": 0,
+    "evaporation_ug_mm2_s": 0,
+    "crossgrain_ratio": 0.65
+  },
+  "paints": {"carbon": {"capture_per_s": 0, "release_per_s": 0, "passage": 0}},
+  "actions": [
+    {
+      "kind": "stroke",
+      "water_ug": 210,
+      "pigment_ug": {"carbon": 21},
+      "transfer_length_mm": 6,
+      "points": [
+        [0, -1.5, 1.1, 0],
+        [0.4, -0.2, 1.1, 1.35],
+        [1.4, 2.4, 1.4, 1.8],
+        [2.3, 7, 1.4, 1.8],
+        [3, 7.2, 6.2, 1.6],
+        [3.6, 7.5, 8, 0],
+        [4.4, 11, 8.4, 0],
+        [4.8, 11.5, 8.5, 1],
+        [5.7, 14.5, 8.8, 1.25],
+        [6.4, 17, 9, 0]
+      ],
+      "turning_contact": true,
+      "movements": [{"kind": "fold", "start_s": 1.4, "at_s": 2.3, "end_s": 3}]
+    }
+  ],
+  "observations_s": [0, 0.8, 2.3, 3, 3.6, 4.4, 6.4, 20, 150]
+}

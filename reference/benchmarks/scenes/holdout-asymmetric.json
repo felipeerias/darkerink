@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "title": "Asymmetric three-colour wash, finite brush and partial lifting",
+  "size_mm": [18, 12],
+  "spacing_mm": 0.4,
+  "step_s": 1.25,
+  "brush_step_s": 0.125,
+  "paper": {
+    "capacity_ug_mm2": 65,
+    "surface_diffusivity_mm2_s": 1.1,
+    "pore_diffusivity_mm2_s": 0.08,
+    "infiltration_per_s": 0.07,
+    "evaporation_ug_mm2_s": 0.95,
+    "crossgrain_ratio": 0.65
+  },
+  "paints": {
+    "lemon_yellow": {"capture_per_s": 0.084, "release_per_s": 0.018, "passage": 0.2},
+    "carbon": {"capture_per_s": 0.08, "release_per_s": 0, "passage": 0.35},
+    "permanent_carmin": {"capture_per_s": 0.028, "release_per_s": 0.2, "passage": 0.38}
+  },
+  "actions": [
+    {"kind": "prewet", "time_s": 0, "layer": "pore", "water_ug_mm2": 9, "rect_mm": [1.1, 2.7, 10.3, 8.4]},
+    {
+      "kind": "drop",
+      "time_s": 0.7,
+      "center_mm": [3.25, 7.35],
+      "radius_mm": 1.45,
+      "water_ug": 180,
+      "pigment_ug": {"lemon_yellow": 4.2, "permanent_carmin": 2.1}
+    },
+    {
+      "kind": "stroke",
+      "water_ug": 290,
+      "pigment_ug": {"carbon": 16},
+      "transfer_length_mm": 6,
+      "points": [[2, 2, 9.8, 0], [2.4, 3.5, 8, 1.45], [3.4, 6.3, 6.4, 1.9], [4.1, 8.7, 3.8, 1.2], [4.6, 10.6, 4.2, 0]],
+      "turning_contact": true
+    },
+    {
+      "kind": "drop",
+      "time_s": 5.25,
+      "center_mm": [12.2, 4.6],
+      "radius_mm": 1.1,
+      "water_ug": 74,
+      "pigment_ug": {"permanent_carmin": 2.8}
+    },
+    {"kind": "drop", "time_s": 160, "center_mm": [4.3, 7.4], "radius_mm": 1.4, "water_ug": 145},
+    {"kind": "lift", "time_s": 163, "center_mm": [4.9, 7.8], "radius_mm": 0.95, "water_ug": 25}
+  ],
+  "observations_s": [0, 0.7, 3.4, 5.25, 12, 159, 160, 163, 320],
+  "formation": {"sigma": 0.18, "seed": 31},
+  "relief": {"rms_um": 0.5, "wavelength_mm": 3, "seed": 37},
+  "pore_visibility": {"carbon": 0.6}
+}

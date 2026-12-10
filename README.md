@@ -3,6 +3,8 @@ Physically grounded ink and watercolour simulation on paper.
 
 The [research baseline](studies/reference/research-baseline.md) summarises the measured brush, ink, wash, colour and paper comparisons, including the cases the CPU model misses. It also gives the commands for reproducing a painting and checking its physical and spatial checkpoints.
 
+The [physical evaluation bench](reference/benchmarks/README.md) replays controlled watercolour and ink cases and compares their wet and dry fields. Its [material evidence](studies/reference/evaluation-foundation.md) and numerical controls supply the quality references for future performance work.
+
 *Copper in the Current* follows a giant Pacific octopus through broken bands of violet, jade and amber. The mantle, curling arms and reflections are painted with a single model of a loaded round brush. [Watch the film](reference/gallery/copper-in-the-current.mp4) · [Open the dry watercolour](reference/gallery/copper-in-the-current.png) · [References and replay](reference/gallery/README.md#copper-in-the-current)
 
 *After the Rain* paints a single coral hibiscus in flowing washes. Pale folds open around a carmine throat, and a few touches of gold pick out the pollen. [Watch the painting](reference/gallery/after-the-rain.mp4) · [View the dry watercolour](reference/gallery/after-the-rain.png) · [Flower references and replay](reference/gallery/README.md#after-the-rain)

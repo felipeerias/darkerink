@@ -2,7 +2,7 @@
 
 **Handoff edition:** 1.2
 
-**Updated:** 9 December 2026
+**Updated:** 10 December 2026
 
 **Project licence:** MPL 2.0
 
@@ -19,6 +19,8 @@ Read this brief first for the agreed goals and broad project direction. Then rea
 **The agreed order is to investigate the twelve published cases before implementing the library.** The detailed implementation plan, milestones, and acceptance criteria remain open. Record subsequent decisions in the repository as they are made.
 
 ## Current handoff status
+
+The next implementation phase depends on an art-independent evaluation bench for watercolour and Japanese ink. Use multiple physical cases, retain experimental residuals and independently verified limits, and compare candidate software at matched physical times before judging performance. The gallery establishes possible applications and aesthetic directions. Its paintings do not set material coefficients or acceptance thresholds. [Evaluation scope](studies/reference/evaluation-foundation.md) · [CPU bench and replay](reference/benchmarks/README.md)
 
 The first integrated [painting reference and scope report](reference/painting-v1.md) combines timed brush input, finite drops, surface and pore water, mobile and retained paints, wet mixing, dry glaze order, lifting and spectral appearance. The [versioned scene](reference/scenes/flowering-branch.json) is backed by cell fields and reproducible mass observations. New strip, drop, wash, mixture and drawing comparisons identify where the model transfers and where simpler baselines still win.
 

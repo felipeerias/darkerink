@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "title": "Dry ink, clear water and blot, permanent pigment",
+  "size_mm": [16, 12],
+  "spacing_mm": 0.4,
+  "step_s": 1.25,
+  "brush_step_s": 0.125,
+  "paper": {
+    "capacity_ug_mm2": 65,
+    "surface_diffusivity_mm2_s": 1.1,
+    "pore_diffusivity_mm2_s": 0.08,
+    "infiltration_per_s": 0.07,
+    "evaporation_ug_mm2_s": 0.95,
+    "crossgrain_ratio": 0.65
+  },
+  "paints": {"carbon": {"capture_per_s": 0.08, "release_per_s": 0, "passage": 0.35}},
+  "actions": [
+    {
+      "kind": "drop",
+      "time_s": 0,
+      "center_mm": [6.4, 5.1],
+      "radius_mm": 1.4,
+      "water_ug": 140,
+      "pigment_ug": {"carbon": 16}
+    },
+    {"kind": "drop", "time_s": 141, "center_mm": [7.25, 5.35], "radius_mm": 1.35, "water_ug": 135},
+    {"kind": "lift", "time_s": 145, "center_mm": [7.5, 5.35], "radius_mm": 0.95, "water_ug": 55}
+  ],
+  "observations_s": [0, 5, 140, 141, 144.5, 145, 156, 290]
+}

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "title": "glaze blue over yellow",
+  "size_mm": [16, 12],
+  "spacing_mm": 0.4,
+  "step_s": 1.25,
+  "brush_step_s": 0.125,
+  "paper": {
+    "capacity_ug_mm2": 65,
+    "surface_diffusivity_mm2_s": 0,
+    "pore_diffusivity_mm2_s": 0,
+    "infiltration_per_s": 0,
+    "evaporation_ug_mm2_s": 0.95,
+    "crossgrain_ratio": 0.65
+  },
+  "paints": {
+    "ultramarine": {"capture_per_s": 0.05, "release_per_s": 0, "passage": 0},
+    "lemon_yellow": {"capture_per_s": 0.05, "release_per_s": 0, "passage": 0}
+  },
+  "actions": [
+    {
+      "kind": "drop",
+      "time_s": 0,
+      "center_mm": [7.55, 6.05],
+      "radius_mm": 1.5,
+      "water_ug": 25,
+      "pigment_ug": {"lemon_yellow": 3.5}
+    },
+    {
+      "kind": "drop",
+      "time_s": 10,
+      "center_mm": [7.55, 6.05],
+      "radius_mm": 1.5,
+      "water_ug": 25,
+      "pigment_ug": {"ultramarine": 2.4}
+    }
+  ],
+  "observations_s": [0, 1, 9.5, 10, 11.5, 25]
+}

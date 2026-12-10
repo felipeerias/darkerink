@@ -15,6 +15,8 @@ The first CPU reference can carry a painting through brush contact, surface and 
 
 ## What is frozen
 
+The [physical evaluation scope](evaluation-foundation.md) links the evidence to the CPU bench. The subsequent investigations tested [local film storage and rim geometry](wash-refinement/surface-storage-and-rim-geometry.md), [Japanese ink front shape and cross-paper transfer](ink-dilution/front-shape-and-transfer.md), [single-pass controls for reversing glazes](optics-deformation/README.md), and [coupled drying against an independent solution](../../reference/column-drying.md). Their findings determine which observations to preserve during optimisation.
+
 The research-only pickup and finite-band trapping laws are isolated experiments. The versioned painting scene retains its published assumptions. Its expected values cover **15 physical times** and four quadrants at 20 s (wet colour), 1,305 s (rewet and blotted) and 2,200 s (dry). They include surface and pore water, mobile and deposited mass by species, the subset deposited from the pores, and quadrant mean display colour. This catches some spatial errors that conserve total mass. It remains possible to rearrange pigment within a quadrant without changing its mean. The fixture tolerance of 10⁻⁶ in each output unit checks reproducibility of this CPU version; errors against physical experiments are reported separately.
 
 ```sh

@@ -1,0 +1,629 @@
+{
+  "source": "https://arxiv.org/pdf/1909.09098v1",
+  "source_sha256": "008e0d7568a57862441e5556900248256dfbf9a87b97a6e54ea2bc8883ac9ea6",
+  "panels": [
+    {
+      "column": 1,
+      "measurements": [
+        {
+          "threshold": 4,
+          "min_radius_px": 27.875,
+          "max_radius_px": 31.375,
+          "measured_circular": {
+            "peak_R": 0.8240000000000001,
+            "width_R": 0.11708787308692614
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.88,
+            "width_R": 0.1100455343054969
+          },
+          "thin_circular": {
+            "peak_R": 0.928,
+            "width_R": 0.10552483783327815
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.08888545837617212
+          }
+        },
+        {
+          "threshold": 8,
+          "min_radius_px": 27.25,
+          "max_radius_px": 30.875,
+          "measured_circular": {
+            "peak_R": 0.84,
+            "width_R": 0.11894627198234975
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.904,
+            "width_R": 0.11301043005136657
+          },
+          "thin_circular": {
+            "peak_R": 0.92,
+            "width_R": 0.10399216371672804
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.09024323110680366
+          }
+        },
+        {
+          "threshold": 12,
+          "min_radius_px": 27.0,
+          "max_radius_px": 30.5,
+          "measured_circular": {
+            "peak_R": 0.852,
+            "width_R": 0.12119049096271195
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.912,
+            "width_R": 0.11280982334846557
+          },
+          "thin_circular": {
+            "peak_R": 0.924,
+            "width_R": 0.10587117095429632
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.09194436961535557
+          }
+        }
+      ],
+      "doubled_angles": {
+        "threshold": 8,
+        "min_radius_px": 27.25,
+        "max_radius_px": 30.875,
+        "measured_circular": {
+          "peak_R": 0.84,
+          "width_R": 0.11895025241562018
+        },
+        "measured_edge_aligned": {
+          "peak_R": 0.904,
+          "width_R": 0.11296652345044478
+        },
+        "thin_circular": {
+          "peak_R": 0.92,
+          "width_R": 0.10398477134128425
+        },
+        "thin_edge_aligned": {
+          "peak_R": 0.984,
+          "width_R": 0.09026432021499942
+        }
+      }
+    },
+    {
+      "column": 2,
+      "measurements": [
+        {
+          "threshold": 4,
+          "min_radius_px": 27.5,
+          "max_radius_px": 33.0,
+          "measured_circular": {
+            "peak_R": 0.78,
+            "width_R": 0.07092409971413571
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.88,
+            "width_R": 0.0692240656291353
+          },
+          "thin_circular": {
+            "peak_R": 0.884,
+            "width_R": 0.15273391520500756
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.08695309966069176
+          }
+        },
+        {
+          "threshold": 8,
+          "min_radius_px": 26.625,
+          "max_radius_px": 32.125,
+          "measured_circular": {
+            "peak_R": 0.804,
+            "width_R": 0.07255639267530989
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.896,
+            "width_R": 0.0703196963600623
+          },
+          "thin_circular": {
+            "peak_R": 0.896,
+            "width_R": 0.1548267354623898
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.08829378108990948
+          }
+        },
+        {
+          "threshold": 12,
+          "min_radius_px": 26.5,
+          "max_radius_px": 32.0,
+          "measured_circular": {
+            "peak_R": 0.808,
+            "width_R": 0.07295422898384551
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.908,
+            "width_R": 0.06998231750085349
+          },
+          "thin_circular": {
+            "peak_R": 0.888,
+            "width_R": 0.1583245325249948
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.08977999320370622
+          }
+        }
+      ],
+      "doubled_angles": {
+        "threshold": 8,
+        "min_radius_px": 26.625,
+        "max_radius_px": 32.125,
+        "measured_circular": {
+          "peak_R": 0.804,
+          "width_R": 0.07254643109686343
+        },
+        "measured_edge_aligned": {
+          "peak_R": 0.896,
+          "width_R": 0.07029897560804099
+        },
+        "thin_circular": {
+          "peak_R": 0.896,
+          "width_R": 0.15481543028434186
+        },
+        "thin_edge_aligned": {
+          "peak_R": 0.984,
+          "width_R": 0.08831583970111112
+        }
+      }
+    },
+    {
+      "column": 3,
+      "measurements": [
+        {
+          "threshold": 4,
+          "min_radius_px": 28.875,
+          "max_radius_px": 35.875,
+          "measured_circular": {
+            "peak_R": 0.0,
+            "width_R": null
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.0,
+            "width_R": null
+          },
+          "thin_circular": {
+            "peak_R": 0.84,
+            "width_R": 0.18695920937237975
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.08159460917431227
+          }
+        },
+        {
+          "threshold": 8,
+          "min_radius_px": 28.75,
+          "max_radius_px": 35.5,
+          "measured_circular": {
+            "peak_R": 0.0,
+            "width_R": null
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.0,
+            "width_R": null
+          },
+          "thin_circular": {
+            "peak_R": 0.836,
+            "width_R": 0.18358677088328357
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.08309486784240905
+          }
+        },
+        {
+          "threshold": 12,
+          "min_radius_px": 28.0,
+          "max_radius_px": 35.0,
+          "measured_circular": {
+            "peak_R": 0.0,
+            "width_R": null
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.0,
+            "width_R": null
+          },
+          "thin_circular": {
+            "peak_R": 0.836,
+            "width_R": 0.19225169161643552
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.08353350578252394
+          }
+        }
+      ],
+      "doubled_angles": {
+        "threshold": 8,
+        "min_radius_px": 28.75,
+        "max_radius_px": 35.5,
+        "measured_circular": {
+          "peak_R": 0.0,
+          "width_R": null
+        },
+        "measured_edge_aligned": {
+          "peak_R": 0.0,
+          "width_R": null
+        },
+        "thin_circular": {
+          "peak_R": 0.836,
+          "width_R": 0.18357551877397515
+        },
+        "thin_edge_aligned": {
+          "peak_R": 0.984,
+          "width_R": 0.0830984998453489
+        }
+      }
+    },
+    {
+      "column": 4,
+      "measurements": [
+        {
+          "threshold": 4,
+          "min_radius_px": 32.25,
+          "max_radius_px": 41.125,
+          "measured_circular": {
+            "peak_R": 0.74,
+            "width_R": 0.0434464314254106
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.88,
+            "width_R": 0.06303518154498278
+          },
+          "thin_circular": {
+            "peak_R": 0.8320000000000001,
+            "width_R": 0.17666784125090074
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.988,
+            "width_R": 0.0725482616854396
+          }
+        },
+        {
+          "threshold": 8,
+          "min_radius_px": 31.875,
+          "max_radius_px": 40.25,
+          "measured_circular": {
+            "peak_R": 0.756,
+            "width_R": 0.04453957453022883
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.892,
+            "width_R": 0.06430959824039195
+          },
+          "thin_circular": {
+            "peak_R": 0.836,
+            "width_R": 0.17520117983016592
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.988,
+            "width_R": 0.0735849490971775
+          }
+        },
+        {
+          "threshold": 12,
+          "min_radius_px": 31.625,
+          "max_radius_px": 40.125,
+          "measured_circular": {
+            "peak_R": 0.756,
+            "width_R": 0.04503563253844434
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.9,
+            "width_R": 0.06541014235190223
+          },
+          "thin_circular": {
+            "peak_R": 0.836,
+            "width_R": 0.16940286609712252
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.988,
+            "width_R": 0.07451799833125972
+          }
+        }
+      ],
+      "doubled_angles": {
+        "threshold": 8,
+        "min_radius_px": 31.875,
+        "max_radius_px": 40.25,
+        "measured_circular": {
+          "peak_R": 0.756,
+          "width_R": 0.04453360188942879
+        },
+        "measured_edge_aligned": {
+          "peak_R": 0.892,
+          "width_R": 0.06432016014368602
+        },
+        "thin_circular": {
+          "peak_R": 0.836,
+          "width_R": 0.17524886579151655
+        },
+        "thin_edge_aligned": {
+          "peak_R": 0.988,
+          "width_R": 0.07355352451084562
+        }
+      }
+    },
+    {
+      "column": 5,
+      "measurements": [
+        {
+          "threshold": 4,
+          "min_radius_px": 30.625,
+          "max_radius_px": 37.5,
+          "measured_circular": {
+            "peak_R": 0.04,
+            "width_R": null
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.856,
+            "width_R": 0.06546870674038996
+          },
+          "thin_circular": {
+            "peak_R": 0.924,
+            "width_R": 0.17802479532331816
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.988,
+            "width_R": 0.07741263468139559
+          }
+        },
+        {
+          "threshold": 8,
+          "min_radius_px": 30.125,
+          "max_radius_px": 37.125,
+          "measured_circular": {
+            "peak_R": 0.04,
+            "width_R": null
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.876,
+            "width_R": 0.06467681962134952
+          },
+          "thin_circular": {
+            "peak_R": 0.916,
+            "width_R": 0.17850691749912972
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.988,
+            "width_R": 0.07903120927226448
+          }
+        },
+        {
+          "threshold": 12,
+          "min_radius_px": 29.5,
+          "max_radius_px": 37.0,
+          "measured_circular": {
+            "peak_R": 0.04,
+            "width_R": null
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.884,
+            "width_R": 0.06487107672005055
+          },
+          "thin_circular": {
+            "peak_R": 0.912,
+            "width_R": 0.18267760873411165
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.988,
+            "width_R": 0.07979135554307115
+          }
+        }
+      ],
+      "doubled_angles": {
+        "threshold": 8,
+        "min_radius_px": 30.0,
+        "max_radius_px": 37.125,
+        "measured_circular": {
+          "peak_R": 0.04,
+          "width_R": null
+        },
+        "measured_edge_aligned": {
+          "peak_R": 0.876,
+          "width_R": 0.0647301417404037
+        },
+        "thin_circular": {
+          "peak_R": 0.916,
+          "width_R": 0.17851879809859805
+        },
+        "thin_edge_aligned": {
+          "peak_R": 0.988,
+          "width_R": 0.0789875509279584
+        }
+      }
+    },
+    {
+      "column": 6,
+      "measurements": [
+        {
+          "threshold": 4,
+          "min_radius_px": 27.125,
+          "max_radius_px": 32.625,
+          "measured_circular": {
+            "peak_R": 0.712,
+            "width_R": 0.07690237024977453
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.812,
+            "width_R": 0.10682469215440948
+          },
+          "thin_circular": {
+            "peak_R": 0.864,
+            "width_R": 0.15411648702426461
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.08920091851799072
+          }
+        },
+        {
+          "threshold": 8,
+          "min_radius_px": 26.75,
+          "max_radius_px": 32.375,
+          "measured_circular": {
+            "peak_R": 0.716,
+            "width_R": 0.07728005091176227
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.8280000000000001,
+            "width_R": 0.11026591504824934
+          },
+          "thin_circular": {
+            "peak_R": 0.86,
+            "width_R": 0.1590747866842981
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.09091762763706268
+          }
+        },
+        {
+          "threshold": 12,
+          "min_radius_px": 26.25,
+          "max_radius_px": 32.125,
+          "measured_circular": {
+            "peak_R": 0.724,
+            "width_R": 0.07703201487288258
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.8320000000000001,
+            "width_R": 0.11064358508439331
+          },
+          "thin_circular": {
+            "peak_R": 0.856,
+            "width_R": 0.1579245231352101
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.984,
+            "width_R": 0.09177614879350438
+          }
+        }
+      ],
+      "doubled_angles": {
+        "threshold": 8,
+        "min_radius_px": 26.75,
+        "max_radius_px": 32.375,
+        "measured_circular": {
+          "peak_R": 0.716,
+          "width_R": 0.07728150211853724
+        },
+        "measured_edge_aligned": {
+          "peak_R": 0.8280000000000001,
+          "width_R": 0.11017737865294064
+        },
+        "thin_circular": {
+          "peak_R": 0.86,
+          "width_R": 0.15909618381820467
+        },
+        "thin_edge_aligned": {
+          "peak_R": 0.984,
+          "width_R": 0.09094319878047363
+        }
+      }
+    },
+    {
+      "column": 7,
+      "measurements": [
+        {
+          "threshold": 4,
+          "min_radius_px": 30.75,
+          "max_radius_px": 35.125,
+          "measured_circular": {
+            "peak_R": 0.012,
+            "width_R": null
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.012,
+            "width_R": null
+          },
+          "thin_circular": {
+            "peak_R": 0.908,
+            "width_R": 0.11991075478746283
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.988,
+            "width_R": 0.07990516201431408
+          }
+        },
+        {
+          "threshold": 8,
+          "min_radius_px": 30.375,
+          "max_radius_px": 34.625,
+          "measured_circular": {
+            "peak_R": 0.012,
+            "width_R": null
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.012,
+            "width_R": null
+          },
+          "thin_circular": {
+            "peak_R": 0.908,
+            "width_R": 0.1238383310825315
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.988,
+            "width_R": 0.08058350972380857
+          }
+        },
+        {
+          "threshold": 12,
+          "min_radius_px": 29.875,
+          "max_radius_px": 34.25,
+          "measured_circular": {
+            "peak_R": 0.012,
+            "width_R": null
+          },
+          "measured_edge_aligned": {
+            "peak_R": 0.016,
+            "width_R": null
+          },
+          "thin_circular": {
+            "peak_R": 0.912,
+            "width_R": 0.12098961262910901
+          },
+          "thin_edge_aligned": {
+            "peak_R": 0.988,
+            "width_R": 0.08167443911527705
+          }
+        }
+      ],
+      "doubled_angles": {
+        "threshold": 8,
+        "min_radius_px": 30.375,
+        "max_radius_px": 34.625,
+        "measured_circular": {
+          "peak_R": 0.012,
+          "width_R": null
+        },
+        "measured_edge_aligned": {
+          "peak_R": 0.012,
+          "width_R": null
+        },
+        "thin_circular": {
+          "peak_R": 0.908,
+          "width_R": 0.12381926530205634
+        },
+        "thin_edge_aligned": {
+          "peak_R": 0.988,
+          "width_R": 0.08061021469318785
+        }
+      }
+    }
+  ]
+}

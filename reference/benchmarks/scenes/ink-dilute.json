@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "title": "Equal carrier dose, dilute nonvolatile ink fraction",
+  "size_mm": [16, 12],
+  "spacing_mm": 0.4,
+  "step_s": 1.25,
+  "brush_step_s": 0.125,
+  "paper": {
+    "capacity_ug_mm2": 65,
+    "surface_diffusivity_mm2_s": 1.1,
+    "pore_diffusivity_mm2_s": 0.08,
+    "infiltration_per_s": 0.07,
+    "evaporation_ug_mm2_s": 0.95,
+    "crossgrain_ratio": 0.65
+  },
+  "paints": {"carbon": {"capture_per_s": 0.08, "release_per_s": 0, "passage": 0.35}},
+  "actions": [
+    {
+      "kind": "drop",
+      "time_s": 0,
+      "center_mm": [9.15, 3.45],
+      "radius_mm": 1.25,
+      "water_ug": 85.5,
+      "pigment_ug": {"carbon": 0.602719033232628}
+    }
+  ],
+  "observations_s": [0, 1.5, 5, 20, 120]
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "title": "Uniform flooded sheet and three local colour charges",
+  "size_mm": [20, 16],
+  "spacing_mm": 0.4,
+  "step_s": 1.25,
+  "brush_step_s": 0.125,
+  "paper": {
+    "capacity_ug_mm2": 65, "surface_diffusivity_mm2_s": 1.1, "pore_diffusivity_mm2_s": 0.08,
+    "infiltration_per_s": 0.07, "evaporation_ug_mm2_s": 0.95, "crossgrain_ratio": 0.65
+  },
+  "paints": {
+    "ultramarine": {"capture_per_s": 0.045, "release_per_s": 0.065, "passage": 0.24},
+    "permanent_carmin": {"capture_per_s": 0.028, "release_per_s": 0.2, "passage": 0.38}
+  },
+  "actions": [
+    {"kind": "prewet", "time_s": 0, "layer": "surface", "water_ug_mm2": 18},
+    {"kind": "drop", "time_s": 2, "center_mm": [2.2, 4.1], "radius_mm": 1.5,
+     "water_ug": 120, "pigment_ug": {"ultramarine": 3.2}},
+    {"kind": "drop", "time_s": 3.5, "center_mm": [15.6, 10.3], "radius_mm": 1.3,
+     "water_ug": 110, "pigment_ug": {"permanent_carmin": 2.4}},
+    {"kind": "drop", "time_s": 4.5, "center_mm": [8.1, 8.6], "radius_mm": 1.8,
+     "water_ug": 140, "pigment_ug": {"ultramarine": 0.85, "permanent_carmin": 1.4}}
+  ],
+  "observations_s": [0, 1, 2, 3.5, 4.5, 9, 25, 130]
+}

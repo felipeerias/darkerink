@@ -4,6 +4,8 @@ The published photographs locate the largest wash error on **internally wet pape
 
 ![Measured and modelled stain diameters, reserved radii for the drying rim, and dry pigment in valleys under four kinetic controls](wash-comparison.png)
 
+The follow-up [surface storage and rim geometry controls](surface-storage-and-rim-geometry.md) test a movable film on initially dry faces and measure how much the noncircular boundaries of seven photographed drops broaden a radial intensity profile.
+
 ## Wet spreading in physical units
 
 The six photographs in the colloidal row of Fig. 6a have individual scale bars. Each early/late pair refers to when during **prewet-paper drying** the artist's drop was deposited. Each photograph shows the resulting mark. The published Fig. 6b diameter measurements use their own denominator and include error bars. We keep the plot and the six illustrated specimens as two observations of the experiment. [Photograph measurements and image fingerprint](stains.json) · [Published plot measurements](../appearance/observations.json)

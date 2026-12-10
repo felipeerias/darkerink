@@ -1,0 +1,421 @@
+{
+  "cutoffs_ug_mm2": [
+    0.0125,
+    0.025,
+    0.05
+  ],
+  "early_internal_target_mm": 16.24022474865499,
+  "selected_depth_um": 234.28125,
+  "internal_fit": [
+    {
+      "stage": "III",
+      "storage_um": 0.0,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        37.8469878303024,
+        37.728530613822464,
+        37.728530613822464
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 4330.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": -1.3969838619232178e-09,
+      "pigment_error_ug": -6.821210263296962e-13
+    },
+    {
+      "stage": "III",
+      "storage_um": 19.125,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        32.08634504155464,
+        32.08634504155464,
+        32.08634504155464
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 4415.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 2.561137080192566e-09,
+      "pigment_error_ug": -7.389644451905042e-13
+    },
+    {
+      "stage": "III",
+      "storage_um": 76.5,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        24.215418506691183,
+        24.215418506691183,
+        24.029857009672003
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 4700.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": -2.0954757928848267e-09,
+      "pigment_error_ug": -9.663381206337363e-13
+    },
+    {
+      "stage": "III",
+      "storage_um": 306.0,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        14.658075357087599,
+        14.658075357087599,
+        14.658075357087599
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 5715.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": -1.6298145055770874e-09,
+      "pigment_error_ug": -2.6716406864579767e-12
+    },
+    {
+      "stage": "III",
+      "storage_um": 1224.0,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        8.194113229440593,
+        8.194113229440593,
+        8.194113229440593
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 8680.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 3.026798367500305e-09,
+      "pigment_error_ug": -5.229594535194337e-12
+    },
+    {
+      "stage": "III",
+      "storage_um": 191.25,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        17.701307697799308,
+        17.701307697799308,
+        17.574414967153512
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 5250.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": -4.656612873077393e-10,
+      "pigment_error_ug": -1.9895196601282805e-12
+    },
+    {
+      "stage": "III",
+      "storage_um": 248.625,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        15.832530921167821,
+        15.832530921167821,
+        15.832530921167821
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 5490.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 9.313225746154785e-10,
+      "pigment_error_ug": -2.2737367544323206e-12
+    },
+    {
+      "stage": "III",
+      "storage_um": 219.9375,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        16.792934966555194,
+        16.792934966555194,
+        16.792934966555194
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 5375.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": -1.862645149230957e-09,
+      "pigment_error_ug": -2.1032064978498966e-12
+    },
+    {
+      "stage": "III",
+      "storage_um": 234.28125,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        16.112774463718353,
+        16.112774463718353,
+        16.112774463718353
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 5430.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 1.6298145055770874e-09,
+      "pigment_error_ug": -2.0463630789890885e-12
+    },
+    {
+      "stage": "III",
+      "storage_um": 227.109375,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        16.524230670201653,
+        16.524230670201653,
+        16.524230670201653
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 5405.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": -2.0954757928848267e-09,
+      "pigment_error_ug": -2.1600499167107046e-12
+    }
+  ],
+  "transfer_and_refinement": [
+    {
+      "stage": "I",
+      "storage_um": 234.28125,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        31.594301839168423,
+        30.144240796797156,
+        28.463979556224736
+      ],
+      "max_boundary_ug_mm2": 1.9270408630645046e-17,
+      "drying_s": 3860.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 4.6566128730773926e-09,
+      "pigment_error_ug": -1.6484591469634324e-12
+    },
+    {
+      "stage": "I",
+      "storage_um": 234.28125,
+      "keep_wet_paths": true,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        42.892093330856184,
+        39.24059217715868,
+        34.63568078665643
+      ],
+      "max_boundary_ug_mm2": 0.004678883284198154,
+      "drying_s": 3740.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 7.2177499532699585e-09,
+      "pigment_error_ug": -1.6484591469634324e-12
+    },
+    {
+      "stage": "II",
+      "storage_um": 234.28125,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        22.390579955406924,
+        22.390579955406924,
+        22.18976352263699
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 4730.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 2.7939677238464355e-09,
+      "pigment_error_ug": -1.7053025658242404e-12
+    },
+    {
+      "stage": "II",
+      "storage_um": 234.28125,
+      "keep_wet_paths": true,
+      "spacing_mm": 0.9375,
+      "step_s": 5.0,
+      "diameter_mm": [
+        22.68847216237464,
+        22.390579955406924,
+        22.290397887095033
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 4690.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 3.259629011154175e-09,
+      "pigment_error_ug": -1.7053025658242404e-12
+    },
+    {
+      "stage": "I",
+      "storage_um": 234.28125,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 2.5,
+      "diameter_mm": [
+        31.665061842335643,
+        30.218396482767737,
+        28.542501028319844
+      ],
+      "max_boundary_ug_mm2": 1.0603851480844509e-19,
+      "drying_s": 3850.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": -1.3969838619232178e-09,
+      "pigment_error_ug": -5.6274984672199935e-12
+    },
+    {
+      "stage": "I",
+      "storage_um": 234.28125,
+      "keep_wet_paths": true,
+      "spacing_mm": 0.9375,
+      "step_s": 2.5,
+      "diameter_mm": [
+        42.78760573757263,
+        39.35449834470015,
+        34.82899771567565
+      ],
+      "max_boundary_ug_mm2": 0.00458792651536369,
+      "drying_s": 3730.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 0.0,
+      "pigment_error_ug": -5.6843418860808015e-12
+    },
+    {
+      "stage": "II",
+      "storage_um": 234.28125,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 2.5,
+      "diameter_mm": [
+        22.390579955406924,
+        22.390579955406924,
+        22.290397887095033
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 4720.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 0.0,
+      "pigment_error_ug": -6.30961949354969e-12
+    },
+    {
+      "stage": "II",
+      "storage_um": 234.28125,
+      "keep_wet_paths": true,
+      "spacing_mm": 0.9375,
+      "step_s": 2.5,
+      "diameter_mm": [
+        22.68847216237464,
+        22.490315771770078,
+        22.290397887095033
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 4685.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 7.450580596923828e-09,
+      "pigment_error_ug": -6.139089236967266e-12
+    },
+    {
+      "stage": "III",
+      "storage_um": 234.28125,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.9375,
+      "step_s": 2.5,
+      "diameter_mm": [
+        16.659124587339292,
+        16.659124587339292,
+        16.524230670201653
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 5427.5,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 1.862645149230957e-09,
+      "pigment_error_ug": -7.503331289626658e-12
+    },
+    {
+      "stage": "I",
+      "storage_um": 234.28125,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.625,
+      "step_s": 2.5,
+      "diameter_mm": [
+        30.966248273380963,
+        29.687042583783427,
+        28.174195262169032
+      ],
+      "max_boundary_ug_mm2": 2.313332277164337e-22,
+      "drying_s": 3855.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": -9.313225746154785e-10,
+      "pigment_error_ug": -5.7411853049416095e-12
+    },
+    {
+      "stage": "I",
+      "storage_um": 234.28125,
+      "keep_wet_paths": true,
+      "spacing_mm": 0.625,
+      "step_s": 2.5,
+      "diameter_mm": [
+        42.57202032390474,
+        38.98627587405086,
+        34.864679517591306
+      ],
+      "max_boundary_ug_mm2": 0.004435996727108504,
+      "drying_s": 3732.5,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 4.656612873077393e-10,
+      "pigment_error_ug": -5.4569682106375694e-12
+    },
+    {
+      "stage": "II",
+      "storage_um": 234.28125,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.625,
+      "step_s": 2.5,
+      "diameter_mm": [
+        21.9871130356314,
+        21.896444142013898,
+        21.759732436277535
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 4722.5,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 7.683411240577698e-09,
+      "pigment_error_ug": -6.366462912410498e-12
+    },
+    {
+      "stage": "II",
+      "storage_um": 234.28125,
+      "keep_wet_paths": true,
+      "spacing_mm": 0.625,
+      "step_s": 2.5,
+      "diameter_mm": [
+        22.122419623711558,
+        22.0774095676764,
+        21.9871130356314
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 4682.5,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": 1.234002411365509e-08,
+      "pigment_error_ug": -6.195932655828074e-12
+    },
+    {
+      "stage": "III",
+      "storage_um": 234.28125,
+      "keep_wet_paths": false,
+      "spacing_mm": 0.625,
+      "step_s": 2.5,
+      "diameter_mm": [
+        16.205112036071434,
+        16.205112036071434,
+        16.143612337794124
+      ],
+      "max_boundary_ug_mm2": 0.0,
+      "drying_s": 5430.0,
+      "supplied_pigment_ug": 375.0,
+      "water_error_ug": -9.313225746154785e-10,
+      "pigment_error_ug": -7.73070496506989e-12
+    }
+  ]
+}

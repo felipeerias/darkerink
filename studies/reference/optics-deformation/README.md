@@ -8,6 +8,24 @@ For each crossing take the median R, G and B in a central square, then calculate
 
 The reference predicts different spectra when dry layers with distinct scattering are reversed. This chart provides an independent appearance benchmark for the *combined* painting and photography process. The author supplies neither dry mass per coat nor reflectance spectra, a camera calibration or identical draws of paint in the two directions. Reporting a spectral error, ΔE, or a fitted scattering coefficient from these RGB differences would claim more than the evidence supports. Asadi's library supplies calibrated premix spectra. Tominaga et al. measure paint on white and black backings and study mixed paints. CNR's MoWCReS database supplies independent single-pigment watercolour spectra. These are complementary tests of optics, each with its own observable. An order-specific spectral score still requires both orders of the same material at matched load on measured paper. [Reference optics and existing 348-mixture evaluation](../../../reference/paint-optics.md) · [Tominaga et al.](https://library.imaging.org/admin/apis/public/api/ist/website/downloadArticle/ei/28/9/art00012) · [MoWCReS measurements](https://fors.ifac.cnr.it/mowcres/)
 
+### How much of the reversal can pass strength explain?
+
+We predicted both crossings of each paint pair using only the horizontal and vertical single-coat patches. At the intersections of the five horizontal and five vertical gaps we also sampled bare paper. The median of these 25 patch colours is (235, 245, 252) in the encoded photograph. This gives the single coats and their underlying paper a common brightness reference. The chart has a visible illumination gradient. [Single coats, blank paper and comparison crossings](observations.json) · [Patch coordinates and source checksums](measure.py)
+
+For each camera channel, assume sRGB encoding and decode the blank to `W` and the single-coat patch to `S`. The coat’s effective factor is `min(S/W, 1)`. Patches brighter than the estimated blank thus transmit the full channel value in this absorbing-only approximation. Predict the intersection of horizontal A with vertical B by multiplying their two factors into `W`, then re-encode. Applying the same two factors in either order gives the same colour. Swapping the paints between horizontal and vertical passes changes which measured factors enter. The crossings supply evaluation data only. [Calculation and per-pair replay](glaze_null.py)
+
+| Evaluation on 15 reversed pairs | Result |
+| --- | ---: |
+| RMSE for predicting zero signed RGB difference | 61.66 levels |
+| RMSE from measured single-coat factors | 39.88 levels |
+| Predicted and observed difference vectors with a positive dot product | 14/15 |
+| Pairs with a smaller vector error than predicting zero | 9/15 |
+| Median predicted / observed pair magnitude (RMS across three channels) | 59.30 / 41.21 levels |
+
+The two RMSE scores give all 45 signed channel differences equal weight. Predicting the 30 individual crossing colours gives 28.78 levels RMSE. For rose and French ultramarine the model predicts a 102-level red difference where the chart shows 3. Multiplying encoded channels directly gives 40.12 levels RMSE for the reversal. Substituting the darkest and brightest actual blank patches by mean channel level gives 39.52 and 39.88 levels with the sRGB assumption. These checks vary the overall reference white and encoding. They leave local illumination differences, uneven paint, annotation and unknown camera processing in the data.
+
+The pass controls explain some of the reversal even when layer multiplication is commutative. The pairs share six paints, one chart and one exposure. The remaining residual combines scattering, spatial variation in load and other photographic effects. Use this chart to check whether a proposed explanation survives the single-pass controls. An optical layer-order test can prescribe matched loads, reverse them over the same spectral backing and check the CPU calculation. A physical calibration of that test needs measured reflectance and matched dry loads for both applications.
+
 ## Visible film and wet gloss
 
 González-Gutiérrez et al. marked puddles, visible cavity water and the internally wet matte stage on four Fabriano drying traces. To test a simple gloss trigger we group the first two stages as visibly surface-wet. Fit a single water/paper mass threshold on three traces, minimising the average of the two class error rates, then predict the fourth. Across all four held-out traces the rule finds **6/8** surface-wet observations and **2/4** internally wet observations. The fractions label selected moments, not the whole lifetime of a drop. The mass ratios are read to 0.001 from the figure. On other papers, Sugarman and Vitale likewise observed a transition to matte while water remained in the pores. [Fabriano measurements and extraction](../appearance/paper-tooth.md) · [Conservation drying experiment](https://cool.culturalheritage.org/jaic/articles/jaic31-02-003.html) · [Recorded observations](surface-stages.csv)
@@ -38,6 +56,7 @@ curl -fL https://myartaspirations.com/wp-content/uploads/2022/03/How-to-make-a-w
 curl -fL https://softmath.seas.harvard.edu/wp-content/uploads/2019/10/2016-14.pdf -o /tmp/wet-buckle.pdf
 python3 studies/reference/optics-deformation/measure.py /tmp/glaze-order.jpg /tmp/wet-buckle.pdf > /tmp/optics-bending.json
 diff -u studies/reference/optics-deformation/observations.json /tmp/optics-bending.json
+python3 studies/reference/optics-deformation/glaze_null.py --details
 curl -fL https://arxiv.org/pdf/1909.09098v1 -o /tmp/fabriano-v1.pdf
 python3 studies/reference/appearance/measure_cavity_stage.py /tmp/fabriano-v1.pdf > /tmp/surface-stages.csv
 diff -u studies/reference/optics-deformation/surface-stages.csv /tmp/surface-stages.csv

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "model_revision": "a71c595bcc64e41e356bd88172577ff4aaef4a45",
+  "reference_archive": "cpu-v1.zip",
+  "archive_sha256": "e98a02c8021304714cdc5a84c93c114fa7e773e958bf61bd24ce3e3afe580ca8",
+  "runtime": {
+    "python": "3.14.4",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pillow": "12.1.1"
+  },
+  "model_sha256": {
+    "reference/painting.py": "9d73acbfabfa242e37b501224f9a49c4f9272bace7b8187377d4fb2fd3330437",
+    "reference/paint_brush.py": "18adbb182ab5e7891a2b2970501def7994d20e2be99c8dc3d6b0b58467ef6ec5",
+    "reference/brush_movements.py": "6d202c41bbf52521471be3237ec51719b0bced66e03ed4e060e23ed651f99c77",
+    "reference/paint_transport.py": "a6c29177d4fba6f55e578754359066d13d424a12b2603c9ed2e3c98d9c946107",
+    "reference/hydraulic_line.py": "5b561116f2dec992262c9050eacf3ddaf5ad68e1ece258b05cab973934e23861",
+    "reference/paper_ink.py": "fbebd0d0ef8839a9f7d2054f71ae75cc5839d301fc4406a79242e4f2551d3510",
+    "reference/ink_drops.py": "4fb91c8f6b51705ceb838a14e86ecf65853917c64e161fec2c1c09fcdc29dd92",
+    "reference/paper_relief.py": "8bf7bc029731275d0f6b6bf67c8f2ccb7c86fd9f17da34f7fb284f1877c9c2e0",
+    "reference/paint_optics.py": "2170b7afc31f9c3d8d1a828268f3e1a2471956893567a5807c7c400241863184",
+    "reference/paint-depths.csv": "d94c07a482af639eda14f89110364d7e15ed8a5e2f69ef22c1aa087aec3cc552",
+    "reference/paint-paper.csv": "93bb80da622f58d16f8462330efab3faa4ff42bb4d6258b829716fe68739a13b",
+    "reference/paint-d65-weights.csv": "a3257005a595d2b3627fd818e26b1a165953c5938a6430a9718bbee71ad19b5a"
+  },
+  "scenes_sha256": {
+    "brush-deposit-only": "232e853174bbb3879b617b6f979de95370605a47a56f747b91e260f7858978c9",
+    "brush-turn-edge": "2319b6afa8dcf886a7f333001e70405f0e495555a1486bbe214c3c9e7ca3cd0d",
+    "dry-idle": "bbab5e091cbc606f81a0b1d3bc2dbbe2af6b6c54befa9caf61de66060e66680b",
+    "finite-drop": "57d756023152b5444053e2b740c64b5dd3cbdf8e6b12db87f85a8ae844930857",
+    "flooded-sheet": "749ba35b08b6fc274c973923b011d56fd00fc0d42b485b850fc3545e04f88331",
+    "glaze-blue-over-yellow": "cdbb4ce3af51b4f089fb4cf41bacdc765053b0529376478b83ff8c6b04fa9756",
+    "glaze-yellow-over-blue": "e045e863d0af691e4116ecf6dbbb47a8f2350aae3c041fc27b3c88bbb5471a62",
+    "holdout-asymmetric": "43fcc01b1f5cf2ab76273d00e1ae6ebc959299cf18877f2879969da9e73034bf",
+    "ink-dilute": "5cb413d6ff8e4ed43372ca06dbfa45157b75c17526f82ff3793cf39fad5c4a8f",
+    "ink-stock": "966e05992bde34814a7d6fc889db7bd925b0382d77a16ff318ae813b8008cdb5",
+    "prewet-pore": "7f95ccf9f2e27993dac09cd5779b1f0142bd16ade2c35e41cda94e5787ace1e9",
+    "prewet-surface": "251b9d93f968a16e8756dff777bf7f2d36de2ed25957bd3fc16beec36a98cc51",
+    "rewet-mobile": "f59509641eef11e929d996672b69dcf55de970a45f6c6745a57c01c1d7d53369",
+    "rewet-permanent": "3c6b567c92b577784afd55ce15355981139e0537997780697da1eed59ca05907",
+    "wet-cross-flat": "abf30688b863d9cebf2938737aa59451c47a10f164ce9814eaecffd8fde4e02d",
+    "wet-cross-tooth": "4177760ef03c35db4fd1caede8c0780477a53fdd98f9b3dff5f25da5fef8fcac",
+    "wet-mix": "3ba47d7e0e239167905200b7867c75b30797c50bc1c2ba158939fe27ff53aaa0"
+  }
+}
