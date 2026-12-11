@@ -11,6 +11,15 @@ import numpy as np
 from reference.painting import Painting
 
 
+def area_average(array, factor):
+    """Conservatively restrict cell-average fields over the last two axes."""
+    ny, nx = array.shape[-2:]
+    if factor < 1 or ny % factor or nx % factor:
+        raise ValueError("Restriction requires an integer number of complete cell blocks")
+    return array.reshape((*array.shape[:-2], ny//factor, factor, nx//factor, factor)).mean(
+        axis=(-1, -3), dtype=np.float64)
+
+
 def solve(input_):
     scene, ratio, step_ratio = input_
     scene = deepcopy(scene)
@@ -19,15 +28,12 @@ def solve(input_):
     scene["brush_step_s"] = scene.get("brush_step_s",scene["step_s"]*step_ratio)/step_ratio
     painting = Painting(scene)
     output = []
-    def coarse(array):
-        ny, nx = painting.sheet.shape
-        return array.reshape((*array.shape[:-2],ny//ratio,ratio,nx//ratio,ratio)).mean(axis=(-1,-3))
     for t in scene["observations_s"]:
         painting.advance_to(t)
         sheet = painting.sheet
         rgb = np.moveaxis(painting.image().astype(float), -1, 0)
-        output.append((t, coarse(sheet.surface_water), coarse(sheet.pore_water),
-                       coarse(sheet.deposited), coarse(rgb), painting.observe()))
+        output.append((t, area_average(sheet.surface_water, ratio), area_average(sheet.pore_water, ratio),
+                       area_average(sheet.deposited, ratio), area_average(rgb, ratio), painting.observe()))
     return output
 
 

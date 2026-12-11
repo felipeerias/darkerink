@@ -16,4 +16,6 @@ The future web library will accept input and advance paintings independently of 
 | Investigate speed at fixed quality | [Performance workloads](../benchmarks/performance/README.md) |
 | Paint or film a new example | [Examples and replay instructions](../examples/README.md) |
 
+The [WebGPU pilot](../benchmarks/webgpu/README.md) defines a private solver interface. The browser runner delivers timed inputs to a candidate, renders observations, and exports its fields. The Python evaluator alone loads the expected outputs.
+
 The painting module imports the physical mechanisms directly. Experiments, benchmarks and example renderers call into that model. The checkpoint contract and its frozen CPU results give a future WebGPU backend a common target for comparison.

@@ -1,0 +1,728 @@
+{
+  "date": "2026-12-10",
+  "gpu_model": "NVIDIA RTX A1000",
+  "driver": "580.196.07",
+  "cli_common_options": [
+    "--browser",
+    "/snap/bin/chromium",
+    "--windowed",
+    "--repeat",
+    "7"
+  ],
+  "source_sha256": {
+    "benchmarks/webgpu/__init__.py": "7775e24ebcf4eb6af1bd1ab4d7694c63001f0484ff2c56b07c6b6504bc0c2cb4",
+    "benchmarks/webgpu/__main__.py": "a702c57df02591479c78ebaf71fc2d66beb31546badaef56ef9d26bef8b427ba",
+    "benchmarks/webgpu/browser.py": "e941eff4f53b8748a975b924f72b75c5ad6b260c07e285acdc7f40da3e96ab05",
+    "benchmarks/webgpu/oracle.py": "bd068e18830233af4cc0aa35f37f79f49a4c1392416f4420b43dc82c378b8276",
+    "webgpu/candidates/sweeps/index.js": "e2970e7206bb67ba2af2af7f2a0106ddcc6c834f2857366e0ef837ad993e2eca",
+    "webgpu/candidates/sweeps/sweeps.wgsl": "eaf92018de6f1bdb0ef410e0ff7632cbe03b2f03da3f38ab1d4fd3749115cdf5",
+    "webgpu/optics.js": "57a2543384f933d58b70730b21089e312628e048495bcd69a7c4b809b9b41d25",
+    "webgpu/replay.js": "2b48ccbc9b4eb032fb8fd7dd9b409cf24021a39fd87ada1adadbd792737ef9c7",
+    "webgpu/candidates/unsplit/index.js": "da89b3cf7ab14b7f08e4924b1d9e745bc63ec2ad12eb5beb207dddf7a6814ba0",
+    "webgpu/candidates/unsplit/transport.wgsl": "2544aca81b9c8bec88ec4bbdeca60aebd1f1d6587f92f54245ffc9dd32011d54"
+  },
+  "workloads": [
+    {
+      "name": "canonical",
+      "candidate_order": [
+        "sweeps",
+        "unsplit"
+      ],
+      "cases": [
+        "dry-idle",
+        "finite-drop",
+        "flooded-prefix"
+      ],
+      "extra_cli_options": [
+        "--refine-reference",
+        "8"
+      ],
+      "results": [
+        {
+          "case": "dry-idle",
+          "candidate": "sweeps",
+          "cells_xy": [
+            40,
+            30
+          ],
+          "end_s": 20,
+          "input_bundle_sha256": "d41951c3e534334d777635e03babe22516e55b94c828d10ab55e845b362b2f46",
+          "reference": "frozen CPU checkpoints",
+          "controls_pass": true,
+          "strict_cpu_pass": true,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 76872,
+          "renderer_buffer_bytes": 5544,
+          "diagnostic_staging_bytes": 43200,
+          "setup_ms": [
+            2.5,
+            2.3,
+            2.1,
+            2.2,
+            2.3,
+            2.1,
+            1.9
+          ],
+          "completed_ms": [
+            2.6,
+            3.6,
+            3.7,
+            3.7,
+            3.8,
+            3.7,
+            5.3
+          ],
+          "median_completed_ms": 3.7
+        },
+        {
+          "case": "dry-idle",
+          "candidate": "unsplit",
+          "cells_xy": [
+            40,
+            30
+          ],
+          "end_s": 20,
+          "input_bundle_sha256": "d41951c3e534334d777635e03babe22516e55b94c828d10ab55e845b362b2f46",
+          "reference": "frozen CPU checkpoints",
+          "controls_pass": true,
+          "strict_cpu_pass": true,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 124864,
+          "renderer_buffer_bytes": 5544,
+          "diagnostic_staging_bytes": 43200,
+          "setup_ms": [
+            2.5,
+            2.5,
+            2.5,
+            2,
+            1.9,
+            2.3,
+            2.3
+          ],
+          "completed_ms": [
+            1.3,
+            1.2,
+            2.9,
+            1.2,
+            1.2,
+            1.3,
+            1.4
+          ],
+          "median_completed_ms": 1.3
+        },
+        {
+          "case": "finite-drop",
+          "candidate": "sweeps",
+          "cells_xy": [
+            40,
+            30
+          ],
+          "end_s": 150,
+          "input_bundle_sha256": "df4943a9d7e45281b7c6a2ea162e6820acc764d76c036ea5ec1b4cef33959268",
+          "reference": "frozen CPU checkpoints",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 76872,
+          "renderer_buffer_bytes": 5544,
+          "diagnostic_staging_bytes": 43200,
+          "setup_ms": [
+            3.6,
+            4,
+            3.2,
+            2.9,
+            3.6,
+            4.4,
+            3.1
+          ],
+          "completed_ms": [
+            8.6,
+            8.5,
+            10.8,
+            8.1,
+            7.7,
+            10.5,
+            8.3
+          ],
+          "median_completed_ms": 8.5,
+          "observation": {
+            "time_s": 2.5,
+            "water_residual_ug": -3.067982460080998e-06,
+            "water_residual_limit_ug": 3.3186508178710935e-05,
+            "strict_cpu": {
+              "surface_water_l1_ug": 1.0211682614560404e-05,
+              "rgb_rmse_levels": 0.0
+            },
+            "time_refined_cpu": {
+              "surface_water_l1_ug": 16.737918514940695,
+              "rgb_rmse_levels": 7.791555257670534
+            }
+          }
+        },
+        {
+          "case": "finite-drop",
+          "candidate": "unsplit",
+          "cells_xy": [
+            40,
+            30
+          ],
+          "end_s": 150,
+          "input_bundle_sha256": "df4943a9d7e45281b7c6a2ea162e6820acc764d76c036ea5ec1b4cef33959268",
+          "reference": "frozen CPU checkpoints",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 124864,
+          "renderer_buffer_bytes": 5544,
+          "diagnostic_staging_bytes": 43200,
+          "setup_ms": [
+            2.4,
+            2,
+            4.3,
+            3.6,
+            4.5,
+            2.4,
+            2.2
+          ],
+          "completed_ms": [
+            10.3,
+            12.8,
+            13.6,
+            10.5,
+            10.4,
+            11.4,
+            10.4
+          ],
+          "median_completed_ms": 10.5,
+          "observation": {
+            "time_s": 2.5,
+            "water_residual_ug": -2.6706537781251427e-06,
+            "water_residual_limit_ug": 3.3186508178710935e-05,
+            "strict_cpu": {
+              "surface_water_l1_ug": 21.191164905977494,
+              "rgb_rmse_levels": 8.971947020203215
+            },
+            "time_refined_cpu": {
+              "surface_water_l1_ug": 4.495880032245075,
+              "rgb_rmse_levels": 1.2531072491122928
+            }
+          }
+        },
+        {
+          "case": "flooded-prefix",
+          "candidate": "sweeps",
+          "cells_xy": [
+            50,
+            40
+          ],
+          "end_s": 1.0,
+          "input_bundle_sha256": "6726c6fdd0a985d17104436482e555a462f3495f0d6719901ee2b4b537db1f1b",
+          "reference": "frozen CPU checkpoints",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 128072,
+          "renderer_buffer_bytes": 8744,
+          "diagnostic_staging_bytes": 72000,
+          "setup_ms": [
+            4.4,
+            3,
+            2.6,
+            2.4,
+            2.1,
+            1.9,
+            2.1
+          ],
+          "completed_ms": [
+            2.4,
+            1.4,
+            1.6,
+            1.4,
+            1.2,
+            1.3,
+            1.1
+          ],
+          "median_completed_ms": 1.4
+        },
+        {
+          "case": "flooded-prefix",
+          "candidate": "unsplit",
+          "cells_xy": [
+            50,
+            40
+          ],
+          "end_s": 1.0,
+          "input_bundle_sha256": "6726c6fdd0a985d17104436482e555a462f3495f0d6719901ee2b4b537db1f1b",
+          "reference": "frozen CPU checkpoints",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 208064,
+          "renderer_buffer_bytes": 8744,
+          "diagnostic_staging_bytes": 72000,
+          "setup_ms": [
+            3.2,
+            2.8,
+            2.4,
+            3.7,
+            3.6,
+            2.5,
+            2.8
+          ],
+          "completed_ms": [
+            2.1,
+            2.2,
+            4.4,
+            1.6,
+            3.8,
+            2.1,
+            1.5
+          ],
+          "median_completed_ms": 2.1
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "candidate_order": [
+        "unsplit",
+        "sweeps"
+      ],
+      "cases": [
+        "finite-drop"
+      ],
+      "extra_cli_options": [],
+      "results": [
+        {
+          "case": "finite-drop",
+          "candidate": "unsplit",
+          "cells_xy": [
+            40,
+            30
+          ],
+          "end_s": 150,
+          "input_bundle_sha256": "df4943a9d7e45281b7c6a2ea162e6820acc764d76c036ea5ec1b4cef33959268",
+          "reference": "frozen CPU checkpoints",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 124864,
+          "renderer_buffer_bytes": 5544,
+          "diagnostic_staging_bytes": 43200,
+          "setup_ms": [
+            2.1,
+            2.9,
+            2.4,
+            2.3,
+            3.9,
+            2.5,
+            2
+          ],
+          "completed_ms": [
+            10.9,
+            10.1,
+            10.2,
+            10.4,
+            10.1,
+            10.5,
+            10.4
+          ],
+          "median_completed_ms": 10.4,
+          "observation": {
+            "time_s": 2.5,
+            "water_residual_ug": -2.6706537781251427e-06,
+            "water_residual_limit_ug": 3.3186508178710935e-05,
+            "strict_cpu": {
+              "surface_water_l1_ug": 21.191164905977494,
+              "rgb_rmse_levels": 8.971947020203215
+            }
+          }
+        },
+        {
+          "case": "finite-drop",
+          "candidate": "sweeps",
+          "cells_xy": [
+            40,
+            30
+          ],
+          "end_s": 150,
+          "input_bundle_sha256": "df4943a9d7e45281b7c6a2ea162e6820acc764d76c036ea5ec1b4cef33959268",
+          "reference": "frozen CPU checkpoints",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 76872,
+          "renderer_buffer_bytes": 5544,
+          "diagnostic_staging_bytes": 43200,
+          "setup_ms": [
+            4,
+            3.6,
+            3.8,
+            4.1,
+            3.8,
+            2.8,
+            3.6
+          ],
+          "completed_ms": [
+            11.6,
+            7.8,
+            8.9,
+            8.9,
+            7.8,
+            8.3,
+            7.4
+          ],
+          "median_completed_ms": 8.3,
+          "observation": {
+            "time_s": 2.5,
+            "water_residual_ug": -3.067982460080998e-06,
+            "water_residual_limit_ug": 3.3186508178710935e-05,
+            "strict_cpu": {
+              "surface_water_l1_ug": 1.0211682614560404e-05,
+              "rgb_rmse_levels": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "shift",
+      "candidate_order": [
+        "unsplit",
+        "sweeps"
+      ],
+      "cases": [
+        "finite-drop"
+      ],
+      "extra_cli_options": [
+        "--shifted",
+        "--refine-reference",
+        "8"
+      ],
+      "results": [
+        {
+          "case": "finite-drop",
+          "candidate": "unsplit",
+          "cells_xy": [
+            40,
+            30
+          ],
+          "end_s": 150,
+          "input_bundle_sha256": "ccbbdf83f29f14621e0544c5ac0ec93860d0b28dd613321b7b3006a234e49637",
+          "reference": "same-grid CPU replay",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 124864,
+          "renderer_buffer_bytes": 5544,
+          "diagnostic_staging_bytes": 43200,
+          "setup_ms": [
+            3,
+            3.6,
+            3.1,
+            3.2,
+            3.4,
+            3.2,
+            3.2
+          ],
+          "completed_ms": [
+            13.8,
+            11.6,
+            13.4,
+            10,
+            9.7,
+            9.3,
+            9.3
+          ],
+          "median_completed_ms": 10,
+          "observation": {
+            "time_s": 2.5,
+            "water_residual_ug": 3.738631590977093e-07,
+            "water_residual_limit_ug": 2.7071071624755862e-05,
+            "strict_cpu": {
+              "surface_water_l1_ug": 14.20492124566089,
+              "rgb_rmse_levels": 8.568514716358049
+            },
+            "time_refined_cpu": {
+              "surface_water_l1_ug": 3.4331216600325223,
+              "rgb_rmse_levels": 1.142852182528918
+            }
+          }
+        },
+        {
+          "case": "finite-drop",
+          "candidate": "sweeps",
+          "cells_xy": [
+            40,
+            30
+          ],
+          "end_s": 150,
+          "input_bundle_sha256": "ccbbdf83f29f14621e0544c5ac0ec93860d0b28dd613321b7b3006a234e49637",
+          "reference": "same-grid CPU replay",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 76872,
+          "renderer_buffer_bytes": 5544,
+          "diagnostic_staging_bytes": 43200,
+          "setup_ms": [
+            2.9,
+            3.4,
+            2.9,
+            3.1,
+            4,
+            3.4,
+            3.2
+          ],
+          "completed_ms": [
+            13,
+            8.7,
+            7.4,
+            8.6,
+            7.7,
+            7.6,
+            11
+          ],
+          "median_completed_ms": 8.6,
+          "observation": {
+            "time_s": 2.5,
+            "water_residual_ug": 1.1772454087122242e-06,
+            "water_residual_limit_ug": 2.7071071624755862e-05,
+            "strict_cpu": {
+              "surface_water_l1_ug": 8.427251429070639e-06,
+              "rgb_rmse_levels": 0.0
+            },
+            "time_refined_cpu": {
+              "surface_water_l1_ug": 10.897531424332275,
+              "rgb_rmse_levels": 7.506700710402377
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "short",
+      "candidate_order": [
+        "sweeps",
+        "unsplit"
+      ],
+      "cases": [
+        "finite-drop"
+      ],
+      "extra_cli_options": [
+        "--until",
+        "1.01"
+      ],
+      "results": [
+        {
+          "case": "finite-drop",
+          "candidate": "sweeps",
+          "cells_xy": [
+            40,
+            30
+          ],
+          "end_s": 1.01,
+          "input_bundle_sha256": "06cad3eb5ba2a65f21eba78189a51b270927e8e25d72b3ac2de433b3ddf8ef3d",
+          "reference": "same-grid CPU replay",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 76872,
+          "renderer_buffer_bytes": 5544,
+          "diagnostic_staging_bytes": 43200,
+          "setup_ms": [
+            2.5,
+            2.6,
+            2.7,
+            2.5,
+            2.9,
+            2.9,
+            2.8
+          ],
+          "completed_ms": [
+            5.3,
+            1.9,
+            1.5,
+            1.6,
+            1.4,
+            3.5,
+            3.4
+          ],
+          "median_completed_ms": 1.9,
+          "observation": {
+            "time_s": 1.01,
+            "water_residual_ug": -6.133722519480189e-06,
+            "water_residual_limit_ug": 1.709325408935547e-05,
+            "strict_cpu": {
+              "surface_water_l1_ug": 9.056434819083028e-06,
+              "rgb_rmse_levels": 0.0
+            }
+          }
+        },
+        {
+          "case": "finite-drop",
+          "candidate": "unsplit",
+          "cells_xy": [
+            40,
+            30
+          ],
+          "end_s": 1.01,
+          "input_bundle_sha256": "06cad3eb5ba2a65f21eba78189a51b270927e8e25d72b3ac2de433b3ddf8ef3d",
+          "reference": "same-grid CPU replay",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 124864,
+          "renderer_buffer_bytes": 5544,
+          "diagnostic_staging_bytes": 43200,
+          "setup_ms": [
+            3.7,
+            3,
+            2.8,
+            2.9,
+            3.7,
+            2.9,
+            2.4
+          ],
+          "completed_ms": [
+            2,
+            3.5,
+            3.6,
+            6.2,
+            2.2,
+            1.6,
+            1.3
+          ],
+          "median_completed_ms": 2.2,
+          "observation": {
+            "time_s": 1.01,
+            "water_residual_ug": -9.582451594020158e-07,
+            "water_residual_limit_ug": 1.709325408935547e-05,
+            "strict_cpu": {
+              "surface_water_l1_ug": 0.15231740564475693,
+              "rgb_rmse_levels": 0.05773502691896258
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "640",
+      "candidate_order": [
+        "unsplit",
+        "sweeps"
+      ],
+      "cases": [
+        "finite-drop"
+      ],
+      "extra_cli_options": [
+        "--scale",
+        "16",
+        "--until",
+        "1.01"
+      ],
+      "results": [
+        {
+          "case": "finite-drop",
+          "candidate": "unsplit",
+          "cells_xy": [
+            640,
+            480
+          ],
+          "end_s": 1.01,
+          "input_bundle_sha256": "2418e379a96af91dbd37b9c0df75ec22c3ec911b65b375ae991dacc6adaf5461",
+          "reference": "same-grid CPU replay",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 31948864,
+          "renderer_buffer_bytes": 1229544,
+          "diagnostic_staging_bytes": 11059200,
+          "setup_ms": [
+            9.9,
+            6.8,
+            11.7,
+            9.4,
+            8.1,
+            9.2,
+            7.5
+          ],
+          "completed_ms": [
+            12.2,
+            15.4,
+            14.3,
+            13.6,
+            16.5,
+            14.8,
+            14.5
+          ],
+          "median_completed_ms": 14.5,
+          "observation": {
+            "time_s": 1.01,
+            "water_residual_ug": -4.3468499728166465e-07,
+            "water_residual_limit_ug": 1.709325408935547e-05,
+            "strict_cpu": {
+              "surface_water_l1_ug": 5.073686115044454,
+              "rgb_rmse_levels": 5.198609255795673
+            }
+          }
+        },
+        {
+          "case": "finite-drop",
+          "candidate": "sweeps",
+          "cells_xy": [
+            640,
+            480
+          ],
+          "end_s": 1.01,
+          "input_bundle_sha256": "2418e379a96af91dbd37b9c0df75ec22c3ec911b65b375ae991dacc6adaf5461",
+          "reference": "same-grid CPU replay",
+          "controls_pass": true,
+          "strict_cpu_pass": false,
+          "quality_status": "unresolved",
+          "solver_buffer_bytes": 19660872,
+          "renderer_buffer_bytes": 1229544,
+          "diagnostic_staging_bytes": 11059200,
+          "setup_ms": [
+            10.1,
+            7.8,
+            9.8,
+            8,
+            8.9,
+            9,
+            8.7
+          ],
+          "completed_ms": [
+            7.8,
+            7.9,
+            9.1,
+            10.2,
+            9.3,
+            7.8,
+            9.5
+          ],
+          "median_completed_ms": 9.1,
+          "observation": {
+            "time_s": 1.01,
+            "water_residual_ug": -5.956256393352399e-06,
+            "water_residual_limit_ug": 1.709325408935547e-05,
+            "strict_cpu": {
+              "surface_water_l1_ug": 8.106198139809508e-06,
+              "rgb_rmse_levels": 0.0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "chromium": "Chromium 158.0.8127.88 snap",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": false
+  },
+  "cpu_v1_archive_sha256": "e98a02c8021304714cdc5a84c93c114fa7e773e958bf61bd24ce3e3afe580ca8"
+}

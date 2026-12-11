@@ -15,10 +15,11 @@ test = ["pytest", "matplotlib"]
 gallery = ["matplotlib", "fonttools"]
 
 [tool.setuptools.packages.find]
-include = ["reference*", "examples*", "benchmarks*", "research*"]
+include = ["reference*", "examples*", "benchmarks*", "research*", "webgpu"]
 namespaces = false
 
 [tool.setuptools.package-data]
+webgpu = ["*.js", "candidates/*/*.js", "candidates/*/*.wgsl"]
 "reference.materials" = ["*.csv"]
 "research.studies" = ["*/*.py", "*/*.csv", "*/*.json", "*/*.toml", "*/*.txt", "*/*.png", "*/*.md"]
 benchmarks = ["scenes/*.json", "expected/cpu-v1/*", "evidence/*.json"]

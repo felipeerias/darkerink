@@ -22,6 +22,8 @@ Use `--case wet-cross-tooth` on `run`, `check`, `refine` or `time` to select one
 
 ### Comparing another backend
 
+The [WebGPU transport pilot](webgpu/README.md) runs two candidate solvers in Chromium and exports v1 checkpoints through this contract.
+
 Replay the scene and export each observation in the [version 1 checkpoint format](contract/v1/README.md). The comparator verifies physical time, coordinates, species, inventory and optical layer accounting, and compares both fields and RGB. Its exit code describes same-grid CPU replay. Per-checkpoint errors and the numerical refinements below inform future quality targets for other backends.
 
 ### Numerical sensitivity

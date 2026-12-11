@@ -1,0 +1,40 @@
+{
+  "sweeps": {
+    "source_sha256": {
+      "candidates/sweeps/index.js": "e2970e7206bb67ba2af2af7f2a0106ddcc6c834f2857366e0ef837ad993e2eca",
+      "candidates/sweeps/sweeps.wgsl": "eaf92018de6f1bdb0ef410e0ff7632cbe03b2f03da3f38ab1d4fd3749115cdf5",
+      "optics.js": "57a2543384f933d58b70730b21089e312628e048495bcd69a7c4b809b9b41d25",
+      "replay.js": "2b48ccbc9b4eb032fb8fd7dd9b409cf24021a39fd87ada1adadbd792737ef9c7"
+    },
+    "chromium": "Chromium 158.0.8127.88 snap",
+    "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "adapter": {
+      "vendor": "nvidia",
+      "architecture": "ampere",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": false
+    },
+    "windowed": true,
+    "software_requested": false
+  },
+  "unsplit": {
+    "source_sha256": {
+      "candidates/unsplit/index.js": "da89b3cf7ab14b7f08e4924b1d9e745bc63ec2ad12eb5beb207dddf7a6814ba0",
+      "candidates/unsplit/transport.wgsl": "2544aca81b9c8bec88ec4bbdeca60aebd1f1d6587f92f54245ffc9dd32011d54",
+      "optics.js": "57a2543384f933d58b70730b21089e312628e048495bcd69a7c4b809b9b41d25",
+      "replay.js": "2b48ccbc9b4eb032fb8fd7dd9b409cf24021a39fd87ada1adadbd792737ef9c7"
+    },
+    "chromium": "Chromium 158.0.8127.88 snap",
+    "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "adapter": {
+      "vendor": "nvidia",
+      "architecture": "ampere",
+      "device": "",
+      "description": "",
+      "isFallbackAdapter": false
+    },
+    "windowed": true,
+    "software_requested": false
+  }
+}
