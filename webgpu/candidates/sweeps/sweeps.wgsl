@@ -133,14 +133,19 @@ fn transport(first: u32, stride: u32, length: u32, layer: u32, diffusivity: f32)
             work[i].retained = remaining / available;
             fromLeft = mixed * (outgoingRight / available);
         }
+        // This face's water flux has been consumed. Reuse its scratch slot for
+        // the exact pigment transfer the cell to the right receives.
+        work[i].flux = fromLeft;
         leftFlux = rightFlux;
     }
     var fromRight = 0.0;
     for (var remainingCells = hi - lo + 1u; remainingCells > 0u; remainingCells--) {
         let i = first + (lo + remainingCells - 1u) * stride;
         let mixed = work[i].forward + fromRight;
-        sheet[i].pigment[layer] = mixed * work[i].retained;
         fromRight = mixed * work[i].ratio;
+        let sent = fromRight + work[i].flux;
+        sheet[i].pigment[layer] = select(mixed * work[i].retained, mixed - sent,
+                                         work[i].retained > 0.5);
     }
 }
 
@@ -173,7 +178,9 @@ fn secondSweep(@builtin(global_invocation_id) gid: vec3u) { sweep(gid.x, true); 
 
 // WGSL has no expm1. The small-x expansion retains trace fluxes at the edge.
 fn oneMinusExp(x: f32) -> f32 {
-    if x < 0.01 { return x * (1.0 - x * (0.5 - x / 6.0)); }
+    if x <= 0.125 {
+        return x * (1.0 - x * (0.5 - x * (1.0/6.0 - x * (1.0/24.0 - x/120.0))));
+    }
     return 1.0 - exp(-x);
 }
 
@@ -215,21 +222,39 @@ fn exchangeAndDry(@builtin(global_invocation_id) gid: vec3u) {
     let rate = capture + release;
     let survival = exp(-params.dt * capture);
     let boundSurvival = exp(-params.dt * release);
-    let fromBound = release * integratedDecay(rate);
-    let fromMobile = max(0.0, fromBound - survival * oneMinusExp(params.dt * release));
-    let captured = capture * integratedDecay(rate);
-    let staysBound = 1.0 - fromBound;
-    let released = fromBound * cell.bound + fromMobile * mobile;
+    let releaseLoss = oneMinusExp(params.dt * release);
+    let switching = oneMinusExp(params.dt * rate);
+    let denominator = select(1.0, rate, rate > 0.0);
+    let fromBound = (release / denominator) * switching;
+    let fromMobile = max(0.0, fromBound - survival * releaseLoss);
+    let captured = (capture / denominator) * switching;
+    let staysBound = exp(-params.dt * rate) + captured;
     let shares = cell.water / water;
     let firstCapture = capture * exp(-params.dt * min(capture, release))
                      * integratedDecay(abs(capture - release));
-    let rebound = max(0.0, staysBound - boundSurvival) * cell.bound
+    let boundRebound = select(releaseLoss - fromBound, staysBound - boundSurvival, fromBound > 0.5);
+    let rebound = max(0.0, boundRebound) * cell.bound
                 + max(0.0, captured - firstCapture) * mobile;
-    cell.poreBound = boundSurvival * cell.poreBound + firstCapture * cell.pigment.y + shares.y * rebound;
-    cell.bound = staysBound * cell.bound + captured * mobile;
+    let retainedPore = select(boundSurvival * cell.poreBound, cell.poreBound - releaseLoss * cell.poreBound,
+                              params.dt * release <= 0.5);
+    cell.poreBound = retainedPore + firstCapture * cell.pigment.y + shares.y * rebound;
+    // Debit and credit the same net transfer. Only a reservoir which loses
+    // most of its own contents needs the positive survival form for faint tails.
+    let leavingBound = fromBound * cell.bound;
+    let toBound = captured * cell.pigment - shares * leavingBound;
+    let toPore = fromMobile * (shares.y * cell.pigment.x - shares.x * cell.pigment.y);
+    let released = leavingBound + fromMobile * mobile;
+    cell.bound = select(cell.bound + (toBound.x + toBound.y), staysBound * cell.bound + captured * mobile,
+                        fromBound > 0.5);
+    cell.pigment = select(cell.pigment - (toBound + vec2f(toPore, -toPore)),
+                          survival * cell.pigment + shares * released,
+                          captured + fromMobile * shares.yx > vec2f(0.5));
     cell.poreBound = min(cell.poreBound, cell.bound);
-    cell.pigment = survival * cell.pigment + shares * released;
-    if cell.sealed > 0.0 { cell.sealed *= boundSurvival; }
+    if cell.sealed > 0.0 {
+        let survivingCoat = select(cell.sealed * boundSurvival, cell.sealed - releaseLoss * cell.sealed,
+                                   params.dt * release <= 0.5);
+        cell.sealed = min(cell.bound, survivingCoat);
+    }
 
     // Consume the air-side demand from the surface first. The remaining pore
     // loss integrates square-root activity and reaches zero in finite time.

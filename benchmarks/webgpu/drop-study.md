@@ -1,5 +1,7 @@
 # Which finite-drop measurements can distinguish the solvers?
 
+This study records the first measured shader builds. The subsequent directional solver revision passes the five pigment-budget regressions identified here. [Pigment exchange revision](pigment-exchange.md)
+
 On the common prescribed drop, the unsplit solver gives a closer early surface-water field and a closer final pigment distribution than the nominal directional sweeps. This ordering survives the last four combinations of space and time refinement on both prescribed doses. Some observables are much less decisive. At 8 s the position of the wet edge gives little separation, and at 150 s the dry image alone leaves the ranking sensitive to the observation grid. These findings concern the equations and materials in the pilot. The physical validation of a named paper belongs to the material studies. [Numerical results](measurements/drop-ordering.csv) · [Material evidence](../../research/evaluation-foundation.md)
 
 ## From the first wet edge to the dry pigment

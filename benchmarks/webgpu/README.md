@@ -2,6 +2,8 @@
 
 Two candidate solvers advance water and pigment on a flat sheet in Chromium. They receive the same prescribed inputs and share a spectral renderer. The Python evaluator compares their output with the [v1 checkpoint contract](../contract/v1/README.md). [First measurements](results.md) · [Drop refinement, negative controls and wet-window costs](drop-study.md)
 
+The directional solver's pigment transfer revision passes the five earlier conservation regressions. An independent analytical suite also checks capture, pore binding and release on rewetting. [Pigment exchange results and replay commands](pigment-exchange.md)
+
 ## Run the comparison
 
 From the checkout, install the [reference dependencies](../../README.md#run-one-case) and use an installed Chromium-family browser with WebGPU. Each invocation below uses a new output directory. The browser opens a private loopback URL and a temporary profile. On Linux the runner requests hardware acceleration. Use `--windowed` to exercise the desktop adapter if it is unavailable headless. Pass `--software` explicitly to measure SwiftShader. [Chromium headless GPU support](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/gpu/using-gpu-hardware-in-headless-chrome.md)
