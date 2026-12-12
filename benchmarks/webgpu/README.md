@@ -4,6 +4,15 @@ Two candidate solvers advance water and pigment on a flat sheet in Chromium. The
 
 The directional solver's pigment transfer revision passes the five earlier conservation regressions. An independent analytical suite also checks capture, pore binding and release on rewetting. [Pigment exchange results and replay commands](pigment-exchange.md)
 
+## Qualify an optimisation
+
+Use the [fixed-drop-v1 campaign](qualification.md) to compare costs only for builds that meet the numerical target. The campaign checks each candidate on a dry sheet, a uniform flooded column, three complete drop trajectories and analytical pigment exchange. It writes `comparison.json` with eligibility and measured costs. A nonzero exit covers both failed and unresolved candidates.
+
+```sh
+python3 -m benchmarks.webgpu /tmp/ink-qualification --campaign --windowed \
+  --candidate sweeps --solver-step-divisor 8 --repeat 7
+```
+
 ## Run the comparison
 
 From the checkout, install the [reference dependencies](../../README.md#run-one-case) and use an installed Chromium-family browser with WebGPU. Each invocation below uses a new output directory. The browser opens a private loopback URL and a temporary profile. On Linux the runner requests hardware acceleration. Use `--windowed` to exercise the desktop adapter if it is unavailable headless. Pass `--software` explicitly to measure SwiftShader. [Chromium headless GPU support](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/gpu/using-gpu-hardware-in-headless-chrome.md)

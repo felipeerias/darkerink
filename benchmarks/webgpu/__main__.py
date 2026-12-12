@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 """Run WebGPU transport candidates in Chromium and score their checkpoints."""
 import argparse
+from copy import copy
 import hashlib
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from .browser import ASSETS, read_frames, replay_sources, run_browser
-from .oracle import evaluate, export_run, prepare
+from .oracle import SOURCES, evaluate, export_run, prepare
 
 
 def run(args, browser, candidate, case):
@@ -47,16 +48,68 @@ def run(args, browser, candidate, case):
             (export/f"{name}.json").write_text(json.dumps(obj, indent=2, allow_nan=False)+"\n")
         export.rename(directory)
     passed = assessment["controls"]["passed"]
-    print(f"{candidate} / {case}: controls={'PASS' if passed else 'FAIL'}, "
+    print(f"{candidate} / {case}: controls={'PASS' if passed else 'FAIL'}, quality={assessment['quality_status']}, "
           f"warm {meta['warm_median_ms']:.2f} ms, {directory}", flush=True)
-    return passed
+    return assessment, meta
+
+
+def campaign(args, browser, candidates):
+    """Qualify a complete build/step pair, retaining the raw reports for review."""
+    from .drop_quality import PROFILE, TARGETS, verdict
+    from .exchange_oracle import analytical_runs
+
+    args.out.mkdir(parents=True, exist_ok=False)
+    results = {}
+    adapter = None
+    for candidate in candidates:
+        cases = {}
+        build = None
+        for case in ("dry-idle", "flooded-prefix", "finite-drop", "shifted", "reserve-drop"):
+            options = copy(args)
+            if case == "shifted":
+                options.shifted = True
+                options.out = args.out / case
+            report, meta = run(options, browser, candidate, "finite-drop" if options.shifted else case)
+            timing = meta["timing"]
+            if adapter is not None and adapter != timing["adapter"]:
+                raise RuntimeError("Adapter changed within campaign")
+            adapter = timing["adapter"]
+            if build is not None and build != meta["source_sha256"]:
+                raise RuntimeError("Candidate changed within campaign")
+            build = meta["source_sha256"]
+            control = report["controls"]["passed"]
+            status = report["quality_status"]
+            if case in ("dry-idle", "flooded-prefix"):
+                status = "passed" if control else "failed"
+            cases[case] = dict(status=status, controls=control, strict_cpu=report["strict_cpu"]["passed"],
+                               input_sha256=meta["input_bundle_sha256"], median_ms=meta["warm_median_ms"],
+                               samples_ms=[r["completed_ms"] for r in timing["warm_samples"]],
+                               buffer_bytes=timing["solver_buffer_bytes"] + timing["renderer_buffer_bytes"])
+        rows = list(analytical_runs(browser, candidate, args.solver_step_divisor, args.windowed, args.software,
+                                    expected_adapter=adapter))
+        if build != {name: hashlib.sha256(data).hexdigest() for name, data in replay_sources(candidate).items()}:
+            raise RuntimeError("Candidate changed during analytical checks")
+        for row in rows:
+            row["passed"] = bool(row["passed"])
+        failed = [dict(mode=r["mode"], time_s=r["time_s"]) for r in rows if not r["passed"]]
+        status = verdict([r["status"] for r in cases.values()] + ["passed" if rows and not failed else "failed"])
+        results[candidate] = dict(cases=cases, source_sha256=build, analytical_checks=len(rows),
+                                  failed_checks=failed, status=status, eligible=status == "passed")
+        (args.out/candidate/"analytical.json").write_text(json.dumps(rows, default=float, allow_nan=False, indent=2)+"\n")
+        print(f"{candidate}: {status}, {len(rows)-len(failed)}/{len(rows)} analytical checks", flush=True)
+    summary = dict(profile=PROFILE, targets_sha256=hashlib.sha256(TARGETS.read_bytes()).hexdigest(),
+                   solver_step_divisor=args.solver_step_divisor, chromium=meta["chromium"], host=meta["host"],
+                   adapter=adapter, windowed=args.windowed, candidates=results)
+    (args.out/"comparison.json").write_text(json.dumps(summary, indent=2, allow_nan=False)+"\n")
+    return all(r["eligible"] for r in results.values())
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--candidate", action="append", choices=sorted(p.parent.name for p in (ASSETS/"candidates").glob("*/index.js")))
-    parser.add_argument("--case", action="append", choices=["dry-idle", "finite-drop", "flooded-prefix"])
+    parser.add_argument("--case", action="append", choices=list(SOURCES))
+    parser.add_argument("--campaign", action="store_true", help="Require all drop quality and analytical checks")
     parser.add_argument("--scale", type=int, default=1, help="Multiply cells per axis at fixed sheet size")
     parser.add_argument("--until", type=float, help="Stop at this physical time in seconds")
     parser.add_argument("--shifted", action="store_true", help="Change the finite drop position and dose")
@@ -75,10 +128,16 @@ def main():
         parser.error("Supply --browser with an installed Chromium executable")
     if min(args.repeat, args.scale, args.timeout, args.refine_reference, args.solver_step_divisor) < 1:
         parser.error("repeat, scale, timeout and both time subdivision factors must be positive")
+    candidates = list(dict.fromkeys(args.candidate or ["sweeps", "unsplit"]))
+    if args.campaign:
+        if args.case or args.shifted or args.scale != 1 or args.until is not None or args.out.exists():
+            parser.error("A campaign needs a fresh output path and the complete standard workloads")
+        return 0 if campaign(args, browser, candidates) else 1
     ok = True
     for case in dict.fromkeys(args.case or ["dry-idle", "finite-drop", "flooded-prefix"]):
-        for candidate in dict.fromkeys(args.candidate or ["sweeps", "unsplit"]):
-            ok = run(args, browser, candidate, case) and ok
+        for candidate in candidates:
+            report, _ = run(args, browser, candidate, case)
+            ok = report["controls"]["passed"] and ok
     return 0 if ok else 1
 
 

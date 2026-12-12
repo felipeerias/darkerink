@@ -17,7 +17,8 @@ from reference.optics import reflectance
 from reference.painting import replay, write_observations
 from reference.transport.sources import disk_coverage
 
-SOURCES = {"dry-idle": "dry-idle", "finite-drop": "finite-drop", "flooded-prefix": "flooded-sheet"}
+SOURCES = {"dry-idle": "dry-idle", "finite-drop": "finite-drop", "flooded-prefix": "flooded-sheet",
+           "reserve-drop": "finite-drop"}
 
 
 def _prefix(scene, until):
@@ -70,6 +71,10 @@ def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
         drop["center_mm"] = [x + 1.17, y - .89]
         drop["water_ug"] *= .81
         drop["pigment_ug"] = {p: value * 1.13 for p, value in drop["pigment_ug"].items()}
+    if case == "reserve-drop":
+        # Reserved after the pilot and exchange work. Vary footprint as well as dose.
+        scene["actions"][0].update(center_mm=[10.73, 4.62], radius_mm=1.29, water_ug=111.25,
+                                   pigment_ug={"ultramarine": 2.95})
     if case == "flooded-prefix":
         scene = _prefix(scene, 1.)
     if until is not None:
@@ -261,7 +266,7 @@ def _controls(scene, case, directory):
             if not supplied:
                 if any(np.any(frame[key]) for key in (*WATER, *PIGMENTS)) or row["evaporated_water_ug"] != 0.:
                     errors.append("Blank sheet has nonzero inventory")
-            if case == "finite-drop" and impulses and t == impulses[0]["time"]:
+            if SOURCES[case] == "finite-drop" and impulses and t == impulses[0]["time"]:
                 action = impulses[0]
                 for key, values in (("surface_water", action["water"]),
                                     ("surface_pigment", action["pigment"])):
@@ -273,7 +278,7 @@ def _controls(scene, case, directory):
                         errors.append(key+" differs from the prescribed dose footprint")
                 if any(np.any(frame[key]) for key in ("pore_water", "pore_pigment", "deposited")):
                     errors.append("The just-deposited drop already changed reservoir")
-            if case == "finite-drop" and t == 2.5:
+            if SOURCES[case] == "finite-drop" and t == 2.5:
                 # At the first wet reference checkpoint the carrier has moved in three
                 # independently observable ways. Require signs only, without assuming
                 # how closely an alternative scheme follows the coarse CPU trajectory.
@@ -353,6 +358,11 @@ def evaluate(scene, case, directory, refine_time=1):
         controls = _controls(scene, case, directory)
     result = {"reference": ref, "strict_cpu": strict, "controls": controls,
               "quality_status": "unresolved" if controls["passed"] else "failed"}
+    if controls["passed"] and SOURCES[case] == "finite-drop":
+        from .drop_quality import assess
+        quality = assess(scene, directory)
+        if quality is not None:
+            result.update(quality=quality, quality_status=quality["status"])
     if refine_time > 1:
         refined = {**scene, "step_s": scene["step_s"]/refine_time,
                    "brush_step_s": scene.get("brush_step_s", scene["step_s"])/refine_time}

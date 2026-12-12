@@ -1,0 +1,783 @@
+{
+  "campaigns": {
+    "1": {
+      "profile": "fixed-drop-v1",
+      "targets_sha256": "915d461e32d1b2dde5bd736ae117bb560ddae6689b6d1071f9c50d9d20b0be15",
+      "solver_step_divisor": 1,
+      "chromium": "Chromium 158.0.8127.88 snap",
+      "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "ampere",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false
+      },
+      "windowed": true,
+      "candidates": {
+        "sweeps": {
+          "cases": {
+            "dry-idle": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": true,
+              "input_sha256": "d41951c3e534334d777635e03babe22516e55b94c828d10ab55e845b362b2f46",
+              "median_ms": 3.9000000059604645,
+              "samples_ms": [
+                3.9000000059604645,
+                3.9000000059604645,
+                3.9000000059604645,
+                3.9000000059604645,
+                3.9000000059604645,
+                3.699999988079071,
+                3.9000000059604645
+              ],
+              "buffer_bytes": 82416
+            },
+            "flooded-prefix": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "6726c6fdd0a985d17104436482e555a462f3495f0d6719901ee2b4b537db1f1b",
+              "median_ms": 1.5999999940395355,
+              "samples_ms": [
+                2.199999988079071,
+                3.7999999821186066,
+                1.5,
+                1.5999999940395355,
+                1.5,
+                3.5999999940395355,
+                1.4000000059604645
+              ],
+              "buffer_bytes": 136816
+            },
+            "finite-drop": {
+              "status": "failed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "df4943a9d7e45281b7c6a2ea162e6820acc764d76c036ea5ec1b4cef33959268",
+              "median_ms": 8.099999994039536,
+              "samples_ms": [
+                9.599999994039536,
+                7.9000000059604645,
+                8.900000005960464,
+                8.699999988079071,
+                7.4000000059604645,
+                8.099999994039536,
+                7.800000011920929
+              ],
+              "buffer_bytes": 82416
+            },
+            "shifted": {
+              "status": "failed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "ccbbdf83f29f14621e0544c5ac0ec93860d0b28dd613321b7b3006a234e49637",
+              "median_ms": 7.800000011920929,
+              "samples_ms": [
+                9.700000017881393,
+                7.799999982118607,
+                7.800000011920929,
+                7.699999988079071,
+                8.700000017881393,
+                9.199999988079071,
+                7.5999999940395355
+              ],
+              "buffer_bytes": 82416
+            },
+            "reserve-drop": {
+              "status": "failed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "444f58567717361ecc33a9e0b32d0b16bfd328ca893b16f48d45e81951cc5b6b",
+              "median_ms": 8,
+              "samples_ms": [
+                8.599999994039536,
+                9.900000005960464,
+                8.699999988079071,
+                7.799999982118607,
+                7.799999982118607,
+                8,
+                7.899999976158142
+              ],
+              "buffer_bytes": 82416
+            }
+          },
+          "source_sha256": {
+            "candidates/sweeps/index.js": "e2970e7206bb67ba2af2af7f2a0106ddcc6c834f2857366e0ef837ad993e2eca",
+            "candidates/sweeps/sweeps.wgsl": "bf34b32e2dd5252eff5b890bde4c06c11d59359b3f47272ae6d4a0a95ccc6649",
+            "optics.js": "57a2543384f933d58b70730b21089e312628e048495bcd69a7c4b809b9b41d25",
+            "replay.js": "2b48ccbc9b4eb032fb8fd7dd9b409cf24021a39fd87ada1adadbd792737ef9c7"
+          },
+          "analytical_checks": 50,
+          "failed_checks": [],
+          "status": "failed",
+          "eligible": false
+        },
+        "unsplit": {
+          "cases": {
+            "dry-idle": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": true,
+              "input_sha256": "d41951c3e534334d777635e03babe22516e55b94c828d10ab55e845b362b2f46",
+              "median_ms": 1.300000011920929,
+              "samples_ms": [
+                1.800000011920929,
+                1.300000011920929,
+                1.699999988079071,
+                1.2999999821186066,
+                1.199999988079071,
+                3.4000000059604645,
+                1.300000011920929
+              ],
+              "buffer_bytes": 130408
+            },
+            "flooded-prefix": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "6726c6fdd0a985d17104436482e555a462f3495f0d6719901ee2b4b537db1f1b",
+              "median_ms": 1.800000011920929,
+              "samples_ms": [
+                1.800000011920929,
+                1.9000000059604645,
+                1.399999976158142,
+                2.100000023841858,
+                1.4000000059604645,
+                1.199999988079071,
+                3.800000011920929
+              ],
+              "buffer_bytes": 216808
+            },
+            "finite-drop": {
+              "status": "unresolved",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "df4943a9d7e45281b7c6a2ea162e6820acc764d76c036ea5ec1b4cef33959268",
+              "median_ms": 10.400000005960464,
+              "samples_ms": [
+                10.300000011920929,
+                9.800000011920929,
+                10.599999994039536,
+                9.900000005960464,
+                11.400000005960464,
+                11.099999994039536,
+                10.400000005960464
+              ],
+              "buffer_bytes": 130408
+            },
+            "shifted": {
+              "status": "unresolved",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "ccbbdf83f29f14621e0544c5ac0ec93860d0b28dd613321b7b3006a234e49637",
+              "median_ms": 9.699999988079071,
+              "samples_ms": [
+                9.799999982118607,
+                9.299999982118607,
+                9.5,
+                9.700000017881393,
+                9.699999988079071,
+                9.199999988079071,
+                9.699999988079071
+              ],
+              "buffer_bytes": 130408
+            },
+            "reserve-drop": {
+              "status": "failed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "444f58567717361ecc33a9e0b32d0b16bfd328ca893b16f48d45e81951cc5b6b",
+              "median_ms": 8,
+              "samples_ms": [
+                9.099999994039536,
+                9.299999982118607,
+                8.299999982118607,
+                7.9000000059604645,
+                8,
+                7.800000011920929,
+                7.799999982118607
+              ],
+              "buffer_bytes": 130408
+            }
+          },
+          "source_sha256": {
+            "candidates/unsplit/index.js": "da89b3cf7ab14b7f08e4924b1d9e745bc63ec2ad12eb5beb207dddf7a6814ba0",
+            "candidates/unsplit/transport.wgsl": "c4987c685c8d79c958935d4ddc0ec1698d961026d54001036e44a14230e084e8",
+            "optics.js": "57a2543384f933d58b70730b21089e312628e048495bcd69a7c4b809b9b41d25",
+            "replay.js": "2b48ccbc9b4eb032fb8fd7dd9b409cf24021a39fd87ada1adadbd792737ef9c7"
+          },
+          "analytical_checks": 50,
+          "failed_checks": [],
+          "status": "failed",
+          "eligible": false
+        }
+      }
+    },
+    "8": {
+      "profile": "fixed-drop-v1",
+      "targets_sha256": "915d461e32d1b2dde5bd736ae117bb560ddae6689b6d1071f9c50d9d20b0be15",
+      "solver_step_divisor": 8,
+      "chromium": "Chromium 158.0.8127.88 snap",
+      "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "ampere",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false
+      },
+      "windowed": true,
+      "candidates": {
+        "sweeps": {
+          "cases": {
+            "dry-idle": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": true,
+              "input_sha256": "d41951c3e534334d777635e03babe22516e55b94c828d10ab55e845b362b2f46",
+              "median_ms": 7.5,
+              "samples_ms": [
+                10.299999982118607,
+                7.300000011920929,
+                7.299999982118607,
+                7.5,
+                7.5999999940395355,
+                7.4000000059604645,
+                8.599999994039536
+              ],
+              "buffer_bytes": 82416
+            },
+            "flooded-prefix": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "6726c6fdd0a985d17104436482e555a462f3495f0d6719901ee2b4b537db1f1b",
+              "median_ms": 3.5,
+              "samples_ms": [
+                3.7999999821186066,
+                1.800000011920929,
+                3.699999988079071,
+                1.899999976158142,
+                3.699999988079071,
+                1.5,
+                3.5
+              ],
+              "buffer_bytes": 136816
+            },
+            "finite-drop": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "df4943a9d7e45281b7c6a2ea162e6820acc764d76c036ea5ec1b4cef33959268",
+              "median_ms": 43.29999998211861,
+              "samples_ms": [
+                47.5,
+                46.400000005960464,
+                45.099999994039536,
+                43.29999998211861,
+                41.30000001192093,
+                41.29999998211861,
+                40.900000005960464
+              ],
+              "buffer_bytes": 82416
+            },
+            "shifted": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "ccbbdf83f29f14621e0544c5ac0ec93860d0b28dd613321b7b3006a234e49637",
+              "median_ms": 43,
+              "samples_ms": [
+                43.60000002384186,
+                41.099999994039536,
+                41.69999998807907,
+                43,
+                42.400000005960464,
+                43.80000001192093,
+                43.19999998807907
+              ],
+              "buffer_bytes": 82416
+            },
+            "reserve-drop": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "444f58567717361ecc33a9e0b32d0b16bfd328ca893b16f48d45e81951cc5b6b",
+              "median_ms": 44.79999998211861,
+              "samples_ms": [
+                48.19999998807907,
+                45.29999998211861,
+                44.79999998211861,
+                44.29999998211861,
+                45.69999998807907,
+                42.79999998211861,
+                44.69999998807907
+              ],
+              "buffer_bytes": 82416
+            }
+          },
+          "source_sha256": {
+            "candidates/sweeps/index.js": "e2970e7206bb67ba2af2af7f2a0106ddcc6c834f2857366e0ef837ad993e2eca",
+            "candidates/sweeps/sweeps.wgsl": "bf34b32e2dd5252eff5b890bde4c06c11d59359b3f47272ae6d4a0a95ccc6649",
+            "optics.js": "57a2543384f933d58b70730b21089e312628e048495bcd69a7c4b809b9b41d25",
+            "replay.js": "2b48ccbc9b4eb032fb8fd7dd9b409cf24021a39fd87ada1adadbd792737ef9c7"
+          },
+          "analytical_checks": 50,
+          "failed_checks": [],
+          "status": "passed",
+          "eligible": true
+        },
+        "unsplit": {
+          "cases": {
+            "dry-idle": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": true,
+              "input_sha256": "d41951c3e534334d777635e03babe22516e55b94c828d10ab55e845b362b2f46",
+              "median_ms": 1.4000000059604645,
+              "samples_ms": [
+                1.199999988079071,
+                1.4000000059604645,
+                1.800000011920929,
+                1,
+                2.199999988079071,
+                1.199999988079071,
+                1.5
+              ],
+              "buffer_bytes": 130408
+            },
+            "flooded-prefix": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "6726c6fdd0a985d17104436482e555a462f3495f0d6719901ee2b4b537db1f1b",
+              "median_ms": 1.4000000059604645,
+              "samples_ms": [
+                1.7999999821186066,
+                1.2999999821186066,
+                1.5,
+                1.2999999821186066,
+                1.4000000059604645,
+                1.4000000059604645,
+                2.2999999821186066
+              ],
+              "buffer_bytes": 216808
+            },
+            "finite-drop": {
+              "status": "unresolved",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "df4943a9d7e45281b7c6a2ea162e6820acc764d76c036ea5ec1b4cef33959268",
+              "median_ms": 10.799999982118607,
+              "samples_ms": [
+                11.5,
+                10.799999982118607,
+                11.5,
+                10.200000017881393,
+                10.300000011920929,
+                10.799999982118607,
+                10.099999994039536
+              ],
+              "buffer_bytes": 130408
+            },
+            "shifted": {
+              "status": "unresolved",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "ccbbdf83f29f14621e0544c5ac0ec93860d0b28dd613321b7b3006a234e49637",
+              "median_ms": 9.200000017881393,
+              "samples_ms": [
+                9.099999994039536,
+                9.200000017881393,
+                9.300000011920929,
+                9.099999994039536,
+                9.099999994039536,
+                9.400000005960464,
+                9.299999982118607
+              ],
+              "buffer_bytes": 130408
+            },
+            "reserve-drop": {
+              "status": "failed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "444f58567717361ecc33a9e0b32d0b16bfd328ca893b16f48d45e81951cc5b6b",
+              "median_ms": 8.200000017881393,
+              "samples_ms": [
+                8.200000017881393,
+                8.5,
+                8.399999976158142,
+                8.199999988079071,
+                7.9000000059604645,
+                8,
+                8.599999994039536
+              ],
+              "buffer_bytes": 130408
+            }
+          },
+          "source_sha256": {
+            "candidates/unsplit/index.js": "da89b3cf7ab14b7f08e4924b1d9e745bc63ec2ad12eb5beb207dddf7a6814ba0",
+            "candidates/unsplit/transport.wgsl": "c4987c685c8d79c958935d4ddc0ec1698d961026d54001036e44a14230e084e8",
+            "optics.js": "57a2543384f933d58b70730b21089e312628e048495bcd69a7c4b809b9b41d25",
+            "replay.js": "2b48ccbc9b4eb032fb8fd7dd9b409cf24021a39fd87ada1adadbd792737ef9c7"
+          },
+          "analytical_checks": 50,
+          "failed_checks": [],
+          "status": "failed",
+          "eligible": false
+        }
+      }
+    },
+    "32": {
+      "profile": "fixed-drop-v1",
+      "targets_sha256": "915d461e32d1b2dde5bd736ae117bb560ddae6689b6d1071f9c50d9d20b0be15",
+      "solver_step_divisor": 32,
+      "chromium": "Chromium 158.0.8127.88 snap",
+      "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "ampere",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false
+      },
+      "windowed": true,
+      "candidates": {
+        "sweeps": {
+          "cases": {
+            "dry-idle": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": true,
+              "input_sha256": "d41951c3e534334d777635e03babe22516e55b94c828d10ab55e845b362b2f46",
+              "median_ms": 22.69999998807907,
+              "samples_ms": [
+                26.80000001192093,
+                25.600000023841858,
+                24.799999982118607,
+                20.69999998807907,
+                21.799999982118607,
+                22.69999998807907,
+                20.899999976158142
+              ],
+              "buffer_bytes": 82416
+            },
+            "flooded-prefix": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "6726c6fdd0a985d17104436482e555a462f3495f0d6719901ee2b4b537db1f1b",
+              "median_ms": 3.9000000059604645,
+              "samples_ms": [
+                4,
+                4.200000017881393,
+                4,
+                3.9000000059604645,
+                3.7999999821186066,
+                3.800000011920929,
+                3.800000011920929
+              ],
+              "buffer_bytes": 136816
+            },
+            "finite-drop": {
+              "status": "unresolved",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "df4943a9d7e45281b7c6a2ea162e6820acc764d76c036ea5ec1b4cef33959268",
+              "median_ms": 163.69999998807907,
+              "samples_ms": [
+                167.10000002384186,
+                167.39999997615814,
+                167.5,
+                160.90000000596046,
+                163.69999998807907,
+                159.30000001192093,
+                161
+              ],
+              "buffer_bytes": 82416
+            },
+            "shifted": {
+              "status": "unresolved",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "ccbbdf83f29f14621e0544c5ac0ec93860d0b28dd613321b7b3006a234e49637",
+              "median_ms": 162.90000000596046,
+              "samples_ms": [
+                165.30000001192093,
+                170.09999999403954,
+                162.90000000596046,
+                163.5,
+                159.89999997615814,
+                159.80000001192093,
+                160.30000001192093
+              ],
+              "buffer_bytes": 82416
+            },
+            "reserve-drop": {
+              "status": "unresolved",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "444f58567717361ecc33a9e0b32d0b16bfd328ca893b16f48d45e81951cc5b6b",
+              "median_ms": 157.90000000596046,
+              "samples_ms": [
+                157.80000001192093,
+                159.30000001192093,
+                158.60000002384186,
+                156.30000001192093,
+                158.90000000596046,
+                157.90000000596046,
+                154.59999999403954
+              ],
+              "buffer_bytes": 82416
+            }
+          },
+          "source_sha256": {
+            "candidates/sweeps/index.js": "e2970e7206bb67ba2af2af7f2a0106ddcc6c834f2857366e0ef837ad993e2eca",
+            "candidates/sweeps/sweeps.wgsl": "bf34b32e2dd5252eff5b890bde4c06c11d59359b3f47272ae6d4a0a95ccc6649",
+            "optics.js": "57a2543384f933d58b70730b21089e312628e048495bcd69a7c4b809b9b41d25",
+            "replay.js": "2b48ccbc9b4eb032fb8fd7dd9b409cf24021a39fd87ada1adadbd792737ef9c7"
+          },
+          "analytical_checks": 50,
+          "failed_checks": [],
+          "status": "unresolved",
+          "eligible": false
+        },
+        "unsplit": {
+          "cases": {
+            "dry-idle": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": true,
+              "input_sha256": "d41951c3e534334d777635e03babe22516e55b94c828d10ab55e845b362b2f46",
+              "median_ms": 1.5,
+              "samples_ms": [
+                4.800000011920929,
+                1.899999976158142,
+                1.5,
+                1.4000000059604645,
+                1.5,
+                1.399999976158142,
+                1.7000000178813934
+              ],
+              "buffer_bytes": 130408
+            },
+            "flooded-prefix": {
+              "status": "passed",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "6726c6fdd0a985d17104436482e555a462f3495f0d6719901ee2b4b537db1f1b",
+              "median_ms": 1.699999988079071,
+              "samples_ms": [
+                2,
+                1.5999999940395355,
+                1.800000011920929,
+                1.5999999940395355,
+                3.399999976158142,
+                1.600000023841858,
+                1.699999988079071
+              ],
+              "buffer_bytes": 216808
+            },
+            "finite-drop": {
+              "status": "unresolved",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "df4943a9d7e45281b7c6a2ea162e6820acc764d76c036ea5ec1b4cef33959268",
+              "median_ms": 18.700000017881393,
+              "samples_ms": [
+                18.899999976158142,
+                18.700000017881393,
+                18.900000005960464,
+                18.30000001192093,
+                18.400000005960464,
+                18.700000017881393,
+                20.69999998807907
+              ],
+              "buffer_bytes": 130408
+            },
+            "shifted": {
+              "status": "unresolved",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "ccbbdf83f29f14621e0544c5ac0ec93860d0b28dd613321b7b3006a234e49637",
+              "median_ms": 18,
+              "samples_ms": [
+                21.30000001192093,
+                18,
+                17.600000023841858,
+                17.19999998807907,
+                17.299999982118607,
+                18.100000023841858,
+                19.799999982118607
+              ],
+              "buffer_bytes": 130408
+            },
+            "reserve-drop": {
+              "status": "unresolved",
+              "controls": true,
+              "strict_cpu": false,
+              "input_sha256": "444f58567717361ecc33a9e0b32d0b16bfd328ca893b16f48d45e81951cc5b6b",
+              "median_ms": 18.30000001192093,
+              "samples_ms": [
+                19.599999994039536,
+                19.900000005960464,
+                18.69999998807907,
+                18,
+                18.30000001192093,
+                17.400000005960464,
+                17.599999994039536
+              ],
+              "buffer_bytes": 130408
+            }
+          },
+          "source_sha256": {
+            "candidates/unsplit/index.js": "da89b3cf7ab14b7f08e4924b1d9e745bc63ec2ad12eb5beb207dddf7a6814ba0",
+            "candidates/unsplit/transport.wgsl": "c4987c685c8d79c958935d4ddc0ec1698d961026d54001036e44a14230e084e8",
+            "optics.js": "57a2543384f933d58b70730b21089e312628e048495bcd69a7c4b809b9b41d25",
+            "replay.js": "2b48ccbc9b4eb032fb8fd7dd9b409cf24021a39fd87ada1adadbd792737ef9c7"
+          },
+          "analytical_checks": 50,
+          "failed_checks": [],
+          "status": "unresolved",
+          "eligible": false
+        }
+      }
+    }
+  },
+  "wet_window": [
+    {
+      "scale": "8",
+      "shifted": "False",
+      "candidate": "sweeps",
+      "solver_divisor": "8",
+      "input_sha256": "44ffa004f8811c53c7fe5d5c296ab39ecd83e84ad2435f380fccd719f486270b",
+      "controls_pass": "True",
+      "water_residual_ug": "1.2013420729317659e-06",
+      "pigment_residual_ug": "-1.0296291375055944e-07",
+      "water_limit_ug": "3.3186508178710935e-05",
+      "pigment_limit_ug": "1.9059906005859374e-06",
+      "solver_buffer_bytes": "4915272",
+      "median_ms": "16.6",
+      "samples_ms": "16.600 17.300 16.200 16.400 16.600 16.100 17.100",
+      "surface_water_l1_ug": "23.855551043443533",
+      "pore_water_l1_ug": "2.251220981748052",
+      "surface_pigment_l1_ug": "0.7417732156945303",
+      "pore_pigment_l1_ug": "0.01567010339096644",
+      "deposited_l1_ug": "0.10073150545723276",
+      "pore_deposit_l1_ug": "0.0007259760133929734",
+      "rgb_rmse_levels": "13.366629000362558"
+    },
+    {
+      "scale": "8",
+      "shifted": "False",
+      "candidate": "sweeps",
+      "solver_divisor": "128",
+      "input_sha256": "44ffa004f8811c53c7fe5d5c296ab39ecd83e84ad2435f380fccd719f486270b",
+      "controls_pass": "True",
+      "water_residual_ug": "-4.6401098430237653e-07",
+      "pigment_residual_ug": "2.460681010063581e-07",
+      "water_limit_ug": "3.3186508178710935e-05",
+      "pigment_limit_ug": "1.9059906005859374e-06",
+      "solver_buffer_bytes": "4915272",
+      "median_ms": "230.7",
+      "samples_ms": "230.800 229.900 231.400 230.700 228.500 228.900 231.000",
+      "surface_water_l1_ug": "0.21127592626952987",
+      "pore_water_l1_ug": "0.02172282736920022",
+      "surface_pigment_l1_ug": "0.007261257329163079",
+      "pore_pigment_l1_ug": "0.00015685988861158823",
+      "deposited_l1_ug": "0.0015422378922734807",
+      "pore_deposit_l1_ug": "1.2315641244429394e-05",
+      "rgb_rmse_levels": "0.2069118169655856"
+    },
+    {
+      "scale": "8",
+      "shifted": "False",
+      "candidate": "unsplit",
+      "solver_divisor": "1",
+      "input_sha256": "44ffa004f8811c53c7fe5d5c296ab39ecd83e84ad2435f380fccd719f486270b",
+      "controls_pass": "True",
+      "water_residual_ug": "2.7346195299315923e-06",
+      "pigment_residual_ug": "5.114613452761319e-07",
+      "water_limit_ug": "3.3186508178710935e-05",
+      "pigment_limit_ug": "1.9059906005859374e-06",
+      "solver_buffer_bytes": "7987264",
+      "median_ms": "55.4",
+      "samples_ms": "55.300 55.300 55.900 55.400 55.200 55.400 56.400",
+      "surface_water_l1_ug": "0.22257379759972068",
+      "pore_water_l1_ug": "0.02474994502024165",
+      "surface_pigment_l1_ug": "0.007185645538814561",
+      "pore_pigment_l1_ug": "0.00017413977200261447",
+      "deposited_l1_ug": "0.0012740166534587272",
+      "pore_deposit_l1_ug": "1.0643834514898904e-05",
+      "rgb_rmse_levels": "0.19315544977498766"
+    }
+  ],
+  "wet_timestep_changes": [
+    {
+      "scale": "8",
+      "shifted": "False",
+      "time_subdivisions": "128",
+      "surface_water_l1_ug": "0.4736852714047132",
+      "pore_water_l1_ug": "0.05287314686502282",
+      "surface_pigment_l1_ug": "0.016229434380020266",
+      "pore_pigment_l1_ug": "0.00038287689912730813",
+      "deposited_l1_ug": "0.0034462025356192722",
+      "pore_deposit_l1_ug": "2.7123048220666027e-05",
+      "rgb_rmse_levels": "0.4291262116855082"
+    },
+    {
+      "scale": "8",
+      "shifted": "False",
+      "time_subdivisions": "256",
+      "surface_water_l1_ug": "0.21127034937424097",
+      "pore_water_l1_ug": "0.021722463271121338",
+      "surface_pigment_l1_ug": "0.007261414814868613",
+      "pore_pigment_l1_ug": "0.0001568601971284886",
+      "deposited_l1_ug": "0.0015422231142361018",
+      "pore_deposit_l1_ug": "1.231524835866471e-05",
+      "rgb_rmse_levels": "0.2069118169655856"
+    }
+  ],
+  "wet_builds": {
+    "sweeps": {
+      "source_sha256": {
+        "candidates/sweeps/index.js": "e2970e7206bb67ba2af2af7f2a0106ddcc6c834f2857366e0ef837ad993e2eca",
+        "candidates/sweeps/sweeps.wgsl": "bf34b32e2dd5252eff5b890bde4c06c11d59359b3f47272ae6d4a0a95ccc6649",
+        "optics.js": "57a2543384f933d58b70730b21089e312628e048495bcd69a7c4b809b9b41d25",
+        "replay.js": "2b48ccbc9b4eb032fb8fd7dd9b409cf24021a39fd87ada1adadbd792737ef9c7"
+      },
+      "chromium": "Chromium 158.0.8127.88 snap",
+      "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "ampere",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false
+      },
+      "windowed": true,
+      "software_requested": false
+    },
+    "unsplit": {
+      "source_sha256": {
+        "candidates/unsplit/index.js": "da89b3cf7ab14b7f08e4924b1d9e745bc63ec2ad12eb5beb207dddf7a6814ba0",
+        "candidates/unsplit/transport.wgsl": "c4987c685c8d79c958935d4ddc0ec1698d961026d54001036e44a14230e084e8",
+        "optics.js": "57a2543384f933d58b70730b21089e312628e048495bcd69a7c4b809b9b41d25",
+        "replay.js": "2b48ccbc9b4eb032fb8fd7dd9b409cf24021a39fd87ada1adadbd792737ef9c7"
+      },
+      "chromium": "Chromium 158.0.8127.88 snap",
+      "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "ampere",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false
+      },
+      "windowed": true,
+      "software_requested": false
+    }
+  }
+}

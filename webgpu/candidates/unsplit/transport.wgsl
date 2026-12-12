@@ -100,7 +100,9 @@ fn incoming(here: vec4f, other: vec4f, pore_axis: f32) -> vec4f {
 // (1-exp(-x))/x, including the removable singularity. The small-x
 // polynomial avoids cancellation in both infiltration and exchange.
 fn exp_average(x: f32) -> f32 {
-    if x < 0.01 { return 1.0 + x * (-0.5 + x * (1.0 / 6.0 - x / 24.0)); }
+    if x <= 0.125 {
+        return 1.0 - x * (0.5 - x * (1.0/6.0 - x * (1.0/24.0 - x/120.0)));
+    }
     return (1.0 - exp(-x)) / x;
 }
 
@@ -131,23 +133,43 @@ fn react(i: u32, advected: Water, mobile_pigment: vec2f, stores: vec4f, sealed: 
     let mobile = top + deep;
     let pore_share = pore / select(1.0, total, total > 0.0);
     let top_share = film / select(1.0, total, total > 0.0);
-    let integrated = p.dt * exp_average((capture + release) * p.dt);
-    let released_fraction = release * integrated;
-    let captured_fraction = capture * integrated;
+    let rate = capture + release;
+    let switching = (rate * p.dt) * exp_average(rate * p.dt);
+    let divisor = select(1.0, rate, rate > 0.0);
+    let released_fraction = (release / divisor) * switching;
+    let captured_fraction = (capture / divisor) * switching;
     let pure_release = release * p.dt * exp_average(release * p.dt);
-    let pure_capture = capture * p.dt * exp_average(capture * p.dt);
+    let survival = exp(-capture * p.dt);
+    let bound_survival = exp(-release * p.dt);
+    let stays_bound = exp(-rate * p.dt) + captured_fraction;
     let first_capture = capture * exp(-p.dt * min(capture, release))
                         * p.dt * exp_average(p.dt * abs(capture - release));
-    let rebound = max(0.0, pure_release - released_fraction) * bound
+    let recapture = select(pure_release - released_fraction,
+                           stays_bound - bound_survival, released_fraction > 0.5);
+    let rebound = max(0.0, recapture) * bound
                   + max(0.0, captured_fraction - first_capture) * mobile;
-    from_pore += (first_capture * deep + pore_share * rebound) - pure_release * from_pore;
-    let returned = released_fraction * bound
-                   + max(0.0, released_fraction - (1.0 - pure_capture) * pure_release) * mobile;
-    top += top_share * returned - pure_capture * top;
-    deep += pore_share * returned - pure_capture * deep;
-    bound += captured_fraction * mobile - released_fraction * bound;
+    from_pore = select(from_pore - pure_release * from_pore, bound_survival * from_pore,
+                       release * p.dt > 0.5) + first_capture * deep + pore_share * rebound;
+
+    // Debit and credit each net transfer once. When most pigment leaves a
+    // reservoir, compute its small surviving fraction without subtracting
+    // nearly equal f32 values. A different reservoir may still lose very little.
+    let returned = max(0.0, released_fraction - survival * pure_release);
+    let shares = vec2f(top_share, pore_share);
+    let suspended = vec2f(top, deep);
+    let released = released_fraction * bound;
+    let captured = captured_fraction * suspended - shares * released;
+    let crossing = returned * (pore_share * top - top_share * deep);
+    let result = select(suspended - (captured + vec2f(crossing, -crossing)),
+                        survival * suspended + shares * (released + returned * mobile),
+                        captured_fraction + shares.yx * returned > vec2f(0.5));
+    top = result.x;
+    deep = result.y;
+    bound = select(bound + (captured.x + captured.y), stays_bound * bound + captured_fraction * mobile,
+                   released_fraction > 0.5);
     from_pore = clamp(from_pore, 0.0, bound);
-    let remaining_sealed = select(sealed - sealed * pure_release, sealed, sealed < 0.0);
+    let surviving = select(sealed - sealed * pure_release, sealed * bound_survival, release * p.dt > 0.5);
+    let remaining_sealed = select(min(bound, surviving), sealed, sealed < 0.0);
 
     let demand = p.evaporation * p.dt;
     let lost_film = min(film, demand);

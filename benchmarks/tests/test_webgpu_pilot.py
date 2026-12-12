@@ -184,3 +184,43 @@ def test_uninterrupted_prefix_and_final_audits_are_required():
         audit.record("audit", audit.prefix, b"changed")
     audit.record("audit", audit.prefix, bytes([audit.prefix]))
     audit.verify()
+
+
+@pytest.mark.parametrize("case,shifted", [("finite-drop", False), ("finite-drop", True), ("reserve-drop", False)])
+def test_drop_quality_rejects_translation_after_a_correct_dose(tmp_path, case, shifted):
+    scene, _ = prepare(case, shifted=shifted)
+    frames = list(packed_cpu({**scene, "step_s": scene["step_s"]/8}))
+    export_run(scene, frames, tmp_path)
+    assert evaluate(scene, case, tmp_path)["quality_status"] == "passed"
+    # Translate just the first wet checkpoint, including its consistent RGB.
+    # The dose footprint, ledger and final dry image all remain correct.
+    frames[2] = tuple(np.roll(field, 1, axis=1) for field in frames[2])
+    export_run(scene, frames, tmp_path)
+    result = evaluate(scene, case, tmp_path)
+    assert result["controls"]["passed"]
+    assert result["quality_status"] == "failed"
+    first = result["quality"]["checkpoints"][0]
+    assert first["metrics"]["surface_water_l1_ug"]["status"] == "failed"
+
+
+def test_drop_quality_requires_both_refinements_and_a_matching_scene(tmp_path):
+    from benchmarks.webgpu.drop_quality import assess, verdict
+    scene, _ = prepare("finite-drop", until=2.5)
+    assert assess(scene, tmp_path) is None
+    assert verdict(["passed", "unresolved"]) == "unresolved"
+    assert verdict(["failed", "unresolved"]) == "failed"
+
+
+@pytest.mark.parametrize("parameter,value,metric", [
+    ("surface_diffusivity_mm2_s", 1.21, "surface_water_l1_ug"),
+    ("crossgrain_ratio", 1., "pore_water_axis_variance_contrast_absdiff"),
+])
+def test_drop_quality_rejects_conservative_wrong_physics(tmp_path, parameter, value, metric):
+    scene, _ = prepare("finite-drop")
+    changed = {**scene, "step_s": scene["step_s"]/8, "paper": {**scene["paper"], parameter: value}}
+    export_run(scene, packed_cpu(changed), tmp_path)
+    result = evaluate(scene, "finite-drop", tmp_path)
+    assert result["controls"]["passed"]
+    assert result["quality_status"] == "failed"
+    wet = next(row for row in result["quality"]["checkpoints"] if row["time_s"] == 8.)
+    assert wet["metrics"][metric]["status"] == "failed"

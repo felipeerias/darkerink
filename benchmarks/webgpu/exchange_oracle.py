@@ -73,7 +73,13 @@ def score_fields(state, initial, fractions, area, dose, time, nominal_step):
                      max(*errors, abs(residual)) <= limit))
 
 
-def coated_pores(browser, candidate, divisor, windowed, software, scale, sources):
+def _run_assay(browser, bundle, sources, work, software, windowed, expected_adapter):
+    timing = run_browser(browser, bundle, sources, work, software=software, windowed=windowed, timeout=120)
+    if expected_adapter is not None and timing["adapter"] != expected_adapter:
+        raise RuntimeError("Adapter changed during analytical checks")
+
+
+def coated_pores(browser, candidate, divisor, windowed, software, scale, sources, expected_adapter):
     """Rewet an observed dry pore-origin deposit and follow its first exchange."""
     scene, bundle = prepare("finite-drop", scale=scale, until=2.5)
     spec = bundle["spec"]
@@ -93,7 +99,7 @@ def coated_pores(browser, candidate, divisor, windowed, software, scale, sources
     dose = scene["actions"][0]["pigment_ug"]["ultramarine"]
     with TemporaryDirectory() as directory:
         work = Path(directory)
-        run_browser(browser, bundle, sources, work, software=software, windowed=windowed, timeout=120)
+        _run_assay(browser, bundle, sources, work, software, windowed, expected_adapter)
         for time, (state, _) in zip(bundle["times"], read_frames(work, spec["nx"], spec["ny"], 4), strict=True):
             if time == 0.:
                 fractions = (1., 0., 0., 0., 0.)
@@ -121,7 +127,7 @@ def coated_pores(browser, candidate, divisor, windowed, software, scale, sources
                        max_relative_cell_residual=None, **score)
 
 
-def analytical_runs(browser, candidate, divisor, windowed, software, scale=1, only=None):
+def analytical_runs(browser, candidate, divisor, windowed, software, scale=1, only=None, expected_adapter=None):
     sources = replay_sources(candidate)
     for name, capture, release, rewet in [
             ("capture", .045, 0., False), ("capture off", 0., 0., False),
@@ -165,7 +171,7 @@ def analytical_runs(browser, candidate, divisor, windowed, software, scale=1, on
         bundle.update(candidate=candidate, repeat=1, software=software)
         with TemporaryDirectory() as directory:
             work = Path(directory)
-            run_browser(browser, bundle, sources, work, software=software, windowed=windowed, timeout=120)
+            _run_assay(browser, bundle, sources, work, software, windowed, expected_adapter)
             for t, (state, _) in zip(bundle["times"], read_frames(work, spec["nx"], spec["ny"], len(bundle["times"])), strict=True):
                 mass = scene["actions"][0]["pigment_ug"]["ultramarine"] if t >= dose["time"] else 0.
                 fractions = (two_layer_fractions(t, capture, release) if two_layers else
@@ -211,4 +217,4 @@ def analytical_runs(browser, candidate, divisor, windowed, software, scale=1, on
                            wet_steps=n, surface_rate_per_s=rate_s, bound_rate_per_s=rate_b,
                            cast_residual_ug=cast_residual, max_relative_cell_residual=max_cell_residual, **score)
     if only in (None, "rewet pore deposit"):
-        yield from coated_pores(browser, candidate, divisor, windowed, software, scale, sources)
+        yield from coated_pores(browser, candidate, divisor, windowed, software, scale, sources, expected_adapter)
