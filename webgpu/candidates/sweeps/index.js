@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 // CPU-order, implicit face solves for a flat multi-pigment sheet.
+import {createBlotter} from "../../blot.js";
 import {transportShader} from "../../transport.js";
 
-export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 2};
+export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 8, lift: true};
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
 
 export async function create(device, spec) {
@@ -90,7 +91,11 @@ export async function create(device, spec) {
         device.queue.submit([encoder.finish()]);
     }
 
+    const blot = spec.lifting ? await createBlotter(device, cells, count, stride) : null;
+    if (blot) buffers.push(...blot.buffers);
     return {
+        lift: water => blot.apply(water, fields),
+        lifted: blot?.lifted,
         allocatedBufferBytes: buffers.reduce((sum, buffer) => sum + buffer.size, 0),
         apply,
         advance(durationSeconds) {

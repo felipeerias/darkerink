@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 // Specialise the shader at pipeline creation. A dose has one water plane,
 // followed by one plane per colourant in the declared order.
-export function layout(count) {
+export function layout(count, coats = count === 1 ? 1 : 2) {
     if (!Number.isInteger(count) || count < 1 || count > 10) {
         throw new RangeError("Expected one to ten active pigments");
     }
-    const coats = count === 1 ? 1 : 2;
+    if (!Number.isInteger(coats) || coats < 1 || coats > 8) throw new RangeError("Expected one to eight sealed coats");
     // Cell has vec2 alignment. Round its total size to an even number of floats.
     const stride = 2 * Math.ceil((3 + count * (4 + coats)) / 2);
     return {count, coats, stride};
@@ -13,7 +13,7 @@ export function layout(count) {
 
 export async function transportShader(device, spec, url, binding) {
     const paints = spec.colourants ?? [spec.colourant];
-    const {count, coats, stride} = layout(paints.length);
+    const {count, coats, stride} = layout(paints.length, spec.coats);
     if (spec.paper.clog_mass_ug_mm2 != null || paints.some(p => p.surface_dispersion_mm2_s !== 0)) {
         throw new Error("Flat transport requires unclogged pores and zero surface dispersion");
     }

@@ -11,8 +11,10 @@ import statistics
 import subprocess
 from tempfile import TemporaryDirectory
 
+from . import brushes, materials
 from .browser import ASSETS, read_frames, replay_sources, run_browser
 from .oracle import MATERIAL_CASES, SOURCES, evaluate, export_run, prepare
+from .suite import compare_suite
 
 
 def run(args, browser, candidate, case):
@@ -30,7 +32,9 @@ def run(args, browser, candidate, case):
         sources = replay_sources(candidate)
         timing = run_browser(browser, bundle, sources, work, software=args.software, windowed=args.windowed, timeout=args.timeout)
         spec = bundle["spec"]
-        frames = read_frames(work, spec["nx"], spec["ny"], len(bundle["times"]), len(spec.get("colourants", [None])))
+        frames = read_frames(work, spec["nx"], spec["ny"], len(bundle["times"]), len(spec.get("colourants", [None])),
+                             coats=spec.get("coats"), lifting=spec.get("lifting", False),
+                             brushes=len(bundle.get("strokes", [])))
         export = work / "export"
         export.mkdir()
         export_run(scene, frames, export)
@@ -110,6 +114,7 @@ def main():
     parser.add_argument("--candidate", action="append", choices=sorted(p.parent.name for p in (ASSETS/"candidates").glob("*/index.js")))
     parser.add_argument("--case", action="append", choices=list(SOURCES))
     parser.add_argument("--materials", action="store_true", help="Run all ink, overlap, glaze and flooded-sheet cases")
+    parser.add_argument("--brushes", action="store_true", help="Run moving brushes, crossings and paired blot tests")
     parser.add_argument("--campaign", action="store_true", help="Require all drop quality and analytical checks")
     parser.add_argument("--scale", type=int, default=1, help="Multiply cells per axis at fixed sheet size")
     parser.add_argument("--until", type=float, help="Stop at this physical time in seconds")
@@ -130,6 +135,10 @@ def main():
     if min(args.repeat, args.scale, args.timeout, args.refine_reference, args.solver_step_divisor) < 1:
         parser.error("repeat, scale, timeout and both time subdivision factors must be positive")
     candidates = list(dict.fromkeys(args.candidate or ["sweeps", "unsplit"]))
+    if args.brushes:
+        if args.campaign or args.materials or args.case or args.shifted or args.until is not None or args.out.exists():
+            parser.error("Brush comparisons require a fresh directory and complete scenes")
+        args.case = brushes.BRUSH_CASES
     if args.materials:
         if args.campaign or args.case or args.shifted or args.until is not None or args.out.exists():
             parser.error("Material comparisons require a fresh directory and complete scenes")
@@ -144,8 +153,9 @@ def main():
             report, _ = run(args, browser, candidate, case)
             ok = report["controls"]["passed"] and ok
     if args.materials:
-        from .materials import compare_materials
-        ok = compare_materials(args.out, candidates) and ok
+        ok = compare_suite(args.out, candidates, "materials", MATERIAL_CASES, materials.paired_checks) and ok
+    if args.brushes:
+        ok = compare_suite(args.out, candidates, "brushes", brushes.BRUSH_CASES, brushes.paired_checks) and ok
     return 0 if ok else 1
 
 

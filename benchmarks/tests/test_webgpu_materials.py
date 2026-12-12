@@ -5,28 +5,9 @@ import json
 import numpy as np
 import pytest
 
-from benchmarks.webgpu.browser import field_stride, read_frames
+from benchmarks.tests.webgpu_frames import pack
+from benchmarks.webgpu.browser import read_frames
 from benchmarks.webgpu.oracle import MATERIAL_CASES, evaluate, export_run, prepare
-from reference.painting import Painting
-
-
-def pack(scene):
-    painting = Painting(scene)
-    n = len(painting.names)
-    for time in painting.observations:
-        painting.advance_to(time)
-        sheet = painting.sheet
-        fields = np.zeros((*sheet.shape, field_stride(n)), dtype=np.float32)
-        fields[..., 0] = sheet.surface_water
-        fields[..., 1] = sheet.pore_water
-        for k in range(n):
-            fields[..., 2+4*k:6+4*k] = np.stack([sheet.surface_pigment[k], sheet.pore_pigment[k],
-                                                  sheet.deposited[k], sheet.pore_deposit[k]], axis=-1)
-        fields[..., 2+4*n] = sheet.evaporated_water_ug / (np.prod(sheet.shape)*painting.spacing**2)
-        for j, coat in enumerate(painting.glazes):
-            offset = 3+4*n+j*n
-            fields[..., offset:offset+n] = coat.transpose(1, 2, 0)
-        yield fields, painting.image()
 
 
 @pytest.mark.parametrize("case", MATERIAL_CASES)

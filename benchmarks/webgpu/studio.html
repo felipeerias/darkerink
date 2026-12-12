@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DarkerInk · Brush study</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0; background:#eaece8; color:#203c3b; font:15px/1.45 system-ui,sans-serif}
+main {width:min(1060px,92vw); margin:clamp(16px,4vh,50px) auto}
+header,footer,.controls {display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+h1 {font:normal 38px/1 Georgia,serif; letter-spacing:-1.6px; margin:0}
+header {border-bottom:1px solid #b7c5bd; padding-bottom:18px}
+section {display:grid; grid-template-columns:minmax(255px, 29%) 1fr; gap:clamp(22px,4vw,60px); margin:26px 0}
+aside {display:flex; flex-direction:column; gap:20px}
+label {display:grid; gap:7px; font-weight:600; font-size:13px}
+select,button {font:15px system-ui,sans-serif; padding:10px 12px; cursor:pointer; color:inherit; border-radius:5px; border:1px solid #b7c5bd; background:#f9faf7}
+button {flex:1}
+button:hover,select:hover {border-color:#145451}
+button:disabled {opacity:.5;cursor:default}
+#play {background:#145451;color:white;border-color:#145451}
+#paints button {padding:9px 0; font-size:13px}
+#paints button::before {content:""; margin:0 auto 6px; display:block; background:var(--ink); width:24px; height:24px; border-radius:50%}
+[aria-pressed=true] {outline:2px solid #145451; outline-offset:1px}
+[hidden] {display:none}
+p {margin:0}
+#note {max-width:40ch;color:#425c59}
+canvas {display:block; width:100%; height:auto; aspect-ratio:4/3; background:#faf9f4; box-shadow:0 4px 14px #263b3710,0 1px 3px #263b371f}
+canvas.draw {touch-action:none; cursor:crosshair}
+output {font:14px ui-monospace,monospace}
+progress {width:100%; accent-color:#186b69; height:7px; display:block; margin-top:15px}
+small,footer {font-size:13px; color:#536d68}
+footer {padding-top:14px; border-top:1px solid #b7c5bd}
+#failure {margin:20px 0; color:#993c25}
+@media(max-width:730px) {
+ section {display:flex; flex-direction:column-reverse; gap:18px; margin:16px 0}
+ aside {gap:12px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
+ aside > :not(label) {grid-column:1/-1}
+ select {width:100%; font-size:13px; padding:9px 4px}
+ #note {max-width:none}
+ h1 {font-size:30px}
+}
+</style>
+<main>
+<header><h1>DarkerInk</h1><small>Brush study · WebGPU</small></header>
+<p id="failure" role="alert" hidden></p>
+<section>
+  <aside>
+    <label>Study<select id="study">
+      <option value="wet-cross-flat">Wet crossing</option>
+      <option value="simultaneous">Two brushes at once</option>
+      <option value="brush-turn-edge">Ink fold and lift</option>
+      <option value="brush-deposit-only">Contact alone</option>
+      <option value="sketch">Freehand</option>
+    </select></label>
+    <label>Transport<select id="engine">
+      <option value="sweeps">Directional sweeps</option>
+      <option value="unsplit">Unsplit</option>
+    </select></label>
+    <div id="paints" class="controls" hidden>
+      <button data-paint="0" style="--ink:#3759a0" aria-pressed="true">Blue</button>
+      <button data-paint="1" style="--ink:#f0c641" aria-pressed="false">Yellow</button>
+      <button data-paint="2" style="--ink:#333838" aria-pressed="false">Carbon</button>
+    </div>
+    <div class="controls"><button id="play" disabled>Pause</button><button id="reset" disabled>Restart</button></div>
+    <p id="note"></p>
+    <output id="load"></output>
+  </aside>
+  <div><canvas width="240" height="180" aria-label="Live simulation on flat paper"></canvas>
+       <progress value="0" max="1" aria-label="Study progress"></progress></div>
+</section>
+<footer><span id="device">Preparing WebGPU…</span><span id="grid"></span><output id="clock"></output></footer>
+</main>
+<script type="module" src="studio.js"></script>
+</html>

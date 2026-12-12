@@ -1,6 +1,6 @@
 # DarkerInk
 
-DarkerInk simulates watercolour and Japanese ink on paper. The working Python CPU reference follows brush delivery, surface and pore flow, pigment deposition, drying and rewetting. Two experimental WebGPU solvers replay ink, wet mixtures and layered glazes on flat sheets against those CPU fields. They are the first implementation trial for a future embeddable library.
+DarkerInk simulates watercolour and Japanese ink on paper. The working Python CPU reference follows brush delivery, surface and pore flow, pigment deposition, drying and rewetting. Two experimental WebGPU solvers now paint moving strokes, mix colours, preserve dry glazes and blot rewetted ink on flat sheets. They are the first implementation trial for a future embeddable library.
 
 ## Run one case
 
@@ -16,6 +16,10 @@ python -m benchmarks check /tmp/darkerink-run --case wet-cross-flat
 ```
 
 Run `python -m pytest` from the root for the complete model, benchmark and study test suite. Install the optional `gallery` dependency group for scientific plots. Film export also uses the FFmpeg executable.
+
+## Try a brush in the browser
+
+Run `python3 -m benchmarks.webgpu.studio` and open [the local brush study](http://127.0.0.1:8073/) in a WebGPU browser. Watch the crossed strokes or choose **Freehand** to draw in blue, yellow or carbon. [Brush controls, replay commands and measured limits](benchmarks/webgpu/brushes.md)
 
 ## Find your way
 

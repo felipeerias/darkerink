@@ -20,7 +20,7 @@ namespaces = false
 
 [tool.setuptools.package-data]
 webgpu = ["*.js", "*.wgsl", "candidates/*/*.js", "candidates/*/*.wgsl"]
-"benchmarks.webgpu" = ["drop-targets.npz", "viewer.html"]
+"benchmarks.webgpu" = ["drop-targets.npz", "viewer.html", "studio.html", "studio.js"]
 "reference.materials" = ["*.csv"]
 "research.studies" = ["*/*.py", "*/*.csv", "*/*.json", "*/*.toml", "*/*.txt", "*/*.png", "*/*.md"]
 benchmarks = ["scenes/*.json", "expected/cpu-v1/*", "evidence/*.json"]

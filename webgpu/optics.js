@@ -57,10 +57,10 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     image[i] = pack4x8unorm(vec4<f32>(rgb, 1.0));
 }`;
 
-export async function createRenderer(device, optics, cells) {
+export async function createRenderer(device, optics, cells, sealedCoats) {
     if (optics.visibility !== 1) throw new Error("Pilot optics requires full pore visibility");
     const paints = optics.spectra ?? [optics];
-    const {count, stride, coats} = layout(paints.length);
+    const {count, stride, coats} = layout(paints.length, sealedCoats);
     const bandSize = 4 + 2 * count;
     const packed = new Float32Array(31 * bandSize);
     for (let i = 0; i < 31; i++) {

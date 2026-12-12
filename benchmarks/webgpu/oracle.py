@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image
 
 from .browser import field_stride
+from .brushes import BRUSH_CASES, BrushControl, check_painting, coat_count, handle_paths, strokes
 from benchmarks.tools.bench import EXPECTED, digest, read_cases
 from benchmarks.tools.compare import PIGMENTS, TOLERANCES, WATER, compare_runs
 from reference.materials.parameters import Colourant, Paper
@@ -20,8 +21,9 @@ from reference.transport.sources import disk_coverage
 
 MATERIAL_CASES = ("ink-stock", "ink-dilute", "overlap", "wet-mix", "glaze-blue-over-yellow",
                   "glaze-yellow-over-blue", "glaze-stack", "flooded-sheet")
-SOURCES = {name: name for name in ("dry-idle", "finite-drop", *MATERIAL_CASES)}
+SOURCES = {name: name for name in ("dry-idle", "finite-drop", *MATERIAL_CASES, *BRUSH_CASES)}
 SOURCES.update({"flooded-prefix": "flooded-sheet", "reserve-drop": "finite-drop",
+                "simultaneous": "wet-cross-flat", "rewet-unblotted": "rewet-mobile",
                 "overlap": "wet-mix", "glaze-stack": "glaze-blue-over-yellow"})
 OPTICAL_CASES = ("wet-mix", "glaze-blue-over-yellow", "glaze-yellow-over-blue", "glaze-stack")
 
@@ -31,7 +33,7 @@ def _prefix(scene, until):
         raise ValueError("End time must fall within the selected case")
     times = [t for t in scene["observations_s"] if t < until]
     return {**scene, "observations_s": [*times, until],
-            "actions": [a for a in scene["actions"] if a["time_s"] <= until]}
+            "actions": [a for a in scene["actions"] if a["kind"] == "stroke" or a["time_s"] <= until]}
 
 
 def _shape(scene):
@@ -42,20 +44,25 @@ def _impulses(scene):
     ny, nx = _shape(scene)
     h = scene["spacing_mm"]
     for action in scene["actions"]:
+        if action["kind"] == "stroke":
+            continue
         time = action["time_s"]
         if action["kind"] == "prewet" and action["layer"] == "surface" and "rect_mm" not in action:
             yield {"time": time, "uniformWater": action["water_ug_mm2"]}
             continue
-        if action["kind"] != "drop" or not set(action["pigment_ug"]) <= scene["paints"].keys():
-            raise ValueError("Pilot supports uniform surface water and drops of known pigments")
+        pigment = action.get("pigment_ug", {})
+        if action["kind"] not in ("drop", "lift") or not set(pigment) <= scene["paints"].keys():
+            raise ValueError("Unsupported flat-sheet impulse")
         x, y = np.meshgrid((np.arange(nx) + .5) * h, (np.arange(ny) + .5) * h)
         cx, cy = action["center_mm"]
         weights = disk_coverage(x-cx, y-cy, action["radius_mm"], h)
         indices = np.flatnonzero(weights)
         unit = weights.flat[indices] / (h*h * weights.sum())
-        yield {"time": time, "indices": indices.tolist(),
-               "water": (action["water_ug"] * unit).tolist(),
-               "pigment": np.concatenate([action["pigment_ug"].get(p, 0.) * unit for p in scene["paints"]]).tolist()}
+        dose = {"time": time, "indices": indices.tolist(), "water": (action["water_ug"] * unit).tolist(),
+                "pigment": np.concatenate([pigment.get(p, 0.) * unit for p in scene["paints"]]).tolist()}
+        if action["kind"] == "lift":
+            dose["lift"] = True
+        yield dose
 
 
 def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
@@ -79,6 +86,13 @@ def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
         # Reserved after the pilot and exchange work. Vary footprint as well as dose.
         scene["actions"][0].update(center_mm=[10.73, 4.62], radius_mm=1.29, water_ug=111.25,
                                    pigment_ug={"ultramarine": 2.95})
+    if case == "simultaneous":
+        scene["title"] = "Two brushes crossing in one wet interval"
+        for point in scene["actions"][1]["points"]:
+            point[0] = round(point[0]-3., 8)
+    if case == "rewet-unblotted":
+        scene["title"] = "Matched rewetting without the blot"
+        scene["actions"] = [a for a in scene["actions"] if a["kind"] != "lift"]
     if case == "overlap":
         # Two offset wet footprints with different capture and passage rates.
         _, crossing = read_cases(["wet-cross-flat"])
@@ -115,21 +129,31 @@ def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
     else:
         spec.update(colourants=colourants, paints=names)
         optics["spectra"] = spectra
-    return scene, {"spec": spec, "times": scene["observations_s"], "actions": list(_impulses(scene)),
-                   "optics": optics}
+    bundle = {"spec": spec, "times": scene["observations_s"], "actions": list(_impulses(scene)), "optics": optics}
+    if strokes(scene):
+        bundle.update(strokes=list(handle_paths(scene)), brushStep=min(scene["step_s"], scene["brush_step_s"]))
+    if any(a.get("lift") for a in bundle["actions"]):
+        spec["lifting"] = True
+    if strokes(scene) or spec.get("lifting"):
+        spec["coats"] = coat_count(scene)
+    return scene, bundle
 
 
-def _scripted_supply(scene, time):
+def _scripted_supply(scene, time, remaining=()):
     water = 0.
     pigment = np.zeros(len(scene["paints"]))
+    for action, load in zip(strokes(scene), remaining, strict=True):
+        water += action["water_ug"] - load[0]
+        pigment += [action.get("pigment_ug", {}).get(p, 0.) - mass
+                    for p, mass in zip(scene["paints"], load[1:], strict=True)]
     for action in scene["actions"]:
-        if action["time_s"] > time:
+        if action["kind"] in ("stroke", "lift") or action["time_s"] > time:
             continue
         if action["kind"] == "prewet":
             water += np.prod(scene["size_mm"]) * action["water_ug_mm2"]
         else:
             water += action["water_ug"]
-            pigment += [action["pigment_ug"].get(p, 0.) for p in scene["paints"]]
+            pigment += [action.get("pigment_ug", {}).get(p, 0.) for p in scene["paints"]]
     return float(water), pigment
 
 
@@ -140,13 +164,32 @@ def export_run(scene, frames, out):
     shape = _shape(scene)
     area = scene["spacing_mm"]**2
     paints = list(scene["paints"])
-    clear_prefix = not any(a["kind"] == "drop" for a in scene["actions"])
+    brush_count = len(strokes(scene))
+    lifting = any(a["kind"] == "lift" for a in scene["actions"])
+    clear_prefix = not brush_count and not any(a["kind"] == "drop" for a in scene["actions"])
     rows = []
-    for i, (t, (packed, rgb)) in enumerate(zip(scene["observations_s"], frames, strict=True)):
+    for i, (t, data) in enumerate(zip(scene["observations_s"], frames, strict=True)):
+        if brush_count or lifting:
+            packed, rgb, remaining, lifted = data
+            if (remaining.shape != (brush_count, len(paints)+1) or not np.isfinite(remaining).all()
+                    or np.any(remaining < 0)):
+                raise ValueError("Invalid brush inventory")
+        else:
+            packed, rgb = data
+            remaining = np.empty((0, len(paints)+1))
+            lifted = None
+        removed = np.zeros(1+len(paints))
+        if lifting:
+            if (lifted is None or lifted.shape != (1+len(paints), *shape) or
+                    not np.isfinite(lifted).all() or np.any(lifted < 0)):
+                raise ValueError("Invalid blot ledger")
+            removed = lifted.sum(axis=(1, 2), dtype=float)*area
+            np.save(out/f"lifted-{i:03d}.npy", lifted, allow_pickle=False)
         packed = np.asarray(packed)
         rgb = np.asarray(rgb)
         count = 1 if clear_prefix and packed.shape == (*shape, 8) else len(paints)
-        stride = field_stride(count)
+        coats = 1 if clear_prefix and count == 1 else coat_count(scene)
+        stride = field_stride(count, coats)
         if packed.dtype != np.float32 or packed.shape != (*shape, stride):
             raise ValueError(f"Checkpoint {i} needs {stride} float32 fields on the observation grid")
         if not np.isfinite(packed).all() or np.any(packed < 0):
@@ -160,7 +203,6 @@ def export_run(scene, frames, out):
             masses[:count] = packed[..., 2+index:2+4*count:4].transpose(2, 0, 1)
             fields[key] = masses
         evap_slot = 2 + 4 * count
-        coats = 1 if count == 1 else 2
         sealed = np.zeros((coats, len(paints), *shape), dtype=np.float64)
         slots = packed[..., evap_slot+1:evap_slot+1+coats*count]
         sealed[:, :count] = slots.reshape(*shape, coats, count).transpose(2, 3, 0, 1)
@@ -169,7 +211,8 @@ def export_run(scene, frames, out):
         bound = fields["deposited"]
         remainder = bound - sealed.sum(axis=0)
         if np.any(remainder < 0.) or np.any(fields["pore_deposit"] > bound):
-            raise ValueError(f"Checkpoint {i} has a deposit subset larger than the deposit")
+            raise ValueError(f"Checkpoint {i} has a deposit subset larger than the deposit "
+                             f"(coat excess {-remainder.min():g}, pore excess {(fields['pore_deposit']-bound).max():g})")
         active = remainder + fields["surface_pigment"] + fields["pore_pigment"]
         layers = np.concatenate((sealed, active[None, ...]))
         name = f"frame-{i:03d}"
@@ -179,14 +222,15 @@ def export_run(scene, frames, out):
         Image.fromarray(rgb).save(out/(name+".png"))
         masses = {key: field.sum(axis=(-1, -2), dtype=np.float64) * area for key, field in fields.items()}
         evaporated = float(packed[..., evap_slot].sum(dtype=np.float64) * area)
-        water, pigment = _scripted_supply(scene, t)
+        water, pigment = _scripted_supply(scene, t, remaining)
         rows.append({"frame": name, "time_s": t, **{k+"_ug": v.tolist() for k, v in masses.items()},
-                     "supplied_water_ug": water, "evaporated_water_ug": evaporated, "lifted_water_ug": 0.,
-                     "water_error_ug": float(water - masses["surface_water"] - masses["pore_water"] - evaporated),
-                     "supplied_pigment_ug": pigment.tolist(), "lifted_pigment_ug": [0.]*len(paints),
+                     "supplied_water_ug": water, "evaporated_water_ug": evaporated, "lifted_water_ug": float(removed[0]),
+                     "water_error_ug": float(water - masses["surface_water"] - masses["pore_water"] - evaporated - removed[0]),
+                     "supplied_pigment_ug": pigment.tolist(), "lifted_pigment_ug": removed[1:].tolist(),
                      "pigment_error_ug": (pigment - masses["surface_pigment"] - masses["pore_pigment"]
-                                          - masses["deposited"]).tolist(),
-                     "brush_remaining_water_ug": [], "brush_remaining_pigment_ug": [],
+                                          - masses["deposited"] - removed[1:]).tolist(),
+                     "brush_remaining_water_ug": remaining[:, 0].tolist(),
+                     "brush_remaining_pigment_ug": remaining[:, 1:].tolist(),
                      "sealed_optical_layers": len(layers)-1})
     manifest = {"model": "darkerink-painting", "version": 1, "paints": paints, "scene": scene,
                 "paper": asdict(Paper(**scene["paper"])),
@@ -196,13 +240,28 @@ def export_run(scene, frames, out):
     (out/"run.json").write_text(json.dumps(manifest, indent=2, allow_nan=False)+"\n")
 
 
+def _cpu_replay(scene, directory):
+    # Preserve unsplit handle segments (including future gestures) even for
+    # an off-clock prefix. Painting validates the end of the complete path.
+    times = scene["observations_s"]
+    end = max((a["points"][-1][0] for a in strokes(scene)), default=0.)
+    if end <= times[-1]:
+        replay(scene, directory, save_fields=True)
+        return
+    run = replay({**scene, "observations_s": [*times, end]}, directory, save_fields=True)
+    run["scene"] = scene
+    run["observations"].pop()
+    (directory/"run.json").write_text(json.dumps(run))
+    write_observations(run["observations"], run["paints"], directory/"observations.csv")
+
+
 def _expected(scene, case, directory):
     source = SOURCES[case]
     manifest, cases = read_cases([source])
     original = cases[source]
     end = scene["observations_s"][-1]
     if end not in original["observations_s"] or scene != _prefix(original, end):
-        replay(scene, directory, save_fields=True)
+        _cpu_replay(scene, directory)
         return {"kind": "same-grid CPU replay", "scene": source}
     archive = EXPECTED / manifest["reference_archive"]
     if digest(archive) != manifest["archive_sha256"]:
@@ -329,12 +388,20 @@ def _controls(scene, case, directory):
     paper_rgb = reflectance.spectrum_srgb(reflectance.paper_spectrum()).astype(int)
     checks = []
     previous_evaporation = 0.
+    brush = BrushControl(scene)
+    previous_lift = np.zeros(1+len(scene["paints"]))
     for i, t in enumerate(scene["observations_s"]):
         name = f"frame-{i:03d}"
         row = rows[i]
-        supplied, colour = _scripted_supply(scene, t)
         errors = []
         sample = {"time_s": t}
+        remaining = brush.observe(t, row, sample, errors)
+        supplied, colour = _scripted_supply(scene, t, remaining)
+        lifted = np.array([row["lifted_water_ug"], *row["lifted_pigment_ug"]])
+        if (lifted < previous_lift).any() or (not any(a.get("lift") and a["time"] == t for a in impulses)
+                                             and not np.array_equal(previous_lift, lifted)):
+            errors.append("Blot ledger decreased or changed without a blot")
+        previous_lift = lifted
         with np.load(directory/(name+".npz"), allow_pickle=False) as frame:
             # Reconstruct budgets from candidate fields and the independent scripted source.
             # The v1 document exposes evaporation as a ledger, including no external supply.
@@ -344,8 +411,8 @@ def _controls(scene, case, directory):
             loads = np.add(frame["surface_pigment"], frame["pore_pigment"], dtype=np.float64)
             loads += frame["deposited"]
             solids = loads.sum(axis=(1, 2), dtype=np.float64)[order] * area
-            water_error = float(supplied - water_stored - row["evaporated_water_ug"])
-            pigment_error = colour - solids
+            water_error = float(supplied - water_stored - row["evaporated_water_ug"] - lifted[0])
+            pigment_error = colour - solids - lifted[1:]
             sample["water_residual_ug"] = water_error
             sample["pigment_residual_ug"] = dict(zip(scene["paints"], pigment_error.tolist(), strict=True))
             sample["relative_water_residual"] = water_error / supplied if supplied else None
@@ -425,6 +492,10 @@ def _controls(scene, case, directory):
                     errors.append("Uniform pore uptake outside kinetic bounds")
             if case in MATERIAL_CASES:
                 _material_checks(case, scene, impulses, frame, order, t, pigment_limits, sample, errors)
+            if case in BRUSH_CASES:
+                if case == "brush-deposit-only":
+                    brush.check_deposit(frame, sample, errors)
+                check_painting(case, frame, row, sample, errors)
             optical_layers = frame["optical_layers"][:, order]
         with Image.open(directory/(name+".png")) as image:
             rendered = np.asarray(image).astype(np.int16)
@@ -462,6 +533,8 @@ def evaluate(scene, case, directory, refine_time=1):
               "quality_status": "unresolved" if controls["passed"] else "failed"}
     if controls["passed"] and case in OPTICAL_CASES:
         result.update(quality_status="passed", quality={"profile": "still-film-v1", "status": "passed"})
+    if controls["passed"] and case == "brush-deposit-only":
+        result.update(quality_status="passed", quality={"profile": "flat-brush-v1", "status": "passed"})
     if controls["passed"] and SOURCES[case] == "finite-drop":
         from .drop_quality import assess
         quality = assess(scene, directory)
@@ -471,7 +544,7 @@ def evaluate(scene, case, directory, refine_time=1):
         refined = {**scene, "step_s": scene["step_s"]/refine_time,
                    "brush_step_s": scene.get("brush_step_s", scene["step_s"])/refine_time}
         with TemporaryDirectory(prefix="darkerink-gpu-refinement-") as work:
-            replay(refined, Path(work), save_fields=True)
+            _cpu_replay(refined, Path(work))
             comparison = compare_runs(Path(work), directory)
         result["time_refined_cpu"] = {"role": "fixed-grid temporal sensitivity", "factor": refine_time,
                                       "step_s": refined["step_s"], "brush_step_s": refined["brush_step_s"],

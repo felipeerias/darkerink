@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 
 from benchmarks.tools.compare import PIGMENTS, WATER
-from .oracle import MATERIAL_CASES, mass_limit
+from .oracle import mass_limit
 
 
 def _final(directory):
@@ -50,36 +50,3 @@ def paired_checks(directory):
     return dict(passed=not errors, errors=errors, stock_equivalent_l1_ug=float(ink_error),
                 stock_limit_ug=limit, reversed_max_levels=contrasts[0],
                 wet_vs_blue_max_levels=contrasts[1], wet_vs_yellow_max_levels=contrasts[2])
-
-
-def compare_materials(out, candidates):
-    results = {}
-    adapter = None
-    for candidate in candidates:
-        directory = out/candidate
-        cases = {}
-        source = None
-        for case in MATERIAL_CASES:
-            meta = json.loads((directory/case/"pilot-run.json").read_text())
-            report = json.loads((directory/case/"evaluation.json").read_text())
-            timing = meta["timing"]
-            if adapter is not None and adapter != timing["adapter"]:
-                raise ValueError("Adapter changed between material replays")
-            if source is not None and source != meta["source_sha256"]:
-                raise ValueError("Build changed between material replays")
-            adapter = timing["adapter"]
-            source = meta["source_sha256"]
-            cases[case] = dict(controls=report["controls"]["passed"], quality=report["quality_status"],
-                               input_sha256=meta["input_bundle_sha256"], checkpoints=len(report["controls"]["checkpoints"]),
-                               max_optics_levels=max(cp["optical_max_error_levels"] for cp in report["controls"]["checkpoints"]),
-                               max_cpu_rgb_rmse=max(cp["rgb"]["rmse_levels"] for cp in report["strict_cpu"]["checkpoints"]),
-                               median_ms=meta["warm_median_ms"], samples_ms=[r["completed_ms"] for r in timing["warm_samples"]],
-                               buffer_bytes=timing["solver_buffer_bytes"]+timing["renderer_buffer_bytes"])
-        pairs = paired_checks(directory)
-        passed = pairs["passed"] and all(r["controls"] for r in cases.values())
-        results[candidate] = dict(passed=passed, cases=cases, pairs=pairs, source_sha256=source)
-        print(f"{candidate} material controls: {'PASS' if passed else 'FAIL'}", *pairs["errors"], flush=True)
-    summary = dict(adapter=adapter, chromium=meta["chromium"], host=meta["host"], scale=meta["scale"],
-                   solver_step_divisor=meta["solver_step_divisor"], candidates=results)
-    (out/"materials.json").write_text(json.dumps(summary, indent=2, allow_nan=False)+"\n")
-    return all(r["passed"] for r in results.values())

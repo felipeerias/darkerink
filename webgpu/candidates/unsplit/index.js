@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 // Explicit finite-volume transport in both sheet directions on the same time level.
+import {createBlotter} from "../../blot.js";
 import {transportShader} from "../../transport.js";
 
-export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 2};
+export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 8, lift: true};
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
 
 export async function create(device, spec) {
@@ -109,7 +110,11 @@ export async function create(device, spec) {
         }
     }
     const buffers = [...currentAndNext, ...history, doseWater, dosePigment, params, rates];
+    const blot = spec.lifting ? await createBlotter(device, n, count, stride, true) : null;
+    if (blot) buffers.push(...blot.buffers);
     return {
+        lift: water => blot.apply(water, currentAndNext[current], history[current]),
+        lifted: blot?.lifted,
         allocatedBufferBytes: buffers.reduce((sum, buffer) => sum + buffer.size, 0),
         apply, advance, pack: () => currentAndNext[current],
         dispose() { for (const b of buffers) b.destroy(); }

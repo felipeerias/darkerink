@@ -20,6 +20,17 @@ struct Cell {
     sealed: array<array<f32, N>, COATS>,
 }
 
+// A rounded-up difference could make two f32 coats sum to more than their
+// parent when read at higher precision. If the remainder is the larger
+// part, subtracting it from the parent is exact (Sterbenz's lemma).
+fn unclaimed(total: f32, used: f32) -> f32 {
+    let rest = max(0.0, total - used);
+    if rest > used && total - rest < used {
+        return bitcast<f32>(bitcast<u32>(rest) - 1u);
+    }
+    return rest;
+}
+
 fn seal(cell: ptr<function, Cell>) {
     var next = 0u;
     var unsealed: array<f32, N>;
@@ -30,7 +41,7 @@ fn seal(cell: ptr<function, Cell>) {
             let previous = (*cell).sealed[j][k];
             if previous < 0.0 { return; }
             if previous > 0.0 { next = max(next, j + 1u); }
-            amount -= previous;
+            amount = unclaimed(amount, previous);
         }
         unsealed[k] = max(0.0, amount);
         mass += unsealed[k];
@@ -128,7 +139,7 @@ fn exchange(cell: ptr<function, Cell>, fraction: f32, wetWater: vec2f, capacity:
                 let surviving = select(coat * boundSurvival, coat - releaseLoss * coat, dt * release <= 0.5);
                 let kept = min(available, surviving);
                 (*cell).sealed[j][k] = kept;
-                available -= kept;
+                available = unclaimed(available, kept);
             }
         }
         // Water has already advanced through evaporation.

@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: MPL-2.0
+// Run with node --test benchmarks/tests/webgpu-brush.test.mjs
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {Brush} from "../../webgpu/brush.js";
+import {createPainting} from "../../webgpu/painting.js";
+
+const spec = {nx: 40, ny: 30, spacing: 0.4};
+const points = [[0, -1, 3, 0], [0.5, 4, 3, 1.3], [1, 8, 3, 1.5], [1.3, 8, 3, 2.2],
+                [1.5, 8, 6, 1.1], [2, 8, 8, 0], [2.4, 13, 8, 0], [3, 14, 10, 1.2]];
+const stroke = {points, stops: points.map(p => p[0]), turning: true, transfer: 7,
+                water: 120, pigment: [15], dwell: 1};
+const integral = a => a.reduce((sum, x) => sum+x, 0)*spec.spacing**2;
+
+test("streamed and scripted segments preserve the same turn, lift, dose and remaining load", () => {
+    const whole = new Brush(spec, stroke);
+    const live = new Brush(spec, {...stroke, points: points.slice(0, 1)});
+    let water = 0, pigment = 0;
+    for (const point of points.slice(1)) {
+        const expected = whole.advanceTo(point[0]);
+        const dose = live.moveTo(point);
+        assert.deepEqual(dose, expected);
+        assert.deepEqual(live.remaining(), whole.remaining());
+        if (point[0] === 2.4) {
+            assert.equal(dose, null);
+        } else {
+            water += integral(dose.water);
+            pigment += integral(dose.pigment);
+        }
+        assert.ok(Math.abs(water+live.remaining()[0]-stroke.water) < 1e-5);
+        assert.ok(Math.abs(pigment+live.remaining()[1]-stroke.pigment[0]) < 1e-6);
+    }
+    assert.ok(water > 0 && water < stroke.water);
+    assert.throws(() => live.moveTo(points.at(-1)), RangeError);
+    assert.throws(() => whole.advanceTo(0), RangeError);
+});
+
+test("a stationary brush depletes in proportion to contact width and on-page coverage", () => {
+    function stamp(y, depth) {
+        const brush = new Brush(spec, {...stroke, points: [[0, 8, y, depth], [1, 8, y, depth]]});
+        const dose = brush.advanceTo(1);
+        return [brush.remaining()[0]/stroke.water, dose?.water.filter(x => x > 0).length ?? 0];
+    }
+    const [full, cells] = stamp(6, 2);
+    const [half] = stamp(0, 2);
+    const [narrow, fewer] = stamp(6, 1);
+    assert.ok(Math.abs(full-Math.exp(-(1.1645319534289584*2-0.16524925217401618)/42)) < 1e-12);
+    assert.ok(Math.abs(half**2-full) < 1e-12);
+    assert.ok(full < narrow && fewer < cells);
+    assert.deepEqual(stamp(-5, 2), [1, 0]);
+    assert.deepEqual(stamp(6, 0), [1, 0]);
+});
+
+test("impulses follow transport, contact precedes it, and arbitrary frame polling changes neither", async () => {
+    async function run(hz) {
+        const trace = [];
+        const solver = {
+            advance: dt => trace.push(["step", dt]),
+            apply: (water, pigment) => trace.push(["supply", integral(water), integral(pigment)]),
+            lift: water => trace.push(["lift", integral(water)]),
+        };
+        const dose = {water: Float32Array.of(1), pigment: Float32Array.of(0)};
+        const painting = createPainting(solver, {spec, times: [0, 0.25, 1.85, 4], strokes: [stroke], brushStep: 0.125},
+            [{...dose, time: 0}, {...dose, time: 0.25, lift: true}]);
+        for (let i = 0; i < hz*4; i++) await painting.advanceThrough(i/hz);
+        assert.equal(await painting.advanceThrough(4), 4);
+        await assert.rejects(painting.advanceThrough(2), RangeError);
+        return [trace, painting.reservoirs()];
+    }
+    const expected = await run(0);
+    const trace = expected[0];
+    assert.equal(trace[0][0], "supply");
+    const lift = trace.findIndex(e => e[0] === "lift");
+    assert.deepEqual(trace.slice(lift-2, lift+1).map(e => e[0]), ["supply", "step", "lift"]);
+    assert.equal(trace.filter(e => e[0] === "step").reduce((sum, e) => sum+e[1], 0), 4);
+    for (const hz of [7, 30, 60, 144]) assert.deepEqual(await run(hz), expected);
+});

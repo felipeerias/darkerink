@@ -51,16 +51,21 @@ def replay_sources(candidate):
     return {p.relative_to(ASSETS).as_posix(): p.read_bytes() for p in sorted(files)}
 
 
-def field_stride(count):
-    # Cell has vec2 alignment. The one-pigment pilot has one sealed coat,
-    # larger palettes have two and one trailing alignment slot.
-    return 8 if count == 1 else 4 + 6 * count
+def field_stride(count, coats=None):
+    # The WGSL cell ends on a vec2 boundary.
+    if coats is None:
+        coats = 1 if count == 1 else 2
+    return 2 * ((4 + count * (4 + coats)) // 2)
 
 
 def run_browser(browser, bundle, sources, work, *, software, windowed, timeout):
     spec = bundle["spec"]
     cells = spec["nx"] * spec["ny"]
-    frame_bytes = cells * 4 * (1 + field_stride(len(spec.get("colourants", [None]))))
+    pigments = len(spec.get("colourants", [None]))
+    frame_bytes = cells * 4 * (1 + field_stride(pigments, spec.get("coats")))
+    if spec.get("lifting"):
+        frame_bytes += cells * 4 * (1 + pigments)
+    frame_bytes += 8 * (1 + pigments) * len(bundle.get("strokes", []))
     count = len(bundle["times"])
     audit = CheckpointAudit(count, bundle["repeat"])
     payload = json.dumps({**bundle, "auditIndex": audit.prefix}, allow_nan=False).encode()
@@ -174,11 +179,23 @@ def run_browser(browser, bundle, sources, work, *, software, windowed, timeout):
     return result["timings"]
 
 
-def read_frames(work, nx, ny, count, pigments=1):
-    stride = field_stride(pigments)
+def read_frames(work, nx, ny, count, pigments=1, *, coats=None, lifting=False, brushes=0):
+    stride = field_stride(pigments, coats)
     cells = nx * ny
     for i in range(count):
         data = (work/f"frame-{i}.bin").read_bytes()
         fields = np.frombuffer(data, dtype="<f4", count=cells*stride).reshape(ny, nx, stride)
-        rgba = np.frombuffer(data, dtype=np.uint8, offset=cells*stride*4).reshape(ny, nx, 4)
-        yield fields, rgba[:, :, :3]
+        rgba = np.frombuffer(data, dtype=np.uint8, offset=fields.nbytes, count=cells*4).reshape(ny, nx, 4)
+        offset = fields.nbytes + rgba.nbytes
+        if lifting or brushes:
+            lifted = None
+            if lifting:
+                lifted = np.frombuffer(data, dtype="<f4", offset=offset, count=(1+pigments)*cells)
+                lifted = lifted.reshape(1+pigments, ny, nx)
+                offset += lifted.nbytes
+            remaining = np.frombuffer(data, dtype="<f8", offset=offset).reshape(brushes, 1+pigments)
+            yield fields, rgba[:, :, :3], remaining, lifted
+        else:
+            if len(data) != offset:
+                raise ValueError("Unexpected frame data after image")
+            yield fields, rgba[:, :, :3]
