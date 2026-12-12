@@ -1,23 +1,20 @@
 // SPDX-License-Identifier: MPL-2.0
-// CPU-order, implicit face solves for a flat single-colour sheet.
-export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 1, maxSealedCoats: 1};
+// CPU-order, implicit face solves for a flat multi-pigment sheet.
+import {transportShader} from "../../transport.js";
+
+export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 2};
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
 
 export async function create(device, spec) {
-    const {nx, ny, spacing, step, paper, colourant} = spec;
+    const {nx, ny, spacing, step, paper} = spec;
     if (!Number.isSafeInteger(nx) || !Number.isSafeInteger(ny) || nx < 2 || ny < 2 ||
         !Number.isFinite(step) || step <= 0 || !Number.isFinite(spacing) || spacing <= 0) {
         throw new Error("Directional sweeps need a positive timestep and a rectangular grid");
     }
-    if (colourant.surface_dispersion_mm2_s !== 0 || paper.clog_mass_ug_mm2 != null) {
-        throw new Error("This pilot supports zero surface dispersion and unclogged pores");
-    }
-
-    const response = await fetch(new URL("./sweeps.wgsl", import.meta.url));
-    if (!response.ok) throw new Error("Could not load the directional sweep shader");
-    const module = device.createShaderModule({label: "Directional sweeps", code: await response.text()});
+    const {module, rates, count, stride} = await transportShader(
+        device, spec, new URL("./sweeps.wgsl", import.meta.url), 5);
     const bindGroupLayout = device.createBindGroupLayout({
-        entries: ["storage", "storage", "uniform", "read-only-storage", "storage"].map(
+        entries: ["storage", "storage", "uniform", "read-only-storage", "storage", "read-only-storage"].map(
             (type, binding) => ({binding, visibility: GPUShaderStage.COMPUTE, buffer: {type}})),
     });
     const layout = device.createPipelineLayout({bindGroupLayouts: [bindGroupLayout]});
@@ -27,8 +24,8 @@ export async function create(device, spec) {
     })));
 
     const cells = nx * ny;
-    const fieldBytes = 32 * cells;
-    const workBytes = 24 * cells;
+    const fieldBytes = 4 * stride * cells;
+    const workBytes = 4 * (4 + 2 * count) * cells;
     if (fieldBytes > Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize)) {
         throw new RangeError("Sheet fields exceed this device's buffer limit");
     }
@@ -38,10 +35,10 @@ export async function create(device, spec) {
     const work = device.createBuffer({label: "Sweep factors and wet history", size: workBytes, usage: storage});
     const parameters = device.createBuffer({label: "Material and timestep", size: 64,
         usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
-    const doses = device.createBuffer({label: "Surface water and pigment dose", size: 8 * cells,
+    const doses = device.createBuffer({label: "Surface water and pigment dose", size: 4 * (1 + count) * cells,
         usage: storage | GPUBufferUsage.COPY_DST});
     const order = device.createBuffer({label: "Wet step order", size: 8, usage: storage});
-    const buffers = [fields, work, parameters, doses, order];
+    const buffers = [fields, work, parameters, doses, order, rates];
     const bindGroup = device.createBindGroup({
         layout: bindGroupLayout,
         entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}})),
@@ -52,7 +49,7 @@ export async function create(device, spec) {
     new Float32Array(material, 8).set([
         spacing, paper.capacity_ug_mm2, paper.surface_diffusivity_mm2_s,
         paper.pore_diffusivity_mm2_s, paper.crossgrain_ratio, paper.infiltration_per_s,
-        paper.evaporation_ug_mm2_s, colourant.capture_per_s, colourant.release_per_s, colourant.passage,
+        paper.evaporation_ug_mm2_s,
     ]);
     device.queue.writeBuffer(parameters, 0, material);
     const tilesX = Math.ceil(nx / 8);
@@ -60,7 +57,7 @@ export async function create(device, spec) {
     const lines = Math.ceil(Math.max(nx, ny) / 32);
 
     function apply(water, pigment) {
-        if (water.length !== cells || pigment.length !== cells) throw new Error("Dose dimensions differ");
+        if (water.length !== cells || pigment.length !== count * cells) throw new Error("Dose dimensions differ");
         device.queue.writeBuffer(doses, 0, water);
         device.queue.writeBuffer(doses, cells * 4, pigment);
         const encoder = device.createCommandEncoder();
@@ -75,7 +72,7 @@ export async function create(device, spec) {
     function advanceSteps(count, dt) {
         if (!count) return;
         // Each queue write precedes exactly the batch that uses that timestep.
-        device.queue.writeBuffer(parameters, 48, new Float32Array([dt]));
+        device.queue.writeBuffer(parameters, 36, new Float32Array([dt]));
         const encoder = device.createCommandEncoder();
         const pass = encoder.beginComputePass();
         pass.setBindGroup(0, bindGroup);

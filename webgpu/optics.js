@@ -1,32 +1,53 @@
 // SPDX-License-Identifier: MPL-2.0
-// The pilot has one optically active species and unit pore visibility.
-// Identical K:S ratios compose into one finite layer on the paper backing.
+import {layout} from "./transport.js";
+
 const shader = `
 @group(0) @binding(0) var<storage, read> fields: array<f32>;
 @group(0) @binding(1) var<storage, read> bands: array<f32>;
 @group(0) @binding(2) var<storage, read_write> image: array<u32>;
 
+fn layer(k: f32, s: f32, paper: f32) -> f32 {
+    if k == 0.0 && s == 0.0 { return paper; }
+    let g = sqrt(k) * sqrt(k + 2.0 * s);
+    var t = 1.0;
+    if g > 0.0 { t = tanh(g)/g; }
+    let inv = 1.0/(1.0+(k+s)*t);
+    let r = s*t*inv;
+    let e = exp(-g);
+    let tau = (2.0*e/(1.0+e*e))*inv;
+    return r + paper*tau*tau/(1.0-r*paper);
+}
+
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     let i = gid.x;
-    if (i >= arrayLength(&image)) { return; }
-    let base = i * 8u;
-    let load = fields[base+2u] + fields[base+3u] + fields[base+4u];
-    var xyz = vec3<f32>(0.0);
+    if i >= arrayLength(&image) { return; }
+    let base = i * STRIDE;
+    var loads: array<array<f32, N>, LAYERS>;
+    for (var k = 0u; k < N; k++) {
+        let p = base + 2u + k * 4u;
+        var deposit = fields[p+2u];
+        // With one paint all optical depths commute and can be summed.
+        for (var j = 0u; j + 1u < LAYERS; j++) {
+            let sealed = fields[base + 3u + 4u*N + j*N + k];
+            loads[j][k] = sealed;
+            deposit -= sealed;
+        }
+        loads[LAYERS-1u][k] = fields[p] + fields[p+1u] + max(0.0, deposit);
+    }
+    var xyz = vec3f(0.0);
     for (var band = 0u; band < 31u; band++) {
-        let n = band * 6u;
-        let k = load * bands[n];
-        let s = load * bands[n+1u];
-        let paper = bands[n+2u];
-        let g = sqrt(k) * sqrt(k + 2.0 * s);
-        var t = 1.0;
-        if (g > 0.0) { t = tanh(g)/g; }
-        let inv = 1.0/(1.0+(k+s)*t);
-        let r = s*t*inv;
-        let e = exp(-g);
-        let tau = (2.0*e/(1.0+e*e))*inv;
-        let reflectance = r + paper*tau*tau/(1.0-r*paper);
-        xyz += reflectance * vec3<f32>(bands[n+3u], bands[n+4u], bands[n+5u]);
+        let n = band * (4u + 2u*N);
+        var reflectance = bands[n];
+        for (var j = 0u; j < LAYERS; j++) {
+            var depth = vec2f(0.0);
+            for (var k = 0u; k < N; k++) {
+                let offset = n + 4u + k * 2u;
+                depth += loads[j][k] * vec2f(bands[offset], bands[offset+1u]);
+            }
+            reflectance = layer(depth.x, depth.y, reflectance);
+        }
+        xyz += reflectance * vec3f(bands[n+1u], bands[n+2u], bands[n+3u]);
     }
     xyz *= vec3<f32>(0.9504559271, 1.0, 1.0890577508);
     let linear = clamp(vec3<f32>(dot(xyz, vec3<f32>(3.24096994,-1.53738318,-0.49861076)),
@@ -38,12 +59,18 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
 
 export async function createRenderer(device, optics, cells) {
     if (optics.visibility !== 1) throw new Error("Pilot optics requires full pore visibility");
-    const packed = new Float32Array(31 * 6);
+    const paints = optics.spectra ?? [optics];
+    const {count, stride, coats} = layout(paints.length);
+    const bandSize = 4 + 2 * count;
+    const packed = new Float32Array(31 * bandSize);
     for (let i = 0; i < 31; i++) {
-        packed.set([optics.k[i]/optics.scale, optics.s[i]/optics.scale,
-                    optics.backing[i], ...optics.weights[i]], i * 6);
+        const depths = paints.flatMap(p => [p.k[i]/optics.scale, p.s[i]/optics.scale]);
+        packed.set([optics.backing[i], ...optics.weights[i], ...depths], i * bandSize);
     }
-    const module = device.createShaderModule({code: shader, label: "single-pigment spectral reflectance"});
+    const header = `const N = ${count}u;
+        const STRIDE = ${stride}u;
+        const LAYERS = ${count === 1 ? 1 : coats + 1}u;`;
+    const module = device.createShaderModule({code: header + shader, label: "Layered spectral reflectance"});
     const pipeline = await device.createComputePipelineAsync({layout: "auto", compute: {module, entryPoint: "main"}});
     const bands = device.createBuffer({size: packed.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});
     device.queue.writeBuffer(bands, 0, packed);
@@ -51,6 +78,7 @@ export async function createRenderer(device, optics, cells) {
     const groups = new WeakMap();
     return {
         image,
+        allocatedBufferBytes: image.size + bands.size,
         render(fields) {
             if (!groups.has(fields)) {
                 groups.set(fields, device.createBindGroup({layout: pipeline.getBindGroupLayout(0), entries:

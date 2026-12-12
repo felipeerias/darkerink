@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {layout} from "./transport.js";
 import {createRenderer} from "./optics.js";
 
 async function post(path, body) {
@@ -6,24 +7,25 @@ async function post(path, body) {
     if (!response.ok) throw new Error(await response.text());
 }
 
-function resolveActions(actions, cells) {
+function resolveActions(actions, cells, count) {
     return actions.map(action => {
         const water = new Float32Array(cells);
-        const pigment = new Float32Array(cells);
+        const pigment = new Float32Array(cells * count);
         if ("uniformWater" in action) {
             water.fill(action.uniformWater);
         } else {
             action.indices.forEach((cell, i) => {
                 water[cell] = action.water[i];
-                pigment[cell] = action.pigment[i];
+                for (let k = 0; k < count; k++) {
+                    pigment[k * cells + cell] = action.pigment[k * action.indices.length + i];
+                }
             });
         }
         return {time: action.time, water, pigment};
     });
 }
 
-async function snapshot(device, fields, image, cells, endpoint) {
-    const fieldBytes = cells * 32;
+async function snapshot(device, fields, image, cells, fieldBytes, endpoint) {
     const buffer = device.createBuffer({size: fieldBytes + cells * 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
     try {
         const encoder = device.createCommandEncoder();
@@ -43,6 +45,11 @@ async function main() {
     const {spec, times, optics, actions, candidate, repeat, software, auditIndex} = await response.json();
     const implementation = await import(`./candidates/${candidate}/index.js`);
     if (implementation.capabilities?.contract !== "flat-transport-v1") throw new Error("Unsupported candidate contract");
+    const {count, stride, coats} = layout(spec.colourants?.length ?? 1);
+    if (count > implementation.capabilities.maxActivePigments || coats > implementation.capabilities.maxSealedCoats) {
+        throw new Error("Candidate does not support this pigment or coat count");
+    }
+    const fieldBytes = spec.nx * spec.ny * stride * 4;
     if (!navigator.gpu) throw new Error("This browser did not expose WebGPU");
     const adapter = await navigator.gpu.requestAdapter({powerPreference: "high-performance"});
     if (!adapter) throw new Error("No WebGPU adapter. Try --windowed on a desktop or --software for a software benchmark.");
@@ -61,7 +68,7 @@ async function main() {
 
     async function replay() {
         const cells = spec.nx * spec.ny;
-        const doses = resolveActions(actions, cells);
+        const doses = resolveActions(actions, cells, count);
         const setup = performance.now();
         const renderer = await createRenderer(device, optics, cells);
         const opticsSetupMs = performance.now() - setup;
@@ -100,14 +107,14 @@ async function main() {
                         await device.queue.onSubmittedWorkDone();
                         renderMs += performance.now() - rendering;
                         const exporting = performance.now();
-                        await snapshot(device, fields, renderer.image, cells, `frame/${i}`);
+                        await snapshot(device, fields, renderer.image, cells, fieldBytes, `frame/${i}`);
                         exportMs += performance.now() - exporting;
                     }
                 }
                 await device.queue.onSubmittedWorkDone();
                 const completedMs = performance.now() - start;
                 if (mode !== "diagnostic") {
-                    await snapshot(device, fields, renderer.image, cells, `audit/${last}`);
+                    await snapshot(device, fields, renderer.image, cells, fieldBytes, `audit/${last}`);
                 }
                 return {setup_ms: start-init, completed_ms: completedMs, advance_ms: advanceMs,
                         render_ms: renderMs, export_ms: exportMs};
@@ -125,8 +132,8 @@ async function main() {
             return {adapter: identity, browser: navigator.userAgent, features: [...device.features],
                     optics_setup_ms: opticsSetupMs, diagnostic, warm_samples: samples, prefix_audit_index: auditIndex,
                     capabilities: implementation.capabilities, requirements: implementation.requirements,
-                    solver_buffer_bytes: solverBufferBytes, renderer_buffer_bytes: 31 * 6 * 4 + cells * 4,
-                    diagnostic_staging_bytes: cells * 36};
+                    solver_buffer_bytes: solverBufferBytes, renderer_buffer_bytes: renderer.allocatedBufferBytes,
+                    diagnostic_staging_bytes: fieldBytes + cells * 4};
         } finally { renderer.dispose(); }
     }
     try {

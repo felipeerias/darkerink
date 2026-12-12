@@ -1,18 +1,16 @@
 // SPDX-License-Identifier: MPL-2.0
 // Explicit finite-volume transport in both sheet directions on the same time level.
-export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 1, maxSealedCoats: 1};
+import {transportShader} from "../../transport.js";
+
+export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 2};
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
 
 export async function create(device, spec) {
-    const {nx, ny, spacing, step, paper, colourant} = spec;
-    if (paper.clog_mass_ug_mm2 != null || colourant.surface_dispersion_mm2_s !== 0) {
-        throw new Error("The unsplit pilot requires unclogged paper and zero surface dispersion");
-    }
-    const response = await fetch(new URL("./transport.wgsl", import.meta.url));
-    if (!response.ok) throw new Error("Cannot load the unsplit transport shader");
-    const shader = device.createShaderModule({label: "Unsplit pigment transport", code: await response.text()});
+    const {nx, ny, spacing, step, paper} = spec;
+    const {module: shader, rates, count, stride} = await transportShader(
+        device, spec, new URL("./transport.wgsl", import.meta.url), 7);
     const entries = ["uniform", "read-only-storage", "storage", "read-only-storage",
-                     "storage", "read-only-storage", "read-only-storage"];
+                     "storage", "read-only-storage", "read-only-storage", "read-only-storage"];
     const bindings = device.createBindGroupLayout({
         entries: entries.map((type, binding) => ({binding, visibility: GPUShaderStage.COMPUTE, buffer: {type}})),
     });
@@ -25,10 +23,10 @@ export async function create(device, spec) {
     const upload = GPUBufferUsage.COPY_DST;
     const buffer = (label, size, usage) => device.createBuffer({label, size, usage});
     const currentAndNext = [0, 1].map(i =>
-        buffer("Unsplit sheet " + i, n * 32, storage | GPUBufferUsage.COPY_SRC));
+        buffer("Unsplit sheet " + i, n * stride * 4, storage | GPUBufferUsage.COPY_SRC));
     const history = [0, 1].map(i => buffer("Water precision and prior wet episode " + i, n * 16, storage));
     const doseWater = buffer("Surface water dose", n * 4, storage | upload);
-    const dosePigment = buffer("Surface pigment dose", n * 4, storage | upload);
+    const dosePigment = buffer("Surface pigment dose", n * count * 4, storage | upload);
     const params = buffer("Unsplit material and timestep", 64, GPUBufferUsage.UNIFORM | upload);
 
     const uniforms = new Float32Array(16);
@@ -37,12 +35,11 @@ export async function create(device, spec) {
     integers[1] = ny;
     uniforms.set([1 / (spacing * spacing), paper.capacity_ug_mm2, paper.surface_diffusivity_mm2_s,
                   paper.pore_diffusivity_mm2_s, paper.crossgrain_ratio, paper.infiltration_per_s,
-                  paper.evaporation_ug_mm2_s, colourant.capture_per_s, colourant.release_per_s,
-                  colourant.passage], 3);
+                  paper.evaporation_ug_mm2_s], 3);
 
     const groups = [0, 1].map(i => {
         const buffers = [params, currentAndNext[i], currentAndNext[1-i],
-                         history[i], history[1-i], doseWater, dosePigment];
+                         history[i], history[1-i], doseWater, dosePigment, rates];
         return device.createBindGroup({
             layout: bindings,
             entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}})),
@@ -66,18 +63,18 @@ export async function create(device, spec) {
     }
     function apply(water, pigment) {
         if (!(water instanceof Float32Array) || water.length !== n ||
-            !(pigment instanceof Float32Array) || pigment.length !== n) {
-            throw new Error("Expected one float32 surface dose per cell");
+            !(pigment instanceof Float32Array) || pigment.length !== count * n) {
+            throw new Error("Dose dimensions differ");
         }
         let maxDose = 0;
         for (let i = 0; i < n; i++) {
             maxDose = Math.max(maxDose, water[i]);
-            if (water[i] !== water[0] || pigment[i] !== pigment[0]) uniformSheet = false;
+            if (water[i] !== water[0]) uniformSheet = false;
         }
         // A positive, sealed diffusion step obeys a maximum principle, and
         // both infiltration and evaporation reduce the maximum film thickness.
         maxFilm += maxDose;
-        integers[13] = Number(uniformSheet);
+        integers[10] = Number(uniformSheet);
         device.queue.writeBuffer(params, 0, uniforms);
         device.queue.writeBuffer(doseWater, 0, water);
         device.queue.writeBuffer(dosePigment, 0, pigment);
@@ -98,7 +95,7 @@ export async function create(device, spec) {
         const maxDt = uniformSheet ? step : Math.min(step, cfl);
         const count = Math.floor(duration / maxDt);
         const remainder = duration - count * maxDt;
-        integers[13] = Number(uniformSheet);
+        integers[10] = Number(uniformSheet);
         if (count > 0) {
             uniforms[2] = maxDt;
             device.queue.writeBuffer(params, 0, uniforms);
@@ -111,7 +108,7 @@ export async function create(device, spec) {
             submit(advancePipeline, 1);
         }
     }
-    const buffers = [...currentAndNext, ...history, doseWater, dosePigment, params];
+    const buffers = [...currentAndNext, ...history, doseWater, dosePigment, params, rates];
     return {
         allocatedBufferBytes: buffers.reduce((sum, buffer) => sum + buffer.size, 0),
         apply, advance, pack: () => currentAndNext[current],

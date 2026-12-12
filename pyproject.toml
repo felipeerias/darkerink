@@ -19,8 +19,8 @@ include = ["reference*", "examples*", "benchmarks*", "research*", "webgpu"]
 namespaces = false
 
 [tool.setuptools.package-data]
-webgpu = ["*.js", "candidates/*/*.js", "candidates/*/*.wgsl"]
-"benchmarks.webgpu" = ["drop-targets.npz"]
+webgpu = ["*.js", "*.wgsl", "candidates/*/*.js", "candidates/*/*.wgsl"]
+"benchmarks.webgpu" = ["drop-targets.npz", "viewer.html"]
 "reference.materials" = ["*.csv"]
 "research.studies" = ["*/*.py", "*/*.csv", "*/*.json", "*/*.toml", "*/*.txt", "*/*.png", "*/*.md"]
 benchmarks = ["scenes/*.json", "expected/cpu-v1/*", "evidence/*.json"]

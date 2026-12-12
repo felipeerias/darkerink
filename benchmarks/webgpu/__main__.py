@@ -12,7 +12,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from .browser import ASSETS, read_frames, replay_sources, run_browser
-from .oracle import SOURCES, evaluate, export_run, prepare
+from .oracle import MATERIAL_CASES, SOURCES, evaluate, export_run, prepare
 
 
 def run(args, browser, candidate, case):
@@ -30,7 +30,7 @@ def run(args, browser, candidate, case):
         sources = replay_sources(candidate)
         timing = run_browser(browser, bundle, sources, work, software=args.software, windowed=args.windowed, timeout=args.timeout)
         spec = bundle["spec"]
-        frames = read_frames(work, spec["nx"], spec["ny"], len(bundle["times"]))
+        frames = read_frames(work, spec["nx"], spec["ny"], len(bundle["times"]), len(spec.get("colourants", [None])))
         export = work / "export"
         export.mkdir()
         export_run(scene, frames, export)
@@ -109,6 +109,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--candidate", action="append", choices=sorted(p.parent.name for p in (ASSETS/"candidates").glob("*/index.js")))
     parser.add_argument("--case", action="append", choices=list(SOURCES))
+    parser.add_argument("--materials", action="store_true", help="Run all ink, overlap, glaze and flooded-sheet cases")
     parser.add_argument("--campaign", action="store_true", help="Require all drop quality and analytical checks")
     parser.add_argument("--scale", type=int, default=1, help="Multiply cells per axis at fixed sheet size")
     parser.add_argument("--until", type=float, help="Stop at this physical time in seconds")
@@ -129,6 +130,10 @@ def main():
     if min(args.repeat, args.scale, args.timeout, args.refine_reference, args.solver_step_divisor) < 1:
         parser.error("repeat, scale, timeout and both time subdivision factors must be positive")
     candidates = list(dict.fromkeys(args.candidate or ["sweeps", "unsplit"]))
+    if args.materials:
+        if args.campaign or args.case or args.shifted or args.until is not None or args.out.exists():
+            parser.error("Material comparisons require a fresh directory and complete scenes")
+        args.case = MATERIAL_CASES
     if args.campaign:
         if args.case or args.shifted or args.scale != 1 or args.until is not None or args.out.exists():
             parser.error("A campaign needs a fresh output path and the complete standard workloads")
@@ -138,6 +143,9 @@ def main():
         for candidate in candidates:
             report, _ = run(args, browser, candidate, case)
             ok = report["controls"]["passed"] and ok
+    if args.materials:
+        from .materials import compare_materials
+        ok = compare_materials(args.out, candidates) and ok
     return 0 if ok else 1
 
 

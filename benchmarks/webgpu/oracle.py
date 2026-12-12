@@ -10,6 +10,7 @@ from zipfile import ZipFile
 import numpy as np
 from PIL import Image
 
+from .browser import field_stride
 from benchmarks.tools.bench import EXPECTED, digest, read_cases
 from benchmarks.tools.compare import PIGMENTS, TOLERANCES, WATER, compare_runs
 from reference.materials.parameters import Colourant, Paper
@@ -17,8 +18,12 @@ from reference.optics import reflectance
 from reference.painting import replay, write_observations
 from reference.transport.sources import disk_coverage
 
-SOURCES = {"dry-idle": "dry-idle", "finite-drop": "finite-drop", "flooded-prefix": "flooded-sheet",
-           "reserve-drop": "finite-drop"}
+MATERIAL_CASES = ("ink-stock", "ink-dilute", "overlap", "wet-mix", "glaze-blue-over-yellow",
+                  "glaze-yellow-over-blue", "glaze-stack", "flooded-sheet")
+SOURCES = {name: name for name in ("dry-idle", "finite-drop", *MATERIAL_CASES)}
+SOURCES.update({"flooded-prefix": "flooded-sheet", "reserve-drop": "finite-drop",
+                "overlap": "wet-mix", "glaze-stack": "glaze-blue-over-yellow"})
+OPTICAL_CASES = ("wet-mix", "glaze-blue-over-yellow", "glaze-yellow-over-blue", "glaze-stack")
 
 
 def _prefix(scene, until):
@@ -36,14 +41,13 @@ def _shape(scene):
 def _impulses(scene):
     ny, nx = _shape(scene)
     h = scene["spacing_mm"]
-    colour = next(iter(scene["paints"]))
     for action in scene["actions"]:
         time = action["time_s"]
         if action["kind"] == "prewet" and action["layer"] == "surface" and "rect_mm" not in action:
             yield {"time": time, "uniformWater": action["water_ug_mm2"]}
             continue
-        if action["kind"] != "drop" or set(action["pigment_ug"]) != {colour}:
-            raise ValueError("Pilot supports uniform surface water and single-pigment drops")
+        if action["kind"] != "drop" or not set(action["pigment_ug"]) <= scene["paints"].keys():
+            raise ValueError("Pilot supports uniform surface water and drops of known pigments")
         x, y = np.meshgrid((np.arange(nx) + .5) * h, (np.arange(ny) + .5) * h)
         cx, cy = action["center_mm"]
         weights = disk_coverage(x-cx, y-cy, action["radius_mm"], h)
@@ -51,7 +55,7 @@ def _impulses(scene):
         unit = weights.flat[indices] / (h*h * weights.sum())
         yield {"time": time, "indices": indices.tolist(),
                "water": (action["water_ug"] * unit).tolist(),
-               "pigment": (action["pigment_ug"][colour] * unit).tolist()}
+               "pigment": np.concatenate([action["pigment_ug"].get(p, 0.) * unit for p in scene["paints"]]).tolist()}
 
 
 def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
@@ -75,17 +79,42 @@ def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
         # Reserved after the pilot and exchange work. Vary footprint as well as dose.
         scene["actions"][0].update(center_mm=[10.73, 4.62], radius_mm=1.29, water_ug=111.25,
                                    pigment_ug={"ultramarine": 2.95})
+    if case == "overlap":
+        # Two offset wet footprints with different capture and passage rates.
+        _, crossing = read_cases(["wet-cross-flat"])
+        materials = crossing["wet-cross-flat"]
+        scene.update(title="Offset wet charges", paper=materials["paper"], paints=materials["paints"],
+                     observations_s=[0., 1., 2.5, 8., 25., 150.])
+        scene["actions"][1].update(time_s=1., center_mm=[8.85, 5.45])
+    if case == "glaze-stack":
+        scene["title"] = "Three dry passes with a third pigment"
+        scene["paints"]["permanent_carmin"] = dict(scene["paints"]["ultramarine"])
+        scene["actions"].append({**scene["actions"][0], "time_s": 20., "pigment_ug": {"permanent_carmin": 0.18}})
+        scene["observations_s"] = [0., 9.5, 10., 19.5, 20., 30.]
     if case == "flooded-prefix":
         scene = _prefix(scene, 1.)
     if until is not None:
         scene = _prefix(scene, until)
     ny, nx = _shape(scene)
-    name = next(iter(scene["paints"]))
-    k, s = reflectance._palette()[name]
-    optics = {"k": k.tolist(), "s": s.tolist(), "backing": reflectance.paper_spectrum().tolist(),
-              "weights": reflectance._colour_weights().tolist(), "scale": 1., "visibility": 1.}
+    names = list(scene["paints"])
+    if case == "flooded-prefix":
+        names = names[:1]  # preserve the original clear-column workload
+    spectra = []
+    colourants = []
+    for name in names:
+        k, s = reflectance._palette()[name]
+        spectra.append({"k": k.tolist(), "s": s.tolist()})
+        colourants.append(asdict(Colourant(**scene["paints"][name])))
+    optics = {"backing": reflectance.paper_spectrum().tolist(), "weights": reflectance._colour_weights().tolist(),
+              "scale": 1., "visibility": 1.}
     spec = {"nx": nx, "ny": ny, "spacing": scene["spacing_mm"], "step": scene["step_s"],
-            "paper": asdict(Paper(**scene["paper"])), "colourant": asdict(Colourant(**scene["paints"][name]))}
+            "paper": asdict(Paper(**scene["paper"]))}
+    if len(names) == 1:
+        spec["colourant"] = colourants[0]
+        optics.update(spectra[0])
+    else:
+        spec.update(colourants=colourants, paints=names)
+        optics["spectra"] = spectra
     return scene, {"spec": spec, "times": scene["observations_s"], "actions": list(_impulses(scene)),
                    "optics": optics}
 
@@ -105,47 +134,51 @@ def _scripted_supply(scene, time):
 
 
 def export_run(scene, frames, out):
-    """Encode packed float32 snapshots as v1. Host sums inventories in float64.
-
-    Packed slots hold two water stores, two mobile and two deposited pigment stores,
-    accumulated local evaporation, and the single possible sealed coat. Any additional
-    species in the clear flooded prefix have zero prescribed and simulated inventory.
-    """
+    """Preserve pigment identities and the bottom-to-top partition of each deposit."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     shape = _shape(scene)
     area = scene["spacing_mm"]**2
     paints = list(scene["paints"])
+    clear_prefix = not any(a["kind"] == "drop" for a in scene["actions"])
     rows = []
     for i, (t, (packed, rgb)) in enumerate(zip(scene["observations_s"], frames, strict=True)):
         packed = np.asarray(packed)
         rgb = np.asarray(rgb)
-        if packed.dtype != np.float32 or packed.shape != (*shape, 8):
-            raise ValueError(f"Checkpoint {i} needs eight float32 fields on the observation grid")
+        count = 1 if clear_prefix and packed.shape == (*shape, 8) else len(paints)
+        stride = field_stride(count)
+        if packed.dtype != np.float32 or packed.shape != (*shape, stride):
+            raise ValueError(f"Checkpoint {i} needs {stride} float32 fields on the observation grid")
         if not np.isfinite(packed).all() or np.any(packed < 0):
             raise ValueError(f"Checkpoint {i} contains negative or nonfinite inventory")
         if rgb.dtype != np.uint8 or rgb.shape != (*shape, 3):
             raise ValueError(f"Checkpoint {i} needs an RGB8 image on the observation grid")
         # Preserve the submitted inventory exactly; form optical sums at host precision.
         fields = {k: packed[..., index] for index, k in enumerate(WATER)}
-        for index, key in enumerate(PIGMENTS, start=2):
+        for index, key in enumerate(PIGMENTS):
             masses = np.zeros((len(paints), *shape), dtype=np.float32)
-            masses[0] = packed[..., index]
+            masses[:count] = packed[..., 2+index:2+4*count:4].transpose(2, 0, 1)
             fields[key] = masses
-        total = np.add(fields["surface_pigment"], fields["pore_pigment"], dtype=np.float64)
-        total += fields["deposited"]
-        sealed = np.zeros_like(total)
-        sealed[0] = packed[..., 7]
-        if np.any(sealed > fields["deposited"]) or np.any(fields["pore_deposit"] > fields["deposited"]):
+        evap_slot = 2 + 4 * count
+        coats = 1 if count == 1 else 2
+        sealed = np.zeros((coats, len(paints), *shape), dtype=np.float64)
+        slots = packed[..., evap_slot+1:evap_slot+1+coats*count]
+        sealed[:, :count] = slots.reshape(*shape, coats, count).transpose(2, 3, 0, 1)
+        while len(sealed) and not sealed[-1].any():
+            sealed = sealed[:-1]
+        bound = fields["deposited"]
+        remainder = bound - sealed.sum(axis=0)
+        if np.any(remainder < 0.) or np.any(fields["pore_deposit"] > bound):
             raise ValueError(f"Checkpoint {i} has a deposit subset larger than the deposit")
-        layers = np.stack([sealed, total-sealed]) if sealed.any() else total[None, ...]
+        active = remainder + fields["surface_pigment"] + fields["pore_pigment"]
+        layers = np.concatenate((sealed, active[None, ...]))
         name = f"frame-{i:03d}"
         np.savez_compressed(out/(name+".npz"), time_s=t, spacing_mm=scene["spacing_mm"],
                             paints=paints, elevation_um=np.zeros(shape, dtype=np.float32), **fields,
                             optical_layers=layers, visible_optical_layers=layers)
         Image.fromarray(rgb).save(out/(name+".png"))
         masses = {key: field.sum(axis=(-1, -2), dtype=np.float64) * area for key, field in fields.items()}
-        evaporated = float(packed[..., 6].sum(dtype=np.float64) * area)
+        evaporated = float(packed[..., evap_slot].sum(dtype=np.float64) * area)
         water, pigment = _scripted_supply(scene, t)
         rows.append({"frame": name, "time_s": t, **{k+"_ug": v.tolist() for k, v in masses.items()},
                      "supplied_water_ug": water, "evaporated_water_ug": evaporated, "lifted_water_ug": 0.,
@@ -187,22 +220,19 @@ def _expected(scene, case, directory):
             "archive_sha256": manifest["archive_sha256"]}
 
 
-def _optical_errors(load, paint, rendered, paper_rgb):
-    """Compare RGB to the single-pigment optical solution on the submitted fields.
-
-    Unit pore visibility and common pigment coefficients make the dry stack equivalent
-    to one layer. Batch the 31-band calculation to bound memory on a refined sheet.
-    """
+def _optical_errors(layers, paints, rendered, paper_rgb):
+    """Render the submitted physical stack independently in bounded batches."""
     max_error = 0
     squared_error = 0.
-    rows_per_batch = max(1, 4096 // load.shape[1])
-    for start in range(0, len(load), rows_per_batch):
-        batch = load[start:start+rows_per_batch]
-        expected = np.broadcast_to(paper_rgb, (*batch.shape, 3)).copy()
-        painted = batch > 0
+    rows_per_batch = max(1, 4096 // rendered.shape[1])
+    for start in range(0, len(rendered), rows_per_batch):
+        batch = layers[:, :, start:start+rows_per_batch]
+        painted = np.any(batch > 0, axis=(0, 1))
+        expected = np.broadcast_to(paper_rgb, (*painted.shape, 3)).copy()
         if painted.any():
-            expected[painted] = reflectance.render_srgb({paint: batch[painted]})
-        delta = expected.astype(np.int16) - rendered[start:start+len(batch)]
+            stack = [{p: plane[painted] for p, plane in zip(paints, layer, strict=True)} for layer in batch]
+            expected[painted] = reflectance.render_srgb(stack)
+        delta = expected.astype(np.int16) - rendered[start:start+len(painted)]
         max_error = max(max_error, int(np.abs(delta).max()))
         squared_error += np.square(delta, dtype=np.float64).sum()
     return max_error, float(np.sqrt(squared_error / rendered.size))
@@ -211,6 +241,76 @@ def _optical_errors(load, paint, rendered, paper_rgb):
 def mass_limit(supplied, time, nominal_step):
     relative = float(np.finfo(np.float32).eps) * max(1, ceil(time/nominal_step))
     return TOLERANCES["mass_ug"] + relative * supplied
+
+
+def _material_checks(case, scene, impulses, frame, order, time, limits, sample, errors):
+    """Check the source of each new species and, in still films, every local coat."""
+    shape = _shape(scene)
+    names = list(scene["paints"])
+    deposited = frame["deposited"][order]
+    surface = frame["surface_pigment"][order]
+    pore = frame["pore_pigment"][order]
+    wet_at = {}
+    coats = {}
+    for action in impulses:
+        start = action["time"]
+        if start > time or "indices" not in action:
+            continue
+        pigment = np.asarray(action["pigment"]).reshape(len(names), -1)
+        dose = np.zeros_like(surface, dtype=float)
+        dose.reshape(len(names), -1)[:, action["indices"]] = pigment
+        for k, values in enumerate(dose):
+            if not values.any() or k in wet_at:
+                continue
+            wet_at[k] = start
+            if start == time:
+                expected = values.astype(np.float32)
+                if np.any(np.abs(surface[k]-expected) > np.spacing(expected)) or pore[k].any() or deposited[k].any():
+                    errors.append(f"{names[k]} differs from its first prescribed footprint")
+        if case in OPTICAL_CASES:
+            # Equal disks. Simultaneous doses mix, later doses land on a fully dry film.
+            if start not in coats:
+                coats[start] = (np.zeros_like(dose), np.zeros(shape))
+            load, water = coats[start]
+            load += dose
+            water.flat[action["indices"]] += action["water"]
+
+    for k, name in enumerate(names):
+        if k not in wet_at and (surface[k].any() or pore[k].any() or deposited[k].any()):
+            errors.append(f"{name} appeared before its first dose")
+    if case in OPTICAL_CASES and coats:
+        expected = np.stack([load for load, _ in coats.values()])
+        observed = frame["optical_layers"][:, order]
+        if observed.shape != expected.shape:
+            errors.append("Wrong number of optical layers")
+        else:
+            displacement = np.abs(observed-expected).sum(axis=(0, 2, 3))*scene["spacing_mm"]**2
+            sample["layer_l1_ug"] = dict(zip(names, displacement.tolist(), strict=True))
+            if (displacement > limits).any():
+                errors.append("Dry layer order or wet mixture differs from prescribed doses")
+        start = max(coats)
+        load, water = coats[start]
+        elapsed = time-start
+        film = np.maximum(0., water - elapsed*scene["paper"]["evaporation_ug_mm2_s"])
+        rates = np.array([scene["paints"][p]["capture_per_s"] for p in names])
+        mobile = load * np.exp(-rates[:, None, None]*elapsed) * (film > 0)
+        film_error = float(np.abs(frame["surface_water"] - film).sum() * scene["spacing_mm"]**2)
+        sample["film_l1_ug"] = film_error
+        if film_error > sample["water_residual_limit_ug"]:
+            errors.append("Still-film evaporation differs from the prescribed demand")
+        if pore.any() or frame["pore_water"].any() or frame["pore_deposit"].any():
+            errors.append("Infiltration on an impermeable sheet")
+        if (np.abs(surface-mobile).sum(axis=(1, 2))*scene["spacing_mm"]**2 > limits).any():
+            errors.append("Mobile pigment differs from still-film capture")
+    if case in ("overlap", "flooded-sheet") and len(wet_at) == len(names):
+        sample["mixed_surface_cells"] = int(np.all(surface > 0., axis=0).sum())
+        at = 1. if case == "overlap" else 4.5
+        if time == at and not sample["mixed_surface_cells"]:
+            errors.append("Expected overlapping wet pigments")
+    dry_at = {"ink-stock": 120, "ink-dilute": 120, "overlap": 150, "flooded-sheet": 130}
+    if time >= dry_at.get(case, float("inf")):
+        if surface.any() or pore.any() or frame["surface_water"].any() or frame["pore_water"].any():
+            errors.append("Remaining water or suspension at dry endpoint")
 
 
 def _controls(scene, case, directory):
@@ -266,7 +366,7 @@ def _controls(scene, case, directory):
             if not supplied:
                 if any(np.any(frame[key]) for key in (*WATER, *PIGMENTS)) or row["evaporated_water_ug"] != 0.:
                     errors.append("Blank sheet has nonzero inventory")
-            if SOURCES[case] == "finite-drop" and impulses and t == impulses[0]["time"]:
+            if (SOURCES[case] == "finite-drop" or case in ("ink-stock", "ink-dilute")) and impulses and t == impulses[0]["time"]:
                 action = impulses[0]
                 for key, values in (("surface_water", action["water"]),
                                     ("surface_pigment", action["pigment"])):
@@ -293,7 +393,7 @@ def _controls(scene, case, directory):
                     errors.append("Water has not spread beyond the initial drop footprint")
                 if sample["pore_uptake_ug"] <= 0. or sample["evaporated_water_ug"] <= 0.:
                     errors.append("Wet drop shows no pore uptake or evaporation")
-            if case == "flooded-prefix":
+            if case in ("flooded-prefix", "flooded-sheet") and t <= 1.:
                 # Flood remains above the pores everywhere throughout this one-second control.
                 demand = scene["paper"]["evaporation_ug_mm2_s"] * t
                 expected = impulses[0]["uniformWater"] - demand
@@ -323,12 +423,14 @@ def _controls(scene, case, directory):
                 sample["pore_density_observed_ug_mm2"] = [minimum, maximum]
                 if minimum < lower - tolerance or maximum > upper + tolerance:
                     errors.append("Uniform pore uptake outside kinetic bounds")
+            if case in MATERIAL_CASES:
+                _material_checks(case, scene, impulses, frame, order, t, pigment_limits, sample, errors)
+            optical_layers = frame["optical_layers"][:, order]
         with Image.open(directory/(name+".png")) as image:
             rendered = np.asarray(image).astype(np.int16)
             if not np.any(colour) and np.any(rendered != paper_rgb):
                 errors.append("Unpigmented sheet differs from the spectral paper colour")
-            active = next(iter(scene["paints"]))
-            max_error, rms = _optical_errors(loads[order[0]], active, rendered, paper_rgb)
+            max_error, rms = _optical_errors(optical_layers, scene["paints"], rendered, paper_rgb)
             sample["optical_max_error_levels"] = max_error
             sample["optical_rmse_levels"] = rms
             sample["optical_tolerance_levels"] = 1
@@ -358,6 +460,8 @@ def evaluate(scene, case, directory, refine_time=1):
         controls = _controls(scene, case, directory)
     result = {"reference": ref, "strict_cpu": strict, "controls": controls,
               "quality_status": "unresolved" if controls["passed"] else "failed"}
+    if controls["passed"] and case in OPTICAL_CASES:
+        result.update(quality_status="passed", quality={"profile": "still-film-v1", "status": "passed"})
     if controls["passed"] and SOURCES[case] == "finite-drop":
         from .drop_quality import assess
         quality = assess(scene, directory)

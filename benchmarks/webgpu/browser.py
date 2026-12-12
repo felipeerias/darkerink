@@ -47,14 +47,20 @@ class CheckpointAudit:
 
 def replay_sources(candidate):
     directory = ASSETS / "candidates" / candidate
-    files = [ASSETS / "replay.js", ASSETS / "optics.js", *directory.rglob("*.js"), *directory.rglob("*.wgsl")]
+    files = [*ASSETS.glob("*.js"), *ASSETS.glob("*.wgsl"), *directory.rglob("*.js"), *directory.rglob("*.wgsl")]
     return {p.relative_to(ASSETS).as_posix(): p.read_bytes() for p in sorted(files)}
+
+
+def field_stride(count):
+    # Cell has vec2 alignment. The one-pigment pilot has one sealed coat,
+    # larger palettes have two and one trailing alignment slot.
+    return 8 if count == 1 else 4 + 6 * count
 
 
 def run_browser(browser, bundle, sources, work, *, software, windowed, timeout):
     spec = bundle["spec"]
     cells = spec["nx"] * spec["ny"]
-    frame_bytes = cells * 36
+    frame_bytes = cells * 4 * (1 + field_stride(len(spec.get("colourants", [None]))))
     count = len(bundle["times"])
     audit = CheckpointAudit(count, bundle["repeat"])
     payload = json.dumps({**bundle, "auditIndex": audit.prefix}, allow_nan=False).encode()
@@ -168,10 +174,11 @@ def run_browser(browser, bundle, sources, work, *, software, windowed, timeout):
     return result["timings"]
 
 
-def read_frames(work, nx, ny, count):
+def read_frames(work, nx, ny, count, pigments=1):
+    stride = field_stride(pigments)
     cells = nx * ny
     for i in range(count):
         data = (work/f"frame-{i}.bin").read_bytes()
-        fields = np.frombuffer(data, dtype="<f4", count=cells*8).reshape(ny, nx, 8)
-        rgba = np.frombuffer(data, dtype=np.uint8, offset=cells*32).reshape(ny, nx, 4)
+        fields = np.frombuffer(data, dtype="<f4", count=cells*stride).reshape(ny, nx, stride)
+        rgba = np.frombuffer(data, dtype=np.uint8, offset=cells*stride*4).reshape(ny, nx, 4)
         yield fields, rgba[:, :, :3]

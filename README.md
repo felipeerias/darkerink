@@ -1,6 +1,6 @@
 # DarkerInk
 
-DarkerInk simulates watercolour and Japanese ink on paper. The working Python CPU reference follows brush delivery, surface and pore flow, pigment deposition, drying and rewetting. Two experimental WebGPU solvers now replay flat-sheet controls against those CPU fields. They are the first implementation trial for a future embeddable library.
+DarkerInk simulates watercolour and Japanese ink on paper. The working Python CPU reference follows brush delivery, surface and pore flow, pigment deposition, drying and rewetting. Two experimental WebGPU solvers replay ink, wet mixtures and layered glazes on flat sheets against those CPU fields. They are the first implementation trial for a future embeddable library.
 
 ## Run one case
 
@@ -23,6 +23,7 @@ Run `python -m pytest` from the root for the complete model, benchmark and study
 |---|---|
 | Run or change the simulator | [CPU model and mechanism map](reference/README.md) · [Python API](reference/painting-v1.md) · [Architecture](docs/architecture.md) |
 | Check accuracy or measure cost | [Evaluation bench](benchmarks/README.md) · [17 scene inputs and controls](benchmarks/scenes/README.md) |
+| Compare ink and glazing in the browser | [Material replays and offline viewer](benchmarks/webgpu/materials.md) |
 | Run or contribute a WebGPU candidate | [Browser pilot, solver contract and results](benchmarks/webgpu/README.md) |
 | Trace a result to a published experiment | [Research index](research/README.md) · [Evidence and limits](research/evaluation-foundation.md) |
 | Explore the artwork or make a painting | [Gallery and replay instructions](examples/README.md) · [Flowering Branch scene](examples/flowering_branch/flowering-branch.json) |

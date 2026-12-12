@@ -1,0 +1,141 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DarkerInk · Replay comparison</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f5f4ef; color: #212f34; font: 15px/1.45 "Inter", system-ui, sans-serif }
+  main { max-width: 1536px; margin: auto; padding: clamp(20px, 4vw, 60px) }
+  header, nav, footer, figcaption, .tools { display: flex; align-items: center; flex-wrap: wrap; gap: 16px }
+  header, figcaption, footer { justify-content: space-between }
+  header { border-bottom: 1px solid #b9c2be; padding-bottom: 18px }
+  h1 { margin: 0; font: 36px/1 "Instrument Serif", Georgia, serif; letter-spacing: -1.3px }
+  header small, #size, footer { color: #4f6364; font-size: 13px }
+  nav { margin: 26px 0; gap: 24px }
+  label { display: grid; gap: 5px; font-size: 13px; font-weight: 600 }
+  select, button { padding: 9px 14px; border: 1px solid #bfcbc6; border-radius: 6px; background: #fff; color: inherit; font: 15px system-ui; cursor: pointer }
+  select { min-width: 214px; max-width: 82vw }
+  #size { margin-left: auto; align-self: end; padding-bottom: 10px }
+  #panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px,100%), 1fr)); gap: 18px }
+  figure { margin: 0 }
+  figcaption { margin-bottom: 9px; font-weight: 600; text-transform: capitalize }
+  figcaption span { font: 12px "IBM Plex Mono", monospace; text-transform: none; color: #4d666a }
+  canvas { width: 100%; display: block; image-rendering: pixelated; outline: 1px solid #b8c4bf }
+  .tools { margin-top: 28px; flex-wrap: nowrap; gap: 12px }
+  button { background: #185455; color: #fff; border: 0; min-width: 88px }
+  button:hover { background: #123d3e }
+  input { flex: 1; min-width: 40px; accent-color: #185455; cursor: pointer }
+  output { font: 14px "IBM Plex Mono", monospace; min-width: 74px; text-align: right }
+  footer { border-top: 1px solid #ccd4ce; margin-top: 22px; padding-top: 16px }
+</style>
+<main>
+  <header><h1>DarkerInk</h1><small>WebGPU replay comparison</small></header>
+  <nav>
+    <label>Experiment<select id="case"></select></label>
+    <label>View<select id="field"></select></label>
+    <span id="size"></span>
+  </nav>
+  <section id="panels" aria-label="Simulation outputs"></section>
+  <div class="tools">
+    <button id="play">Play</button>
+    <input type="range" min="0" id="clock" aria-label="Checkpoint">
+    <output id="time"></output>
+  </div>
+  <footer><span id="scale"></span><span id="step"></span></footer>
+</main>
+<script>
+const scenes = /* REPLAY_DATA */;
+const get = id => document.getElementById(id);
+const cases = get("case"), field = get("field"), clock = get("clock");
+let timer, scene;
+const label = text => text.replace(/[-_]/g, " ").replace(/^./, c => c.toUpperCase());
+const bytes = data => Uint8Array.from(atob(data), c => c.charCodeAt(0));
+
+function render() {
+    const index = Number(clock.value);
+    const [w,h] = scene.size.map(mm => Math.round(mm / scene.spacing));
+    const rgb = field.value === "rgb";
+    const maximum = scene.maxima[field.value] || 0;
+    get("panels").replaceChildren();
+    let reference;
+    for (const [name, frames] of Object.entries(scene.runs)) {
+        const frame = frames[index];
+        const data = frame.fields[field.value];
+        const values = rgb ? bytes(frame.rgb) : data ? new Float32Array(bytes(data).buffer) : new Float32Array(w*h);
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        const image = ctx.createImageData(w,h);
+        for (let i = 0; i < w*h; i++) {
+            if (rgb) {
+                image.data.set(values.subarray(3*i, 3*i+3), 4*i);
+            } else {
+                const amount = maximum ? Math.sqrt(values[i] / maximum) : 0;
+                image.data.set([250-230*amount, 249-165*amount, 243-132*amount], 4*i);
+            }
+            image.data[4*i+3] = 255;
+        }
+        ctx.putImageData(image, 0, 0);
+        const figure = document.createElement("figure");
+        const caption = document.createElement("figcaption");
+        caption.textContent = name;
+        const metric = document.createElement("span");
+        if (reference) {
+            const sum = values.reduce((a, x, i) => a + (rgb ? (x-reference[i])**2 : Math.abs(x-reference[i])), 0);
+            metric.textContent = rgb ? "RMSE " + Math.sqrt(sum / values.length).toFixed(3) :
+                "L1 " + (sum * scene.spacing**2).toPrecision(3) + " µg";
+        } else {
+            reference = values;
+            metric.textContent = "Reference";
+        }
+        caption.append(metric);
+        figure.append(caption, canvas);
+        get("panels").append(figure);
+    }
+    get("time").value = scene.times[index] + " s";
+    get("step").textContent = "Checkpoint " + (index+1) + " of " + scene.times.length;
+    get("scale").textContent = rgb ? "RGB error in 8-bit levels against CPU v1" :
+        "Density 0 – " + maximum.toPrecision(4) + " µg/mm² · square-root scale";
+}
+
+function pause() {
+    clearInterval(timer);
+    timer = null;
+    get("play").textContent = "Play";
+}
+
+function selectCase() {
+    pause();
+    scene = scenes[cases.value];
+    const selected = field.value;
+    field.replaceChildren(new Option("Rendered colour", "rgb"));
+    for (const name of Object.keys(scene.maxima)) field.add(new Option(label(name), name));
+    if (selected in scene.maxima) field.value = selected;
+    clock.max = scene.times.length - 1;
+    clock.value = cases.value === "flooded-sheet" ? scene.times.indexOf(9) : clock.max;
+    get("size").textContent = scene.size.join(" × ") + " mm · " + scene.spacing + " mm per cell";
+    render();
+}
+
+get("play").onclick = () => {
+    if (timer) return pause();
+    if (clock.value === clock.max) clock.value = 0;
+    render();
+    get("play").textContent = "Pause";
+    timer = setInterval(() => {
+        clock.stepUp();
+        render();
+        if (clock.value === clock.max) pause();
+    }, 950);
+};
+clock.oninput = () => { pause(); render(); };
+field.onchange = render;
+cases.onchange = selectCase;
+for (const name of Object.keys(scenes)) cases.add(new Option(label(name), name));
+if ("flooded-sheet" in scenes) cases.value = "flooded-sheet";
+selectCase();
+</script>
+</html>
