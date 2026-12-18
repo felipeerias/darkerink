@@ -1,6 +1,6 @@
 # WebGPU transport pilot
 
-Two candidate solvers advance water and pigment on a flat sheet in Chromium. They receive the same prescribed inputs and share a spectral renderer. The Python evaluator compares their output with the [v1 checkpoint contract](../contract/v1/README.md). [First measurements](results.md) · [Drop refinement, negative controls and wet-window costs](drop-study.md)
+Two candidate solvers advance water and pigment on paper in Chromium. They receive the same prescribed inputs and share a spectral renderer. The Python evaluator compares their output with the [v1 checkpoint contract](../contract/v1/README.md). [First measurements](results.md) · [Drop refinement, negative controls and wet-window costs](drop-study.md)
 
 The directional solver's pigment transfer revision passes the five earlier conservation regressions. An independent analytical suite also checks capture, pore binding and release on rewetting. [Pigment exchange results and replay commands](pigment-exchange.md)
 
@@ -12,6 +12,19 @@ Use the [four fixed studies](pace/README.md) for work on interactive performance
 python3 -m benchmarks.webgpu pace --serve
 python3 -m benchmarks.webgpu pace tmp/pace/first --width 960 --paced
 ```
+
+## Check paper through drying
+
+Use the [short studies](pace/README.md#change-the-paper) for visual comparisons. For longer runs, compare the two starting water layers with both solvers, then run the relief crossing with parallel sweeps. These three scenes use the original v1 illumination and retain the original strict CPU tolerances.
+
+```sh
+python3 -m benchmarks.webgpu tmp/pace/wetting --windowed --case prewet-surface --case prewet-pore
+python3 -m benchmarks.webgpu tmp/pace/tooth --windowed --case wet-cross-tooth --candidate sweeps
+```
+
+The wetting controls check fractional coverage and the selected reservoir at time zero. The crossing checks the supplied float32 elevations, stroke order, wet overlap, final deposits, mass balance and colour. The archive uses a different, synthetic 3 mm relief pattern and uniform pore mobility. These checks supplement the full field comparison. Passing the controls alone leaves strict CPU agreement open.
+
+In the [archived-case measurements](measurements/paper.json) the directional solver reproduced all 20 images exactly across the three scenes. Its fields and water budgets still exceed the original strict tolerances at some checkpoints. The explicit unsplit solver passed the prewet input and conservation controls, but its worst channel differences reached 46 levels for surface wetting and 144 for pore wetting. Use the directional solver for these comparisons.
 
 ## Paint and test moving strokes
 
@@ -63,13 +76,15 @@ Add an ES module at `webgpu/candidates/<name>/index.js`. The CLI discovers that 
 |---|---|
 | `requirements`, `capabilities` | Export a WebGPU device descriptor with required features/limits, and a declaration for the private `flat-transport-v1` experiment (declare maximum pigments and sealed coats). |
 | `await create(device, spec)` | Create a blank sheet with `nx`, `ny`, `spacing` in mm, nominal maximum `step` in seconds, and resolved paper and colourant parameters. A single pigment uses `colourant`. Larger palettes use `paints` in dose order and the corresponding `colourants` array. Return a solver with `allocatedBufferBytes`, the total size of its explicit GPU buffers. |
-| `apply(water, pigment)` | Add prescribed densities (µg/mm²) to the surface. Water is one row-major Float32Array. The pigment Float32Array concatenates one such plane per species in palette order. The evaluator rasterises impulse disks. A shared browser brush generates stroke doses during replay. All transfers to the candidate count toward replay time. |
+| `apply(water, pigment, pore=false)` | Add prescribed densities (µg/mm²) to the surface. A true third argument requests a clear pore dose within capacity. Water is one row-major Float32Array. The pigment Float32Array concatenates one such plane per species in palette order. The evaluator rasterises impulse disks. A shared browser brush generates stroke doses during replay. All transfers to the candidate count toward replay time. |
 | `lift(water)`, `lifted` | When `spec.lifting` is set, remove at most the local demand from surface water, taking suspended pigment in proportion. Declare `capabilities.lift` and expose cumulative removals in a COPY_SRC GPUBuffer in the same plane order as the dose. |
 | `advance(durationSeconds)` | Advance from the current physical time. The candidate chooses internal steps, layout, precision, shaders and queue submissions. It receives only the current interval and actions that have already occurred. |
 | `pack()` | Expose the current observation in a GPUBuffer with STORAGE and COPY_SRC usage. Pack cell records in (y, x) row-major order with the layout below. Packing must preserve future evolution and may encode conversion work. |
 | `dispose()` | Release the solver's GPU allocations. |
 
 For N pigments and C sealed coats, store surface and pore water, then a group of four floats per pigment (surface suspension, pore suspension, total deposit and its pore-origin subset). Follow these with cumulative evaporation and C sealed coats in bottom-to-top order with N values each. Pad to an even number of floats. The default remains one coat for a single pigment (eight floats total) or two coats for a larger palette (4 + 6N floats). `spec.coats` overrides this for repeated wetting. Exceeding the declared local history must give a rejected observation. All densities use µg/mm². A third local sealed coat exceeds this layout and must give a rejected observation. Each sealed amount belongs to the deposit. It contributes only once to the image. The renderer combines absorption and scattering within each wet mixture, then composes optical layers over the backing. [Layout](../../webgpu/transport.js) · [Shared rendering](../../webgpu/optics.js) · [CIE attribution](../../reference/materials/paint-d65-weights.csv)
+
+The relief extension supplies `spec.surface` as row-major pairs of float32 height (µm) and pore mobility (dimensionless). The replay selects parallel sweeps for this input. The unsplit solver requires flat paper.
 
 The [directional solver](../../webgpu/candidates/sweeps/index.js) solves implicit lines along alternating axes, transports pigment with the resulting water transfers, and runs local exchange and drying. The [unsplit solver](../../webgpu/candidates/unsplit/README.md) transports water and pigment across all four faces from a common initial state, with a step bound that keeps donor inventories nonnegative. The shared observation buffer constrains only what the experiment can inspect.
 
@@ -81,4 +96,4 @@ The [directional solver](../../webgpu/candidates/sweeps/index.js) solves implici
 
 The host integrates fields in float64. It checks water against the scripted dose and accumulated evaporation, and pigment against each scripted species mass. The provisional conservation screen uses an absolute floor plus a relative allowance that scales with the supplied mass and elapsed nominal steps. The same allowance applies to either candidate. Strict CPU replay retains its original tolerances. Fixed-grid temporal refinement measures sensitivity to the reference time step. These measurements qualify particular controls; they leave overall physical accuracy and production backend selection open. [Independent evaluator](oracle.py) · [Material evidence](../evidence/README.md)
 
-Timing runs use the same solver and physical observation schedule as the diagnostic replay. The diagnostic pass fences individual stages and exports fields. A separate uninterrupted warm-up precedes the measured runs. Each timed sample includes advancing, packing, rendering and waiting for GPU completion. Only after timing does the host read the final state and image and compare their bytes with the diagnostic replay. A separate run ends at an intermediate observation where available and audits that output too. The byte checks exercise determinism for these two candidates. The reported buffer counts cover explicit allocations and exclude the browser and driver. The full-scene comparison covers 13 of the 17 CPU scenes. The remaining four are the two prewet rectangles, the relief crossing and the reserved asymmetric combination. Live pointer input is exploratory.
+Timing runs use the same solver and physical observation schedule as the diagnostic replay. The diagnostic pass fences individual stages and exports fields. A separate uninterrupted warm-up precedes the measured runs. Each timed sample includes advancing, packing, rendering and waiting for GPU completion. Only after timing does the host read the final state and image and compare their bytes with the diagnostic replay. A separate run ends at an intermediate observation where available and audits that output too. The byte checks exercise determinism for these two candidates. The reported buffer counts cover explicit allocations and exclude the browser and driver. The replay supports 16 of the 17 CPU scenes across the two solvers. The asymmetric combination stays reserved. Live pointer input is exploratory.

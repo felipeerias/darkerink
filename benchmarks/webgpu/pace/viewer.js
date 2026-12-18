@@ -12,7 +12,7 @@ const descriptions = {
 const fail = error => { output.textContent = error.message || String(error); };
 
 async function start() {
-    const {cases, bundles, variant, hz} = await (await fetch("inputs.json")).json();
+    const {cases, bundles, variant, hz, surfaces, stock, wetting, prewet} = await (await fetch("inputs.json")).json();
     const adapter = await navigator.gpu?.requestAdapter({powerPreference: "high-performance"});
     if (!adapter) throw new Error("WebGPU unavailable. Open on localhost with a WebGPU browser and hardware acceleration.");
     const device = await adapter.requestDevice();
@@ -22,10 +22,19 @@ async function start() {
     const widths = Object.keys(bundles).map(Number);
     for (const w of widths) size.add(new Option(`${w} × ${w*2/3}`, w));
     size.value = Math.max(...widths);
+    const paper = el("#paper");
+    if (surfaces[size.value]) paper.add(new Option("Cold press", "coldpress"));
+    else paper.parentElement.hidden = true;
+    paper.value = stock;
+    const wet = el("#wet");
+    wet.value = prewet ?? "";
     async function replay() {
         const input = bundles[size.value][active];
+        const surface = paper.value === "coldpress" ? surfaces[size.value] : null;
+        const actions = wet.value ? [wetting[wet.value], ...input.actions] : input.actions;
         const ticks = input.times;
-        el("#caption").textContent = descriptions[active];
+        el("#caption").textContent = descriptions[active] + (wet.value ?
+            " A horizontal strip through the middle was prewetted with clear water." : "");
         canvas.setAttribute("aria-label", cases[active]);
         const controls = document.querySelectorAll("button,select");
         for (const button of controls) {
@@ -37,10 +46,11 @@ async function start() {
         progress.style.transform = "scaleX(0)";
         let player;
         try {
-            player = await createPlayer(device, canvas, {...input, ticks}, variant);
+            player = await createPlayer(device, canvas, {...input, ticks, actions, spec: {...input.spec, surface}}, variant);
             const info = adapter.info;
             const gpu = info.isFallbackAdapter ? "Software adapter" : [info.vendor, info.architecture].join(" ");
-            el("#device").textContent = `${gpu} · ${(player.bytes/2**20).toFixed(1)} MiB buffers · 48 × 32 mm flat paper · ${hz} Hz target`;
+            const sheet = surface ? `cold press, ${surface.rms_um} µm RMS` : "flat paper";
+            el("#device").textContent = `${gpu} · ${(player.bytes/2**20).toFixed(1)} MiB buffers · 48 × 32 mm ${sheet} · ${hz} Hz target`;
             output.textContent = "Painting…";
             const rows = await play(device, player, hz, ticks.length, true, tick => {
                 progress.style.transform = `scaleX(${tick/ticks.length})`;
@@ -67,7 +77,7 @@ async function start() {
         };
         el("nav").append(button);
     }
-    el("#replay").onclick = size.onchange = replay;
+    el("#replay").onclick = size.onchange = paper.onchange = wet.onchange = replay;
     await replay();
 }
 start().catch(fail);

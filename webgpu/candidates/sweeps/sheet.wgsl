@@ -24,6 +24,20 @@ struct SweepOrder {
 @group(0) @binding(4) var<storage, read_write> order: SweepOrder;
 
 @compute @workgroup_size(8, 8)
+fn wetPores(@builtin(global_invocation_id) gid: vec3u) {
+    if gid.x >= params.nx || gid.y >= params.ny { return; }
+    let i = gid.y * params.nx + gid.x;
+    let water = dose[i];
+    if water == 0.0 { return; }
+    var cell = sheet[i];
+    addSurface(&cell, water);
+    // A prescribed pore dose must fit. Flag invalid histories for the audit.
+    cell.water.y += water;
+    if cell.water.y > params.capacity { cell.sealed[0][0] = -1.0; }
+    sheet[i] = cell;
+}
+
+@compute @workgroup_size(8, 8)
 fn addDose(@builtin(global_invocation_id) gid: vec3u) {
     if gid.x >= params.nx || gid.y >= params.ny { return; }
     let i = gid.y * params.nx + gid.x;

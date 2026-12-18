@@ -31,14 +31,15 @@ def run(args, browser, candidate, case):
         bundle["spec"]["step"] /= args.solver_step_divisor
         bundle.update(candidate=candidate, repeat=args.repeat, software=args.software)
         sources = replay_sources(candidate)
-        timing = run_browser(browser, bundle, sources, work, software=args.software, windowed=args.windowed, timeout=args.timeout)
+        timing = run_browser(browser, bundle, sources, work, software=args.software, windowed=args.windowed,
+                             timeout=args.timeout, ozone=args.ozone)
         spec = bundle["spec"]
         frames = read_frames(work, spec["nx"], spec["ny"], len(bundle["times"]), len(spec.get("colourants", [None])),
                              coats=spec.get("coats"), lifting=spec.get("lifting", False),
                              brushes=len(bundle.get("strokes", [])))
         export = work / "export"
         export.mkdir()
-        export_run(scene, frames, export)
+        export_run(scene, frames, export, surface=spec.get("surface"))
         assessment = evaluate(scene, case, export, refine_time=args.refine_reference)
         revision_files = {name: hashlib.sha256(data).hexdigest() for name, data in sources.items()}
         times = [r["completed_ms"] for r in timing["warm_samples"]]
@@ -47,7 +48,7 @@ def run(args, browser, candidate, case):
                 "solver_step_divisor": args.solver_step_divisor, "solver_maximum_step_s": spec["step"],
                 "shifted": args.shifted and case == "finite-drop", "software_requested": args.software, "windowed": args.windowed,
                 "chromium": subprocess.check_output([browser, "--version"], text=True).strip(),
-                "host": platform.platform(), "source_sha256": revision_files, "input_bundle_sha256": bundle_hash, "timing": timing,
+                "host": platform.platform(), "ozone": args.ozone, "source_sha256": revision_files, "input_bundle_sha256": bundle_hash, "timing": timing,
                 "warm_median_ms": statistics.median(times)}
         for name, obj in [("pilot-run", meta), ("evaluation", assessment)]:
             (export/f"{name}.json").write_text(json.dumps(obj, indent=2, allow_nan=False)+"\n")
@@ -125,6 +126,7 @@ def main():
     parser.add_argument("--shifted", action="store_true", help="Change the finite drop position and dose")
     parser.add_argument("--browser", help="Path or command name of a Chromium-family browser")
     parser.add_argument("--windowed", action="store_true", help="Use the desktop display to access a hardware adapter unavailable in headless mode")
+    parser.add_argument("--ozone", choices=("x11", "wayland", "xvfb"), help="Select a windowed Linux display backend")
     parser.add_argument("--software", action="store_true", help="Explicitly request SwiftShader")
     parser.add_argument("--refine-reference", type=int, default=1, help="Also score against this many CPU time subdivisions on the same grid")
     parser.add_argument("--solver-step-divisor", type=int, default=1,
@@ -132,6 +134,8 @@ def main():
     parser.add_argument("--repeat", type=int, default=3, help="Warm runs per candidate and scene")
     parser.add_argument("--timeout", type=int, default=240, help="Browser wall-clock limit per case in seconds")
     args = parser.parse_args()
+    if args.ozone:
+        args.windowed = True
     browsers = [args.browser] if args.browser else ["chromium", "google-chrome", "chrome"]
     browser = next(filter(None, map(shutil.which, browsers)), None)
     if not browser:
@@ -139,6 +143,10 @@ def main():
     if min(args.repeat, args.scale, args.timeout, args.refine_reference, args.solver_step_divisor) < 1:
         parser.error("repeat, scale, timeout and both time subdivision factors must be positive")
     candidates = list(dict.fromkeys(args.candidate or ["sweeps", "unsplit"]))
+    if args.case and "wet-cross-tooth" in args.case:
+        if args.candidate and candidates != ["sweeps"]:
+            parser.error("wet-cross-tooth requires the sweeps candidate")
+        candidates = ["sweeps"]
     if args.brushes:
         if args.campaign or args.materials or args.case or args.shifted or args.until is not None or args.out.exists():
             parser.error("Brush comparisons require a fresh directory and complete scenes")

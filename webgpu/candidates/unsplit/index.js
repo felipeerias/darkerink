@@ -7,6 +7,7 @@ export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 1
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
 
 export async function create(device, spec) {
+    if (spec.surface) throw new Error("Unsplit transport requires flat paper");
     const {nx, ny, spacing, step, paper} = spec;
     const {module: shader, rates, count, stride} = await transportShader(
         device, spec, new URL("./transport.wgsl", import.meta.url), 7);
@@ -62,12 +63,13 @@ export async function create(device, spec) {
         pass.end();
         device.queue.submit([encoder.finish()]);
     }
-    function apply(water, pigment) {
+    function apply(water, pigment, pore = false) {
         if (!(water instanceof Float32Array) || water.length !== n ||
             !(pigment instanceof Float32Array) || pigment.length !== count * n) {
             throw new Error("Dose dimensions differ");
         }
         let maxDose = 0;
+        if (pore && pigment.some(x => x !== 0)) throw new Error("Only clear water can prewet pores");
         for (let i = 0; i < n; i++) {
             maxDose = Math.max(maxDose, water[i]);
             if (water[i] !== water[0]) uniformSheet = false;
@@ -76,6 +78,7 @@ export async function create(device, spec) {
         // both infiltration and evaporation reduce the maximum film thickness.
         maxFilm += maxDose;
         integers[10] = Number(uniformSheet);
+        integers[11] = Number(pore);
         device.queue.writeBuffer(params, 0, uniforms);
         device.queue.writeBuffer(doseWater, 0, water);
         device.queue.writeBuffer(dosePigment, 0, pigment);

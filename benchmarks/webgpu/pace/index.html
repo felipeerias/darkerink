@@ -10,6 +10,7 @@ body { margin:0; color:#203139; background:#f8f6f1; font:15px/1.5 system-ui,sans
 main { max-width:1012px; margin:auto; padding:clamp(12px,3vh,42px) 24px }
 header,nav,footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px }
 header { border-bottom:1px solid #c7c9c5; padding-bottom:12px }
+header div:first-child { margin-right:auto }
 h1 { margin:0; font:normal clamp(26px,4vw,40px) Georgia,serif; letter-spacing:-.04em }
 small { text-transform:uppercase; font:600 11px system-ui; letter-spacing:.16em; color:#596963 }
 nav { margin:16px 0 }
@@ -36,7 +37,9 @@ p { margin:10px 0; color:#566663 }
 </style>
 <main>
 <header><div><small>Darker Ink &nbsp; / &nbsp; WebGPU</small><h1>Four studies</h1></div>
-<label>Grid <select id="size"></select></label></header>
+<label>Grid <select id="size"></select></label>
+<label>Paper <select id="paper"><option value="flat">Flat</option></select></label>
+<label>Prewet <select id="wet"><option value="">None</option><option value="surface">Surface</option><option value="pore">Pores</option></select></label></header>
 <nav aria-label="Study"></nav>
 <figure><canvas width="960" height="640"></canvas><div id="progress"></div></figure>
 <footer><button id="replay" disabled>↻ &nbsp; Replay</button><output>Preparing WebGPU…</output></footer>

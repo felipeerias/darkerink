@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// CPU-order, implicit face solves for a flat multi-pigment sheet.
+// CPU-order, implicit face solves for a multi-pigment sheet.
 import {createBlotter} from "../../blot.js";
 import {transportShader} from "../../transport.js";
 
@@ -15,14 +15,20 @@ export async function create(device, spec, {parallel = false} = {}) {
     if (parallel && (Math.max(nx, ny) > 1024 || spec.colourants?.length > 2)) {
         throw new RangeError("Parallel sweeps support up to 1024 cells per axis and two pigments");
     }
-    const shaders = ["sheet", parallel ? "parallel" : "sweeps"].map(name => new URL(`./${name}.wgsl`, import.meta.url));
+    if (spec.surface && (!parallel || !(spec.surface instanceof Float32Array) || spec.surface.length !== 2*nx*ny)) {
+        throw new RangeError("Paper relief needs parallel sweeps and a height and mobility per cell");
+    }
+    const kernels = parallel ? ["parallel", spec.surface ? "relief" : "flat"] : ["sweeps"];
+    const shaders = ["sheet", ...kernels].map(name => new URL(`./${name}.wgsl`, import.meta.url));
     const {module, rates, count, stride} = await transportShader(device, spec, shaders, 5);
+    const types = ["storage", "storage", "uniform", "read-only-storage", "storage", "read-only-storage"];
+    if (spec.surface) types.push("read-only-storage");
     const bindGroupLayout = device.createBindGroupLayout({
-        entries: ["storage", "storage", "uniform", "read-only-storage", "storage", "read-only-storage"].map(
+        entries: types.map(
             (type, binding) => ({binding, visibility: GPUShaderStage.COMPUTE, buffer: {type}})),
     });
     const layout = device.createPipelineLayout({bindGroupLayouts: [bindGroupLayout]});
-    const entryPoints = ["addDose", "firstSweep", "secondSweep", "exchangeAndDry", "finishStep"];
+    const entryPoints = ["addDose", "firstSweep", "secondSweep", "exchangeAndDry", "finishStep", "wetPores"];
     const pipelines = await Promise.all(entryPoints.map(entryPoint => device.createComputePipelineAsync({
         label: entryPoint, layout, compute: {module, entryPoint},
     })));
@@ -43,6 +49,14 @@ export async function create(device, spec, {parallel = false} = {}) {
         usage: storage | GPUBufferUsage.COPY_DST});
     const order = device.createBuffer({label: "Wet step order", size: 8, usage: storage});
     const buffers = [fields, work, parameters, doses, order, rates];
+    let surface;
+    if (spec.surface) {
+        const buffer = device.createBuffer({label: "Height and pore mobility", size: spec.surface.byteLength,
+            usage: storage | GPUBufferUsage.COPY_DST});
+        device.queue.writeBuffer(buffer, 0, spec.surface);
+        buffers.push(buffer);
+        surface = {buffer, nx, ny, spacing};
+    }
     const bindGroup = device.createBindGroup({
         layout: bindGroupLayout,
         entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}})),
@@ -60,19 +74,20 @@ export async function create(device, spec, {parallel = false} = {}) {
     const tilesY = Math.ceil(ny / 8);
     const lines = Math.ceil(Math.max(nx, ny) / (parallel ? 1 : 32));
 
-    function apply(water, pigment) {
+    function apply(water, pigment, pore = false) {
         if (water.length !== cells || pigment.length !== count * cells) throw new Error("Dose dimensions differ");
+        if (pore && pigment.some(x => x !== 0)) throw new Error("Only clear water can prewet pores");
         device.queue.writeBuffer(doses, 0, water);
-        device.queue.writeBuffer(doses, cells * 4, pigment);
-        applyRaster();
+        if (!pore) device.queue.writeBuffer(doses, cells * 4, pigment);
+        applyRaster(null, pore ? pipelines[5] : pipelines[0]);
     }
 
-    function applyRaster(encode) {
+    function applyRaster(encode, pipeline = pipelines[0]) {
         const encoder = device.createCommandEncoder();
         if (encode) encode(encoder, doses);
         const pass = encoder.beginComputePass();
         pass.setBindGroup(0, bindGroup);
-        pass.setPipeline(pipelines[0]);
+        pass.setPipeline(pipeline);
         pass.dispatchWorkgroups(tilesX, tilesY);
         pass.end();
         device.queue.submit([encoder.finish()]);
@@ -102,6 +117,7 @@ export async function create(device, spec, {parallel = false} = {}) {
     const blot = spec.lifting ? await createBlotter(device, cells, count, stride) : null;
     if (blot) buffers.push(...blot.buffers);
     return {
+        surface,
         lift: water => blot.apply(water, fields),
         lifted: blot?.lifted,
         allocatedBufferBytes: buffers.reduce((sum, buffer) => sum + buffer.size, 0),

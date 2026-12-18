@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Input preparation, CPU-independent ledgers and evaluation for the flat-sheet GPU pilot."""
+"""Input preparation, CPU-independent ledgers and evaluation for the GPU pilot."""
 import json
 from dataclasses import asdict
 from math import ceil
@@ -15,13 +15,16 @@ from .brushes import BRUSH_CASES, BrushControl, check_painting, coat_count, hand
 from benchmarks.tools.bench import EXPECTED, digest, read_cases
 from benchmarks.tools.compare import PIGMENTS, TOLERANCES, WATER, compare_runs
 from reference.materials.parameters import Colourant, Paper
+from reference.brush.contact import DRY_CONTACT_SCALE_UM
 from reference.optics import reflectance
 from reference.painting import replay, write_observations
+from reference.paper.relief import elevation_from_scene
 from reference.transport.sources import disk_coverage
 
 MATERIAL_CASES = ("ink-stock", "ink-dilute", "overlap", "wet-mix", "glaze-blue-over-yellow",
                   "glaze-yellow-over-blue", "glaze-stack", "flooded-sheet")
-SOURCES = {name: name for name in ("dry-idle", "finite-drop", *MATERIAL_CASES, *BRUSH_CASES)}
+PAPER_CASES = ("wet-cross-tooth", "prewet-surface", "prewet-pore")
+SOURCES = {name: name for name in ("dry-idle", "finite-drop", *MATERIAL_CASES, *BRUSH_CASES, *PAPER_CASES)}
 SOURCES.update({"flooded-prefix": "flooded-sheet", "reserve-drop": "finite-drop",
                 "simultaneous": "wet-cross-flat", "rewet-unblotted": "rewet-mobile",
                 "overlap": "wet-mix", "glaze-stack": "glaze-blue-over-yellow"})
@@ -40,6 +43,13 @@ def _shape(scene):
     return tuple(round(length / scene["spacing_mm"]) for length in reversed(scene["size_mm"]))
 
 
+def _elevation(scene):
+    ny, nx = _shape(scene)
+    h = scene["spacing_mm"]
+    xy = np.meshgrid((np.arange(nx)+.5)*h, (np.arange(ny)+.5)*h)
+    return elevation_from_scene(scene["relief"], *xy).astype(np.float32)
+
+
 def _impulses(scene):
     ny, nx = _shape(scene)
     h = scene["spacing_mm"]
@@ -50,9 +60,12 @@ def _impulses(scene):
         if action["kind"] == "prewet" and action["layer"] == "surface" and "rect_mm" not in action:
             yield {"time": time, "uniformWater": action["water_ug_mm2"]}
             continue
+        if action["kind"] == "prewet":
+            yield prewet_input(action, scene["size_mm"])
+            continue
         pigment = action.get("pigment_ug", {})
         if action["kind"] not in ("drop", "lift") or not set(pigment) <= scene["paints"].keys():
-            raise ValueError("Unsupported flat-sheet impulse")
+            raise ValueError("Unsupported painting impulse")
         x, y = np.meshgrid((np.arange(nx) + .5) * h, (np.arange(ny) + .5) * h)
         cx, cy = action["center_mm"]
         weights = disk_coverage(x-cx, y-cy, action["radius_mm"], h)
@@ -63,6 +76,17 @@ def _impulses(scene):
         if action["kind"] == "lift":
             dose["lift"] = True
         yield dose
+
+
+def prewet_input(action, size):
+    rect = action.get("rect_mm", [0., 0., *size])
+    x0, y0, x1, y1 = rect
+    if not (0 <= x0 < x1 <= size[0] and 0 <= y0 < y1 <= size[1]) or action["layer"] not in ("surface", "pore"):
+        raise ValueError("Invalid prewet region or layer")
+    loading = action["water_ug_mm2"]
+    if not np.isfinite(loading) or loading < 0:
+        raise ValueError("Invalid prewet loading")
+    return dict(time=action["time_s"], rect=rect, layer=action["layer"], loading=loading)
 
 
 def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
@@ -109,7 +133,11 @@ def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
         scene = _prefix(scene, 1.)
     if until is not None:
         scene = _prefix(scene, until)
-    return scene, inputs(scene, clear_prefix=case == "flooded-prefix")
+    bundle = inputs(scene, clear_prefix=case == "flooded-prefix")
+    if case == "wet-cross-tooth":
+        z = _elevation(scene)
+        bundle["spec"]["surface"] = np.stack((z, np.ones_like(z)), axis=-1).ravel().tolist()
+    return scene, bundle
 
 
 def inputs(scene, *, clear_prefix=False):
@@ -155,18 +183,23 @@ def _scripted_supply(scene, time, remaining=()):
         if action["kind"] in ("stroke", "lift") or action["time_s"] > time:
             continue
         if action["kind"] == "prewet":
-            water += np.prod(scene["size_mm"]) * action["water_ug_mm2"]
+            x0, y0, x1, y1 = action.get("rect_mm", (0., 0., *scene["size_mm"]))
+            water += (x1-x0)*(y1-y0)*action["water_ug_mm2"]
         else:
             water += action["water_ug"]
             pigment += [action.get("pigment_ug", {}).get(p, 0.) for p in scene["paints"]]
     return float(water), pigment
 
 
-def export_run(scene, frames, out):
+def export_run(scene, frames, out, *, surface=None):
     """Preserve pigment identities and the bottom-to-top partition of each deposit."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     shape = _shape(scene)
+    if ("relief" in scene) != (surface is not None):
+        raise ValueError("Export the same paper input supplied to the candidate")
+    elevation = np.zeros(shape, dtype=np.float32) if surface is None else (
+        np.asarray(surface, dtype=np.float32).reshape(*shape, 2)[..., 0])
     area = scene["spacing_mm"]**2
     paints = list(scene["paints"])
     brush_count = len(strokes(scene))
@@ -222,7 +255,7 @@ def export_run(scene, frames, out):
         layers = np.concatenate((sealed, active[None, ...]))
         name = f"frame-{i:03d}"
         np.savez_compressed(out/(name+".npz"), time_s=t, spacing_mm=scene["spacing_mm"],
-                            paints=paints, elevation_um=np.zeros(shape, dtype=np.float32), **fields,
+                            paints=paints, elevation_um=elevation, **fields,
                             optical_layers=layers, visible_optical_layers=layers)
         Image.fromarray(rgb).save(out/(name+".png"))
         masses = {key: field.sum(axis=(-1, -2), dtype=np.float64) * area for key, field in fields.items()}
@@ -241,6 +274,11 @@ def export_run(scene, frames, out):
                 "paper": asdict(Paper(**scene["paper"])),
                 "colourants": {p: asdict(Colourant(**c)) for p, c in scene["paints"].items()},
                 "observations": rows}
+    if surface is not None:
+        z = elevation.astype(float)
+        manifest["relief"] = dict(min_um=float(z.min()), max_um=float(z.max()),
+                                  sampled_sq_um=float((z-z.flat[0]).std()),
+                                  dry_contact_scale_um=scene.get("dry_contact_scale_um", DRY_CONTACT_SCALE_UM))
     write_observations(rows, paints, out/"observations.csv")
     (out/"run.json").write_text(json.dumps(manifest, indent=2, allow_nan=False)+"\n")
 
@@ -393,6 +431,7 @@ def _controls(scene, case, directory):
     paper_rgb = reflectance.spectrum_srgb(reflectance.paper_spectrum()).astype(int)
     checks = []
     previous_evaporation = 0.
+    elevation = _elevation(scene) if "relief" in scene else None
     brush = BrushControl(scene)
     previous_lift = np.zeros(1+len(scene["paints"]))
     for i, t in enumerate(scene["observations_s"]):
@@ -408,6 +447,8 @@ def _controls(scene, case, directory):
             errors.append("Blot ledger decreased or changed without a blot")
         previous_lift = lifted
         with np.load(directory/(name+".npz"), allow_pickle=False) as frame:
+            if elevation is not None and not np.array_equal(frame["elevation_um"], elevation):
+                errors.append("Paper elevation differs from the prescribed float32 sheet")
             # Reconstruct budgets from candidate fields and the independent scripted source.
             # The v1 document exposes evaporation as a ledger, including no external supply.
             area = h*h
@@ -438,6 +479,16 @@ def _controls(scene, case, directory):
             if not supplied:
                 if any(np.any(frame[key]) for key in (*WATER, *PIGMENTS)) or row["evaporated_water_ug"] != 0.:
                     errors.append("Blank sheet has nonzero inventory")
+            if case in ("prewet-pore", "prewet-surface") and t == 0.:
+                action = impulses[0]
+                x0, y0, x1, y1 = action["rect"]
+                dx = np.diff(np.clip(np.arange(nx+1)*h, x0, x1))
+                dy = np.diff(np.clip(np.arange(ny+1)*h, y0, y1))
+                prescribed = action["loading"]*np.outer(dy, dx)/area
+                for layer in ("surface", "pore"):
+                    expected = prescribed if layer == action["layer"] else 0.
+                    if not np.allclose(frame[layer+"_water"], expected, rtol=1.e-7, atol=1.e-8):
+                        errors.append("Prewet footprint differs in the "+layer+" layer")
             if (SOURCES[case] == "finite-drop" or case in ("ink-stock", "ink-dilute")) and impulses and t == impulses[0]["time"]:
                 action = impulses[0]
                 for key, values in (("surface_water", action["water"]),
@@ -497,10 +548,10 @@ def _controls(scene, case, directory):
                     errors.append("Uniform pore uptake outside kinetic bounds")
             if case in MATERIAL_CASES:
                 _material_checks(case, scene, impulses, frame, order, t, pigment_limits, sample, errors)
-            if case in BRUSH_CASES:
+            if case in BRUSH_CASES or case == "wet-cross-tooth":
                 if case == "brush-deposit-only":
                     brush.check_deposit(frame, sample, errors)
-                check_painting(case, frame, row, sample, errors)
+                check_painting("wet-cross-flat" if case == "wet-cross-tooth" else case, frame, row, sample, errors)
             optical_layers = frame["optical_layers"][:, order]
         with Image.open(directory/(name+".png")) as image:
             rendered = np.asarray(image).astype(np.int16)

@@ -3,7 +3,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {Brush} from "../../webgpu/brush.js";
-import {createPainting} from "../../webgpu/painting.js";
+import {createPainting, resolveActions} from "../../webgpu/painting.js";
 
 const spec = {nx: 40, ny: 30, spacing: 0.4};
 const points = [[0, -1, 3, 0], [0.5, 4, 3, 1.3], [1, 8, 3, 1.5], [1.3, 8, 3, 2.2],
@@ -11,6 +11,26 @@ const points = [[0, -1, 3, 0], [0.5, 4, 3, 1.3], [1, 8, 3, 1.5], [1.3, 8, 3, 2.2
 const stroke = {points, stops: points.map(p => p[0]), turning: true, transfer: 7,
                 water: 120, pigment: [15], dwell: 1};
 const integral = a => a.reduce((sum, x) => sum+x, 0)*spec.spacing**2;
+
+test("a clear prewet covers fractional cells in its prescribed layer before the first stroke", async () => {
+    const grid = {nx: 4, ny: 3, spacing: 1, colourants: [{}, {}]};
+    for (const layer of ["surface", "pore"]) {
+        const actions = resolveActions([{time: 0, rect: [.5, .25, 2.25, 2], loading: 8, layer}], grid);
+        const history = [];
+        const solver = {
+            apply: (water, pigment, pore) => history.push({water, pigment, pore}),
+            advance: dt => history.push(dt),
+        };
+        const mark = {...stroke, points: [[0, 1, 1, 1], [.1, 2, 1, 1]], stops: [0, .1], pigment: [1, 0]};
+        const painting = createPainting(solver, {spec: grid, times: [.1], strokes: [mark], brushStep: .1}, actions);
+        await painting.advanceThrough(.1);
+        assert.deepEqual([...history[0].water], [3, 6, 1.5, 0, 4, 8, 2, 0, 0, 0, 0, 0]);
+        assert.deepEqual(history[0].pigment, new Float32Array(24));
+        assert.equal(history[0].pore, layer === "pore");
+        assert.ok(history[1].pigment.some(v => v > 0));
+        assert.equal(history[2], .1);
+    }
+});
 
 test("streamed and scripted segments preserve the same turn, lift, dose and remaining load", () => {
     const whole = new Brush(spec, stroke);

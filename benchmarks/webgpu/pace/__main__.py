@@ -12,9 +12,11 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from ..browser import run_browser, replay_sources, read_frames
+from ..oracle import prewet_input
 from .compare import report
+from .paper import SIZE_MM, paper_input, sheet_bytes
 from .quality import score
-from .scenes import CASES, CHECKS, FRAMES, HZ, workload
+from .scenes import CASES, CHECKS, FRAMES, HZ, PREWET, workload
 from .targets import digest, reference_frames
 
 HERE = Path(__file__).parent
@@ -31,14 +33,24 @@ def assets(variant):
     return files
 
 
-def preview(widths, variant):
+def add_paper(files, width):
+    surface = paper_input(width)
+    files[surface["url"]] = sheet_bytes(width)
+    return surface
+
+
+def preview(widths, variant, stock=None, prewet=None):
     files = assets(variant)
     del files["replay.js"]
     files["studio.html"] = (HERE/"index.html").read_bytes()
     files["viewer.js"] = (HERE/"viewer.js").read_bytes()
     bundles = {w: {c: workload(c, w) for c in CASES} for w in widths}
-    files["inputs.json"] = json.dumps(dict(cases=CASES, bundles=bundles, variant=variant,
-                                          hz=HZ), allow_nan=False).encode()
+    surfaces = {w: add_paper(files, w) for w in widths} if variant.get("parallel") else {}
+    wetting = {layer: prewet_input(dict(PREWET, layer=layer), SIZE_MM) for layer in ("surface", "pore")}
+    files["inputs.json"] = json.dumps(dict(cases=CASES, bundles=bundles, variant=variant, surfaces=surfaces,
+                                          wetting=wetting, prewet=prewet,
+                                          stock=stock or ("coldpress" if surfaces else "flat"), hz=HZ),
+                                     allow_nan=False).encode()
     return files
 
 
@@ -47,7 +59,7 @@ def serve_preview(args, parser):
     if args.case or len(args.variant or []) > 1 or args.out:
         parser.error("--serve displays all four scenes for a single variant without an output directory")
     variant = VARIANTS[(args.variant or ["parallel"])[0]]
-    files = preview(args.width or [480, 960], variant)
+    files = preview(args.width or [480, 960], variant, args.paper, args.prewet)
     with serve(files, args.port) as server:
         print(f"Open http://127.0.0.1:{server.server_port}/ in a WebGPU browser. Ctrl+C stops the server.", flush=True)
         try:
@@ -88,7 +100,10 @@ def summarize(samples, paced=False, count=FRAMES):
 
 
 def run(args, case, variant, width, targets, source):
-    payload = workload(case, width)
+    payload = workload(case, width, args.paper, args.prewet)
+    files = source.copy()
+    if args.paper == "coldpress":
+        add_paper(files, width)
     ticks = payload.pop("times")
     payload.update(ticks=ticks, times=[i/HZ for i in CHECKS], checks=CHECKS, hz=HZ)
     scene_hash = digest(payload)
@@ -96,9 +111,9 @@ def run(args, case, variant, width, targets, source):
     out = args.out/str(width)/case/variant
     out.mkdir(parents=True, exist_ok=False)
     spec = payload["spec"]
-    print(f"{case} {width} × {spec['ny']} {variant}", flush=True)
+    print(f"{case} {width} × {spec['ny']} {args.paper} {args.prewet or 'dry'} {variant}", flush=True)
     with TemporaryDirectory(dir=out) as tmp:
-        timing = run_browser(args.browser, payload, source, Path(tmp), software=args.software,
+        timing = run_browser(args.browser, payload, files, Path(tmp), software=args.software,
                              windowed=args.windowed, timeout=args.timeout, ozone=args.ozone,
                              window_size=(max(1100, width+80), max(840, spec["ny"]+160)))
         frames = read_frames(Path(tmp), width, spec["ny"], len(CHECKS), len(spec.get("colourants", [None])),
@@ -106,6 +121,7 @@ def run(args, case, variant, width, targets, source):
         quality = score(targets, frames, spec["spacing"], out)
     stats = summarize(timing["warm_samples"], args.paced)
     record = dict(case=case, width=width, height=spec["ny"], variant=variant, config=VARIANTS[variant],
+                  paper=args.paper, prewet=args.prewet,
                   mode="paced" if args.paced else "serial", hz=HZ, controls=quality, metrics=stats,
                   adapter=timing["adapter"], chromium=args.version, platform=platform.platform(), windowed=args.windowed,
                   ozone=args.ozone, scorer_sha256=hashlib.sha256((HERE/"quality.py").read_bytes()).hexdigest(),
@@ -135,6 +151,8 @@ def main(argv=None):
     p.add_argument("--cache", type=Path, default=Path("tmp/pace/targets"))
     p.add_argument("--width", type=int, action="append")
     p.add_argument("--case", choices=CASES, action="append")
+    p.add_argument("--paper", choices=("flat", "coldpress"), help="Benchmark stock or initial preview selection")
+    p.add_argument("--prewet", choices=("surface", "pore"), help="Prewet a central strip before the first stroke")
     p.add_argument("--variant", choices=VARIANTS, action="append")
     p.add_argument("--repeat", type=int, default=3)
     p.add_argument("--timeout", type=int, default=600)
@@ -154,12 +172,15 @@ def main(argv=None):
     if args.max_regression is not None:
         p.error("--max-regression requires --compare")
     variants = list(dict.fromkeys(args.variant or ["parallel"]))
+    if args.paper == "coldpress" and any(not VARIANTS[v].get("parallel") for v in variants):
+        p.error("Cold-press transport requires the parallel solver")
     if any(w < 48 or w % 3 for w in args.width or ()):
         p.error("Choose widths divisible by three and at least 48 pixels")
     if "parallel" in variants and any(w > 1024 for w in args.width or ()):
         p.error("The parallel solver supports up to 1024 cells per axis")
     if args.serve:
         return serve_preview(args, p)
+    args.paper = args.paper or "flat"
     if not args.out:
         p.error("Choose a fresh output directory or --serve")
     if args.out.exists():
@@ -175,7 +196,7 @@ def main(argv=None):
     results = []
     for width in dict.fromkeys(args.width or [480]):
         for case in dict.fromkeys(args.case or CASES):
-            targets = reference_frames(case, width, args.cache)
+            targets = reference_frames(case, width, args.cache, args.paper, args.prewet)
             for variant in variants:
                 record = run(args, case, variant, width, targets, sources[variant])
                 if results and results[0]["adapter"] != record["adapter"]:

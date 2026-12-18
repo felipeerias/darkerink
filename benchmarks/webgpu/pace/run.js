@@ -70,4 +70,4 @@ async function run() {
     try { await Promise.race([measure(), failure]); }
     finally { device.destroy(); }
 }
-run().catch(error => post("error", String(error.stack || error)));
+run().catch(error => post("error", String(error.stack || error.message || error)));

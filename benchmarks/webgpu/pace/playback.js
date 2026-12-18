@@ -1,22 +1,41 @@
 // SPDX-License-Identifier: MPL-2.0
-import {createPainting} from "./painting.js";
+import {createPainting, resolveActions} from "./painting.js";
 import {createRenderer} from "./optics.js";
 import {screen} from "./screen.js";
 import {createRaster} from "./raster.js";
 
 const now = () => performance.now();
 const vsync = () => new Promise(resolve => requestAnimationFrame(resolve));
+const sheets = new WeakMap();
+
+// Only immutable, unpainted sheet data is shared across independent trials.
+async function readPaper(surface, cells) {
+    if (!sheets.has(surface)) {
+        const response = await fetch(surface.url);
+        if (!response.ok) throw new Error("Cannot load the paper surface");
+        const bytes = await response.arrayBuffer();
+        const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        if (bytes.byteLength !== 8*cells ||
+            Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== surface.sha256) {
+            throw new Error("Paper input differs from the requested grid or specimen");
+        }
+        sheets.set(surface, new Float32Array(bytes));
+    }
+    return sheets.get(surface);
+}
 
 // Every request advances exactly one scheduled pose and draws the entire
 // sheet. Keep the preview and the timed path on the same submission code.
 export async function createPlayer(device, canvas, input, variant) {
     const {spec, optics, ticks} = input;
     const backend = await import(`./candidates/${variant.solver}/index.js`);
-    const solver = await backend.create(device, spec, variant);
-    const renderer = await createRenderer(device, optics, spec.nx*spec.ny, spec.coats, variant.sparse);
+    const cells = spec.nx*spec.ny;
+    const sheet = spec.surface ? {...spec, surface: await readPaper(spec.surface, cells)} : spec;
+    const solver = await backend.create(device, sheet, variant);
+    const renderer = await createRenderer(device, optics, cells, spec.coats, variant.sparse, solver.surface);
     const present = await screen(device, spec, renderer.image, canvas);
     const raster = variant.raster ? await createRaster(device, spec) : null;
-    const painting = createPainting(solver, {...input, times: ticks}, [], raster);
+    const painting = createPainting(solver, {...input, times: ticks}, resolveActions(input.actions, spec), raster);
     let fields;
     return {
         bytes: solver.allocatedBufferBytes + renderer.allocatedBufferBytes + (raster?.bytes ?? 0),

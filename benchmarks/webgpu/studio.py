@@ -37,7 +37,8 @@ def serve(files, port):
                 return self.send_error(404)
             mime = {".html": "text/html", ".js": "text/javascript", ".json": "application/json"}
             self.send_response(200)
-            self.send_header("Content-Type", mime.get(Path(name).suffix, "text/plain") + "; charset=utf-8")
+            content_type = mime.get(Path(name).suffix, "text/plain") + "; charset=utf-8"
+            self.send_header("Content-Type", "application/octet-stream" if name.endswith(".bin") else content_type)
             self.send_header("Content-Length", str(len(files[name])))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()

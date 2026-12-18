@@ -32,7 +32,25 @@ fn solve(lane: u32) {
     }
 }
 
-fn transport(lane: u32, first: u32, stride: u32, length: u32, layer: u32, diffusivity: f32) {
+// Reuse the x components for a reduction while preserving solved fluxes in z.
+fn anyLane(lane: u32, anyWet: bool) -> bool {
+    rows[lane].x = select(0.0, 1.0, anyWet);
+    workgroupBarrier();
+    if lane < 16u {
+        var flag = rows[lane].x;
+        for (var j = 16u; j < 256u; j += 16u) { flag = max(flag, rows[lane+j].x); }
+        rows[lane].x = flag;
+    }
+    workgroupBarrier();
+    if lane == 0u {
+        var flag = rows[0].x;
+        for (var j = 1u; j < 16u; j++) { flag = max(flag, rows[j].x); }
+        rows[0].x = flag;
+    }
+    return workgroupUniformLoad(&rows[0]).x > 0.0;
+}
+
+fn flatFlux(lane: u32, first: u32, stride: u32, length: u32, layer: u32, diffusivity: f32) {
     // Include all faces. Dry-dry and sealed boundary faces transfer zero.
     let scale = params.dt * diffusivity / (params.spacing * params.spacing);
     for (var j = lane; j < 1024u; j += 256u) {
@@ -42,8 +60,8 @@ fn transport(lane: u32, first: u32, stride: u32, length: u32, layer: u32, diffus
             let a = sheet[i].water[layer];
             let b = sheet[i+stride].water[layer];
             let total = a+b;
-            var c = scale*total/params.capacity;
-            if layer == 0u { c = scale*total/(2.0*params.capacity+total); }
+            var c = scale*total/(2.0*params.capacity+total);
+            if layer == 1u { c = scale*poreFactor(i, i+stride)*total/params.capacity; }
             let weight = c/(1.0+2.0*c);
             equation = vec4f(weight, weight, weight*(a-b), 0.0);
         }
@@ -51,7 +69,14 @@ fn transport(lane: u32, first: u32, stride: u32, length: u32, layer: u32, diffus
     }
     storageBarrier();
     solve(lane);
+}
 
+fn transport(lane: u32, first: u32, stride: u32, length: u32, layer: u32, diffusivity: f32) {
+    if layer == 0u {
+        filmFlux(lane, first, stride, length, diffusivity);
+    } else {
+        flatFlux(lane, first, stride, length, layer, diffusivity);
+    }
     // There is exactly one signed transfer per face. Form outgoing
     // fractions of available water before overwriting the fluxes.
     var mix: array<vec4f, 4>;
@@ -117,21 +142,8 @@ fn sweep(line: u32, lane: u32, second: bool) {
         if !second { work[i].initiallyDry = select(1u, 0u, wet); }
         anyWet = anyWet || wet;
     }
-    rows[lane].x = select(0.0, 1.0, anyWet);
-    workgroupBarrier();
-    if lane < 16u {
-        var flag = rows[lane].x;
-        for (var j = 16u; j < 256u; j += 16u) { flag = max(flag, rows[lane+j].x); }
-        rows[lane].x = flag;
-    }
-    workgroupBarrier();
-    if lane == 0u {
-        var flag = rows[0].x;
-        for (var j = 1u; j < 16u; j++) { flag = max(flag, rows[j].x); }
-        rows[0].x = flag;
-        if !second && flag > 0.0 { atomicStore(&order.wasWet, 1u); }
-    }
-    if workgroupUniformLoad(&rows[0]).x == 0.0 { return; }
+    if !anyLane(lane, anyWet) { return; }
+    if !second && lane == 0u { atomicStore(&order.wasWet, 1u); }
     transport(lane, first, stride, length, 0u, params.surfaceDiff);
     transport(lane, first, stride, length, 1u, params.poreDiff * select(1.0, params.crossgrain, vertical));
 }

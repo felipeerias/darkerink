@@ -35,7 +35,8 @@ async function main() {
 
     async function replay() {
         const cells = spec.nx * spec.ny;
-        const doses = resolveActions(actions, cells, count);
+        const doses = resolveActions(actions, spec);
+        if (spec.surface) spec.surface = new Float32Array(spec.surface);
         const setup = performance.now();
         const renderer = await createRenderer(device, optics, cells, spec.coats);
         const opticsSetupMs = performance.now() - setup;
@@ -44,7 +45,7 @@ async function main() {
         let solverBufferBytes;
         async function trial(mode, last) {
             const init = performance.now();
-            const solver = await implementation.create(device, spec);
+            const solver = await implementation.create(device, spec, {parallel: !!spec.surface});
             try {
                 solverBufferBytes = solver.allocatedBufferBytes;
                 if (!Number.isSafeInteger(solverBufferBytes) || solverBufferBytes < 1) throw new Error("Missing candidate buffer inventory");
@@ -112,4 +113,4 @@ async function main() {
     } finally { device.destroy(); }
 }
 
-main().catch(async error => { await post("error", String(error.stack || error)); });
+main().catch(async error => { await post("error", String(error.stack || error.message || error)); });

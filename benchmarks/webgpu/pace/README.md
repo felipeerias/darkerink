@@ -21,9 +21,40 @@ Open [the viewer](http://127.0.0.1:8074/) in a WebGPU browser. Choose a mark and
 
 The fourth drawing follows [Kaku Navi's Japanese stroke order](https://kaku-navi.com/kanji/kanji07733.html). The handle paths and contact depths are original. Frames 30, 72, 108 and 144 show one more completed stroke each. The turns and lifts are simulated. There is no glyph mask or prerecorded paint.
 
-All four use the same flat 48 × 32 mm paper. Each run covers 2.4 simulated seconds with 144 prescribed stops and one canvas draw per stop. Handle positions follow cubic splines with monotone pressure interpolation between extrema. Finite reservoirs, pressure, brush speed and the transfer length determine the dose. These are short wet trajectories. The materials and gestures are engineering inputs. Claims about a real paper stock, a particular ink formulation, fully dried colour, screen scanout and live pen latency need separate evidence.
+All four use a 48 × 32 mm page. Each run covers 2.4 simulated seconds with 144 prescribed stops and one canvas draw per stop. Handle positions follow cubic splines with monotone pressure interpolation between extrema. Finite reservoirs, pressure, brush speed and the transfer length determine the dose. These are short wet trajectories. The materials and gestures are engineering inputs. Claims about a real paper stock, a particular ink formulation, fully dried colour, screen scanout and live pen latency need separate evidence.
 
-## First desktop measurement
+## Change the paper
+
+The preview starts on dry **Cold press**. Switch to **Flat** for the original sheet. **Prewet** adds 1,653 µg of clear water to a 28.5 × 5.8 mm strip before the first stroke. **Surface** leaves a film available for immediate mixing. **Pores** puts the same dose inside the sheet. Try the wet crossing and watch the blue edge as the second stroke arrives. The path, brush load, timing and pigments stay fixed across all six settings.
+
+Timed runs keep the original dry flat default for reproducibility. Specify the stock and optional wetting layer in the command. Each combination has a separate CPU target and input hash. Compare optimisations using identical combinations.
+
+```sh
+python3 -m benchmarks.webgpu pace tmp/pace/tooth-dry --width 960 --paper coldpress --paced
+python3 -m benchmarks.webgpu pace tmp/pace/tooth-wet --width 480 --paper coldpress --prewet surface --paced
+python3 -m benchmarks.webgpu pace --serve --paper flat --prewet pore
+```
+
+The [paper input](paper.py) uses the [scan-fitted generator](../../../reference/paper/coldpress.py) with seed 31. The 0.5 µm RMS amplitude is an illustrative choice on the native 960 × 640 sheet. Coarser grids average the same heights over each cell. The pore mobility field uses the reference formation model with log standard deviation 0.18. A hash protects each unpainted binary sheet. Its two float32 values per cell add 4.69 MiB at 960 × 640. Generation runs on the host. Fetch, verification and upload are part of cold setup.
+
+Only `parallel` handles cold press. The [surface solve](../../../webgpu/candidates/sweeps/relief.wgsl) lets water cross a face once it clears the higher bed. It recomputes which sides can spill at the end of the step, limits roundoff overdrafts, then carries pigment with the accepted fluxes. A line that still changes after 12 solves flags an invalid checkpoint. The CPU can also shorten a step and retry. Pore flow uses harmonic face mobility. The renderer reads the same sheet and applies illustrative raking light to the paper spectrum before composing the paint. Full brush contact is still assumed. Dry-brush contact, clogging and surface dispersion need separate work.
+
+### Paper measurements
+
+The [paper run](../measurements/paper.json) records a single warm replay per setting and study on an NVIDIA RTX A1000 with Chromium 159. The timings use Xvfb, where even a simple redraw fell below the requested 60 Hz. The table shows how much this varies. Use a visible desktop for frame-rate decisions.
+
+| Study at 960 × 640 | Flat fps | Cold press fps | Flat redraw fps | Cold press redraw fps | Change in surface pigment |
+|---|---:|---:|---:|---:|---:|
+| Crossing | 35.2 | 33.7 | 44.5 | 43.2 | 3.01% |
+| Carbon | 33.9 | 25.0 | 43.7 | 28.9 | 5.01% |
+| Washes | 32.4 | 32.3 | 43.4 | 43.5 | 2.62% |
+| 水 | 38.7 | 29.5 | 42.7 | 33.8 | 4.65% |
+
+All 64 checkpoints passed the existing field, load, mass and colour checks. These cover the four dry studies on each paper at 960 × 640 and both prewet layers on cold press at 480 × 320. Maximum sRGB channel error was one 8-bit level. The virtual display has different scheduling costs from the earlier Wayland measurement below.
+
+Both sheets started dry. The last column isolates transport from lighting. It sums absolute differences between CPU surface pigment fields over all cells and colours at 2.4 s and divides by the suspended surface mass on the flat sheet. This measures the effect of changing the paper. Each GPU result is scored separately against its own CPU fields.
+
+## First desktop measurement on flat paper
 
 On an NVIDIA RTX A1000, Chromium 159 on Wayland, a 960 × 640 sheet fit inside a 1056 × 652 viewport at device pixel ratio 1. The [measurement record](../measurements/pace.json) preserves the build, reference identities, buffer sizes, errors and timing distributions. One timed baseline and three timed optimised replays per case used the same display, inputs and CPU checks. This first comparison estimates the scale of the change. Small differences need more repeats and alternating order.
 

@@ -1,6 +1,6 @@
 # DarkerInk
 
-DarkerInk simulates watercolour and Japanese ink on paper. The working Python CPU reference follows brush delivery, surface and pore flow, pigment deposition, drying and rewetting. Two experimental WebGPU solvers now paint moving strokes, mix colours, preserve dry glazes and blot rewetted ink on flat sheets. They are the first implementation trial for a future embeddable library.
+DarkerInk simulates watercolour and Japanese ink on paper. The working Python CPU reference follows brush delivery, surface and pore flow, pigment deposition, drying and rewetting. Two experimental WebGPU solvers paint moving strokes, mix colours, preserve dry glazes and blot rewetted ink. The parallel solver also models flow over uneven paper. They are the first implementation trial for a future embeddable library.
 
 ## Run one case
 
@@ -19,7 +19,7 @@ Run `python -m pytest` from the root for the complete model, benchmark and study
 
 ## Watch four WebGPU studies
 
-Run `python3 -m benchmarks.webgpu pace --serve` and open [the studies](http://127.0.0.1:8074/) in a WebGPU browser. The page simulates a wet crossing, carbon ink, two meeting washes and [水 in four strokes](http://127.0.0.1:8074/#mizu). Switch between 480 × 320 and 960 × 640 or replay the same path. [Frame measurements and CPU checks](benchmarks/webgpu/pace/README.md)
+Run `python3 -m benchmarks.webgpu pace --serve` and open [the studies](http://127.0.0.1:8074/) in a WebGPU browser. The page simulates a wet crossing, carbon ink, two meeting washes and [水 in four strokes](http://127.0.0.1:8074/#mizu). Replay the same path on flat or cold-press paper, dry or prewetted, at 480 × 320 or 960 × 640. [Frame measurements and CPU checks](benchmarks/webgpu/pace/README.md)
 
 ## Try a brush in the browser
 

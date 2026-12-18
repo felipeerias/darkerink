@@ -96,7 +96,8 @@ def run_browser(browser, bundle, sources, work, *, software, windowed, timeout, 
                 return self.reply(200, payload, "application/json")
             if resource not in sources:
                 return self.reply(404)
-            self.reply(200, sources[resource], "text/javascript" if resource.endswith(".js") else "text/plain")
+            mime = {".js": "text/javascript", ".bin": "application/octet-stream"}
+            self.reply(200, sources[resource], mime.get(Path(resource).suffix, "text/plain"))
 
         def do_POST(self):
             if not self.path.startswith(prefix):

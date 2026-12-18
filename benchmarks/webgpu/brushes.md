@@ -81,4 +81,4 @@ for scale in (1, 2, 4):
         print(scale, divisor, row["lifted_water_ug"], row["lifted_pigment_ug"][0])
 ```
 
-The brush load law and pen mapping remain illustrative. This milestone checks flat-sheet delivery and the interaction with the two existing transport schemes. Paper relief, fibre-scale contact and prewet rectangles require their own controls. The asymmetric scene stays reserved.
+The brush load law and pen mapping remain illustrative. This milestone checks flat-sheet delivery and the interaction with the two existing transport schemes. The [paper studies](pace/README.md#change-the-paper) add surface relief and prewet rectangles. Fibre-scale brush contact remains open. The asymmetric scene stays reserved.

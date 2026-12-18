@@ -5,11 +5,13 @@ from scipy.interpolate import CubicSpline, PchipInterpolator
 
 from reference.brush.contact import footprint_mm
 from ..oracle import inputs
+from .paper import FORMATION, SIZE_MM, heights, paper_input
 
 HZ = 60
 FRAMES = 144
 CHECKS = (30, 72, 108, FRAMES)
 CASES = {"crossing": "Wet crossing", "ink": "Carbon gesture", "wash": "Meeting washes", "mizu": "水 · Water"}
+PREWET = dict(kind="prewet", time_s=0., rect_mm=[10.1, 12.3, 38.6, 18.1], water_ug_mm2=10.)
 
 
 def stroke(first, last, paint, water, solid, anchors):
@@ -34,7 +36,7 @@ def stroke(first, last, paint, water, solid, anchors):
                 transfer_length_mm=float(transfer))
 
 
-def scene(name, width):
+def scene(name, width, stock="flat", prewet=None):
     if type(width) is not int or width < 48 or width % 3:
         raise ValueError("Width must be a multiple of three of at least 48 pixels")
     blue, rose, ink = "ultramarine", "permanent_carmin", "carbon"
@@ -77,15 +79,27 @@ def scene(name, width):
               ink: dict(capture_per_s=.08, release_per_s=0., passage=.35)}
     paper = dict(capacity_ug_mm2=65, surface_diffusivity_mm2_s=1.1, pore_diffusivity_mm2_s=.08,
                  infiltration_per_s=.07, evaporation_ug_mm2_s=.95, crossgrain_ratio=.65)
-    return dict(version=1, title=CASES[name], size_mm=[48, 32], spacing_mm=48/width,
+    material = {}
+    if stock == "coldpress":
+        material = dict(formation=FORMATION.copy(), relief=dict(elevation_um=heights(width).tolist()))
+    elif stock != "flat":
+        raise ValueError(f"Unknown paper {stock}")
+    chosen = {k: v for k, v in paints.items() if any(k in a["pigment_ug"] for a in actions)}
+    if prewet is not None:
+        if prewet not in ("pore", "surface"):
+            raise ValueError("Choose a surface or pore prewet")
+        actions.insert(0, dict(PREWET, layer=prewet))
+    return dict(version=1, title=CASES[name], size_mm=list(SIZE_MM), spacing_mm=48/width, **material,
                 # Avoid splitting a tick into a full step and a roundoff-sized remainder.
                 step_s=1/HZ+1e-12, brush_step_s=1/HZ+1e-12, paper=paper, actions=actions,
-                paints={k: v for k, v in paints.items() if any(k in a["pigment_ug"] for a in actions)},
+                paints=chosen,
                 observations_s=[i/HZ for i in range(1, FRAMES+1)])
 
 
-def workload(name, width):
-    s = scene(name, width)
+def workload(name, width, stock="flat", prewet=None):
+    s = scene(name, width, stock, prewet)
     bundle = inputs(s)
     bundle["spec"]["coats"] = 4
+    if stock == "coldpress":
+        bundle["spec"]["surface"] = paper_input(width)
     return bundle

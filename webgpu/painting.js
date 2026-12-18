@@ -1,12 +1,24 @@
 // SPDX-License-Identifier: MPL-2.0
 import {Brush} from "./brush.js";
 
-export function resolveActions(actions, cells, count) {
+export function resolveActions(actions, spec) {
+    const {spacing: h, nx, ny} = spec;
+    const cells = nx*ny, count = spec.colourants?.length ?? 1;
     return actions.map(action => {
         const water = new Float32Array(cells);
         const pigment = new Float32Array(cells * count);
         if ("uniformWater" in action) {
             water.fill(action.uniformWater);
+        } else if (action.rect) {
+            const [x0, y0, x1, y1] = action.rect;
+            for (let y = 0; y < ny; y++) {
+                const dy = Math.min((y+1)*h, y1)-Math.max(y*h, y0);
+                if (dy <= 0) continue;
+                for (let x = 0; x < nx; x++) {
+                    const dx = Math.min((x+1)*h, x1)-Math.max(x*h, x0);
+                    if (dx > 0) water[y*nx+x] = action.loading*dx*dy/(h*h);
+                }
+            }
         } else {
             action.indices.forEach((cell, i) => {
                 water[cell] = action.water[i];
@@ -15,7 +27,7 @@ export function resolveActions(actions, cells, count) {
                 }
             });
         }
-        return {time: action.time, lift: action.lift, water, pigment};
+        return {time: action.time, lift: action.lift, pore: action.layer === "pore", water, pigment};
     }).sort((a, b) => a.time-b.time);
 }
 
@@ -55,7 +67,7 @@ export function createPainting(solver, {spec, times, strokes = [], brushStep, id
             while (event < impulses.length && impulses[event].time === stop) {
                 const dose = impulses[event++];
                 if (dose.lift) await solver.lift(dose.water);
-                else await solver.apply(dose.water, dose.pigment);
+                else await solver.apply(dose.water, dose.pigment, dose.pore);
             }
         }
         return time;
