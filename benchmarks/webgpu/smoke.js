@@ -43,12 +43,21 @@ async function failures(device, spec) {
         } finally { solver.dispose(); }
     }
 
-    // Force the exact non-convergence branch on an isolated shader build.
+    // Force each non-convergence branch on an isolated shader build.
+    for (const [loop, message] of [["attempt < 12u", "spill solve failed"],
+                                    ["iteration < 1024u", "outflow limiter failed"]]) {
+        await rejectedLine(device, spec, loop, message);
+    }
+}
+
+async function rejectedLine(device, spec, loop, message) {
+    const n = spec.nx*spec.ny;
+    const water = new Float32Array(n), pigment = new Float32Array(n);
     const original = globalThis.fetch;
     globalThis.fetch = async (url, options) => {
         const response = await original(url, options);
         if (!String(url).endsWith("/relief.wgsl")) return response;
-        return new Response((await response.text()).replace("attempt < 12u", "attempt < 0u"));
+        return new Response((await response.text()).replace(loop, "false"));
     };
     let solver;
     try {
@@ -61,7 +70,7 @@ async function failures(device, spec) {
         solver.apply(water, pigment);
         const initial = await read(device, solver.pack());
         solver.advance(.01);
-        await rejected(solver.status.check(), "spill solve failed");
+        await rejected(solver.status.check(), message);
         const after = await read(device, solver.pack());
         assert(initial.every((v, i) => v === after[i]), "Rejected line transfers leave fields unchanged");
     } finally { solver.dispose(); }
@@ -124,6 +133,25 @@ async function edgeCases(device, spec) {
     assert(exact.every((v,i) => v === tail[i]), "Wet sweep order survives a rounded boundary");
 }
 
+async function coatOverflow(device, input) {
+    const paper = {...input.spec.paper, evaporation_ug_mm2_s: 10, infiltration_per_s: 0,
+        surface_diffusivity_mm2_s: 0, pore_diffusivity_mm2_s: 0};
+    const colourants = input.spec.colourants.map(p => ({...p, release_per_s: 0}));
+    const spec = {...input.spec, paper, colourants, step: 1, coats: 1};
+    const times = [0, 1, 2];
+    const actions = times.map(time => ({time, indices: [1], water: [1], pigment: [1, 0]}));
+    for (const solver of ["sweeps", "unsplit"]) {
+        const painting = await createSession(device, {spec, optics: input.optics, times, actions}, {solver});
+        try {
+            await painting.advanceThrough(1);
+            await painting.check();
+            await painting.advanceThrough(2);
+            await rejected(painting.check(), "coat overflow");
+            await rejected(painting.render(), "coat overflow");
+        } finally { painting.dispose(); }
+    }
+}
+
 async function sessions(device, input, relief, carbon) {
     const variant = {solver: "sweeps", parallel: true, raster: true, sparse: true};
     const canvas = document.createElement("canvas");
@@ -181,6 +209,7 @@ async function run() {
         const spec = {...bundle.spec, colourant: {...bundle.spec.colourant, capture_per_s:0}};
         await failures(device, spec);
         await edgeCases(device, spec);
+        await coatOverflow(device, bundle.example);
         await sessions(device, bundle.example, bundle.relief, bundle.carbon);
         const error = await device.popErrorScope();
         if (error) throw new Error(error.message);

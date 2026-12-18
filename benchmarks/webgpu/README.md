@@ -4,6 +4,12 @@ Two candidate solvers advance water and pigment on paper in Chromium. They recei
 
 The directional solver's pigment transfer revision passes the five earlier conservation regressions. An independent analytical suite also checks capture, pore binding and release on rewetting. [Pigment exchange results and replay commands](pigment-exchange.md)
 
+## Check the runtime
+
+The [private browser runtime](../../webgpu/README.md) has a [standalone example](../../examples/webgpu/). The [consolidation report](consolidation.md) gives the tested combinations, hardware results and repeatable checks. Run `python3 -m benchmarks.webgpu smoke --ozone wayland` for a short GPU check on a Wayland desktop. Omit `--ozone wayland` for headless Chromium. Use `--software` for a separately labelled software run.
+
+On longer controls, `--parallel` requests accelerated sweeps, spectral rendering with empty-cell shortcuts and strip raster where possible. Each report includes the effective `config` and `exclusions`. A clipped print needs the ordinary brush map even when its handle stays on the sheet. Use `--parallel --case wet-cross-margin` to run the full combination through drying.
+
 ## Measure complete frames
 
 Use the [four fixed studies](pace/README.md) for work on interactive performance. They measure brush handling, water and pigment transport, spectral colour and canvas submission together. Each run saves the frame trace and checks four times against an independent CPU replay at the same resolution.
@@ -28,7 +34,7 @@ In the [archived-case measurements](measurements/paper.json) the directional sol
 
 ## Paint and test moving strokes
 
-Run `python3 -m benchmarks.webgpu.studio` from the checkout and open [the loopback page](http://127.0.0.1:8073/). The live study uses the brush, transport and spectral rendering modules directly. It includes a freehand sheet. For reproducible evaluation, run the [seven brush and rewetting cases](brushes.md) and inspect the fields offline.
+Run `python3 -m benchmarks.webgpu.studio` from the checkout and open [the loopback page](http://127.0.0.1:8073/). The live study uses the shared painting session with a separate input clock. It includes a freehand sheet. For reproducible evaluation, run the [seven brush and rewetting cases](brushes.md) and inspect the fields offline.
 
 ```sh
 python3 -m benchmarks.webgpu /tmp/ink-brushes --brushes --windowed --repeat 7
@@ -74,17 +80,19 @@ Add an ES module at `webgpu/candidates/<name>/index.js`. The CLI discovers that 
 
 | Entry point | Contract |
 |---|---|
-| `requirements`, `capabilities` | Export a WebGPU device descriptor with required features/limits, and a declaration for the private `flat-transport-v1` experiment (declare maximum pigments and sealed coats). |
-| `await create(device, spec)` | Create a blank sheet with `nx`, `ny`, `spacing` in mm, nominal maximum `step` in seconds, and resolved paper and colourant parameters. A single pigment uses `colourant`. Larger palettes use `paints` in dose order and the corresponding `colourants` array. Return a solver with `allocatedBufferBytes`, the total size of its explicit GPU buffers. |
+| `requirements`, `capabilities`, `capabilitiesFor(variant)` | Export a WebGPU device descriptor and a declaration for the private `flat-transport-v1` experiment. Resolve per-variant limits before creating the device. Declare maximum pigments and coats, axis size, raster, lift and relief support. |
+| `await create(device, spec, variant)` | Create a blank sheet with `nx`, `ny`, `spacing` in mm, nominal maximum `step` in seconds, and resolved paper and colourant parameters. A single pigment uses `colourant`. Larger palettes use `paints` in dose order and the corresponding `colourants` array. Return a solver with `allocatedBufferBytes`, the total size of its explicit GPU buffers. |
 | `apply(water, pigment, pore=false)` | Add prescribed densities (µg/mm²) to the surface. A true third argument requests a clear pore dose within capacity. Water is one row-major Float32Array. The pigment Float32Array concatenates one such plane per species in palette order. The evaluator rasterises impulse disks. A shared browser brush generates stroke doses during replay. All transfers to the candidate count toward replay time. |
+| `prewetPores(water, pigment)` | Scripted clear water fills available pore capacity, then spills onto the surface. |
+| `status.buffer`, `await status.check()` | Keep a persistent GPU fault mask and reject observations on failure. Report errors without requiring a readback on every frame. |
 | `lift(water)`, `lifted` | When `spec.lifting` is set, remove at most the local demand from surface water, taking suspended pigment in proportion. Declare `capabilities.lift` and expose cumulative removals in a COPY_SRC GPUBuffer in the same plane order as the dose. |
 | `advance(durationSeconds)` | Advance from the current physical time. The candidate chooses internal steps, layout, precision, shaders and queue submissions. It receives only the current interval and actions that have already occurred. |
 | `pack()` | Expose the current observation in a GPUBuffer with STORAGE and COPY_SRC usage. Pack cell records in (y, x) row-major order with the layout below. Packing must preserve future evolution and may encode conversion work. |
 | `dispose()` | Release the solver's GPU allocations. |
 
-For N pigments and C sealed coats, store surface and pore water, then a group of four floats per pigment (surface suspension, pore suspension, total deposit and its pore-origin subset). Follow these with cumulative evaporation and C sealed coats in bottom-to-top order with N values each. Pad to an even number of floats. The default remains one coat for a single pigment (eight floats total) or two coats for a larger palette (4 + 6N floats). `spec.coats` overrides this for repeated wetting. Exceeding the declared local history must give a rejected observation. All densities use µg/mm². A third local sealed coat exceeds this layout and must give a rejected observation. Each sealed amount belongs to the deposit. It contributes only once to the image. The renderer combines absorption and scattering within each wet mixture, then composes optical layers over the backing. [Layout](../../webgpu/transport.js) · [Shared rendering](../../webgpu/optics.js) · [CIE attribution](../../reference/materials/paint-d65-weights.csv)
+For N pigments and C sealed coats, store surface and pore water, then a group of four floats per pigment (surface suspension, pore suspension, total deposit and its pore-origin subset). Follow these with cumulative evaporation and C sealed coats in bottom-to-top order with N values each. Pad to an even number of floats. The default remains one coat for a single pigment (eight floats total) or two coats for a larger palette (4 + 6N floats). `spec.coats` overrides this for repeated wetting. Exceeding the declared local history must give a rejected observation. All densities use µg/mm². Each sealed amount belongs to the deposit. It contributes only once to the image. The renderer combines absorption and scattering within each wet mixture, then composes optical layers over the backing. [Layout](../../webgpu/transport.js) · [Shared rendering](../../webgpu/optics.js) · [CIE attribution](../../reference/materials/paint-d65-weights.csv)
 
-The relief extension supplies `spec.surface` as row-major pairs of float32 height (µm) and pore mobility (dimensionless). The replay selects parallel sweeps for this input. The unsplit solver requires flat paper.
+The relief extension supplies `spec.surface` as row-major pairs of float32 height (µm) and pore mobility (dimensionless). The replay selects parallel sweeps for this input. Archive runs retain uniform illumination. The unsplit solver requires flat paper.
 
 The [directional solver](../../webgpu/candidates/sweeps/index.js) solves implicit lines along alternating axes, transports pigment with the resulting water transfers, and runs local exchange and drying. The [unsplit solver](../../webgpu/candidates/unsplit/README.md) transports water and pigment across all four faces from a common initial state, with a step bound that keeps donor inventories nonnegative. The shared observation buffer constrains only what the experiment can inspect.
 

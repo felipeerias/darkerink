@@ -23,6 +23,8 @@ Run `python3 -m benchmarks.webgpu pace --serve` and open [the studies](http://12
 
 ## Try a brush in the browser
 
+For the smallest browser integration, try the [static crossing](examples/webgpu/). The [private runtime](webgpu/README.md) takes prepared inputs and a host-owned device. See [qualification and current limitations](benchmarks/webgpu/consolidation.md).
+
 Run `python3 -m benchmarks.webgpu.studio` and open [the local brush study](http://127.0.0.1:8073/) in a WebGPU browser. Watch the crossed strokes or choose **Freehand** to draw in blue, yellow or carbon. [Brush controls, replay commands and measured limits](benchmarks/webgpu/brushes.md)
 
 ## Find your way

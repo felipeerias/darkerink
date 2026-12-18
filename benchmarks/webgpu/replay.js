@@ -11,6 +11,7 @@ async function main() {
     const bundle = await response.json();
     const {spec, times, optics, actions, candidate, repeat, software, auditIndex} = bundle;
     const variant = bundle.variant ?? {solver: candidate, parallel: !!spec.surface};
+    if (candidate !== variant.solver) throw new Error("Mismatched solver selection");
     const {requirements, capabilities} = await describe(variant);
     const {count, stride, coats} = layout(spec.colourants?.length ?? 1, spec.coats);
     if (count > capabilities.maxActivePigments || coats > capabilities.maxSealedCoats) {
@@ -100,7 +101,7 @@ async function main() {
             await trial("audit", auditIndex);
             return {adapter: identity, browser: navigator.userAgent, features: [...device.features],
                     optics_setup_ms: opticsSetupMs, diagnostic, warm_samples: samples, prefix_audit_index: auditIndex,
-                    capabilities, requirements,
+                    variant, capabilities, requirements,
                     solver_buffer_bytes: solverBufferBytes, renderer_buffer_bytes: renderer.allocatedBufferBytes,
                     diagnostic_staging_bytes: fieldBytes + cells * 4 + liftBytes};
         } finally { renderer.dispose(); }

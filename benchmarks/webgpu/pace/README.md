@@ -2,6 +2,8 @@
 
 Use a prescribed trajectory to reproduce a slow frame. Keep the same physical sheet, brush motion, observation clock and output grid throughout a comparison. The [older suites](../README.md) still cover conservation, longer drying, lifting, glazes and refinement. These short studies focus on the path from a handle pose to a submitted canvas.
 
+The [consolidation report](../consolidation.md) records the 64-checkpoint matrix, before and after timings, and the longer drying and exchange checks. The [painting session](../../../webgpu/README.md) is shared with the diagnostic runner. The frame schedule and timing policy live in [playback.js](playback.js) and [run.js](run.js).
+
 ## See the studies
 
 From a checkout with the [reference dependencies](../../../README.md#run-one-case), run

@@ -1,0 +1,2068 @@
+{
+  "date": "2026-12-18",
+  "baseline": "6354b7b",
+  "runtime": "5e232b7",
+  "device": "NVIDIA RTX A1000",
+  "driver": "620.73.04",
+  "chromium": "Chromium 159.0.8154.58 snap",
+  "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "model": "",
+    "description": "",
+    "isFallbackAdapter": false
+  },
+  "viewport": [
+    1056,
+    652,
+    1
+  ],
+  "ozone": "wayland",
+  "hz": 60,
+  "scorer_sha256": "ab9a9569bd01b4592e179fdfbe43466725e149c06c0ccadafb98ebeb0c99ff5b",
+  "pace": {
+    "config": {
+      "solver": "sweeps",
+      "raster": true,
+      "parallel": true,
+      "sparse": true
+    },
+    "checkpoints": [
+      30,
+      72,
+      108,
+      144
+    ],
+    "before_build": {
+      "blot.js": "23ccec58b627a87b923b5d0f234ca63339177d84efd33e104ceb4ab4991300b0",
+      "brush.js": "ba466258073af0d12b31921a019960ea5d80ba0fffae41dbc7c6bf9ae95e9eea",
+      "candidates/sweeps/flat.wgsl": "ccf556a0d3570275321d0920cf09ac11920f21b221b12feecdfc8537232b3865",
+      "candidates/sweeps/index.js": "ac4e11933c6a5a0d029b302df21f64fad0838926d33b3382585e6fd827f3a449",
+      "candidates/sweeps/parallel.wgsl": "6eb46c90b99aec4967bf6239e1b360180f5a6586bb653bd5a7154f5aae51949e",
+      "candidates/sweeps/relief.wgsl": "49e6d77b8abfc6c97a0cbabd043fc2118e2b94418df301c2e1380fba9de67f7a",
+      "candidates/sweeps/sheet.wgsl": "790b381722db9702281e6fe35f3f3b574258e819c414ab981423fbeeb74192ed",
+      "candidates/sweeps/sweeps.wgsl": "f3abc998e696c380da692330a5005336e6a5ff274702dd1a764b30e58ad25866",
+      "observation.js": "e99d6c536d4a5f5e6ccd2292d5a513e1fe43d7ea5bbd93131a8713d6f7adad36",
+      "optics.js": "9d371e084445fca55045c0b91bd0f1f973cbb7753798d18b079c0c78df5125cf",
+      "painting.js": "5500fb70530b3e4ffea2ca2d21be9c4ef502b89fc5922320630e248fb9cde269",
+      "pigment.wgsl": "543ae1e1eed7567b9bc844cdedaf88e7ae41a40598eaf9aa3aa769683d9a6e55",
+      "raster.js": "b6117638bffaa17518b1baf531a74038cc3a0bb00306d45982efcab553196ab3",
+      "replay.js": "df1e42e5d697c4a0186512e90d6891e697fc708a3ae5793c537627489565543d",
+      "transport.js": "1c81e34d65ed9284f8370c30c1e81ea4903cafe92ea98fa216b4a724b9622f35",
+      "playback.js": "4f048103d6c66d145f2b4b7cff082409cda963a324342b7ea6d5a33feedf40c2",
+      "screen.js": "9145e93a763d0f8cf533b74577953b11557e3cbf782b096b54d6383aa6541cee"
+    },
+    "after_build": {
+      "blot.js": "4e0587b39e669f43251d6637b140378e916c995041eec434bc8c3dc145379c8d",
+      "brush.js": "ba466258073af0d12b31921a019960ea5d80ba0fffae41dbc7c6bf9ae95e9eea",
+      "candidates/sweeps/flat.wgsl": "ccf556a0d3570275321d0920cf09ac11920f21b221b12feecdfc8537232b3865",
+      "candidates/sweeps/index.js": "4145cbb54c6869af56b38405d5647088a3385175203bc25066a50d232a5e0737",
+      "candidates/sweeps/parallel.wgsl": "6eb46c90b99aec4967bf6239e1b360180f5a6586bb653bd5a7154f5aae51949e",
+      "candidates/sweeps/relief.wgsl": "49e6d77b8abfc6c97a0cbabd043fc2118e2b94418df301c2e1380fba9de67f7a",
+      "candidates/sweeps/sheet.wgsl": "790b381722db9702281e6fe35f3f3b574258e819c414ab981423fbeeb74192ed",
+      "candidates/sweeps/sweeps.wgsl": "f3abc998e696c380da692330a5005336e6a5ff274702dd1a764b30e58ad25866",
+      "optics.js": "0fb98c067fb7685309a6a5b1ba1f930cc92b67f0b30ebf8170c183d2ca44bf6b",
+      "painting.js": "eb9bf2e2652934c162480ede3e928e85ef137991d25e2294bd7145d2a04a4800",
+      "pigment.wgsl": "543ae1e1eed7567b9bc844cdedaf88e7ae41a40598eaf9aa3aa769683d9a6e55",
+      "raster.js": "7b29099f13c6edfe5f6e0c1c9323821d98ff5dba332074dcd888bb3834bc4b28",
+      "resources.js": "22787c44e7b25025bbcf0882959748ff95fac9c015eb0bccc3b5fe62f93640c4",
+      "screen.js": "9145e93a763d0f8cf533b74577953b11557e3cbf782b096b54d6383aa6541cee",
+      "session.js": "c28d490440931a3754563a2f0a63f57ca7ae062f4ddd03ea7e4b4d91b768819b",
+      "transport.js": "5c030c0f5206be4145ea0e0c0fcaddf626b0d6ed35075a9e0d31577185c3935b",
+      "replay.js": "8203cd82e6f66d41a1fb2d852c23e1979b6c81df7c2dc91ae8f508ebee898d9b",
+      "observation.js": "e99d6c536d4a5f5e6ccd2292d5a513e1fe43d7ea5bbd93131a8713d6f7adad36",
+      "playback.js": "2ea2f521af6b37ebc465568684d69e20aee59218c9b1cecd75b19929dc672d1e"
+    },
+    "cases": [
+      {
+        "case": "crossing",
+        "paper": "coldpress",
+        "prewet": null,
+        "width": 960,
+        "height": 640,
+        "input_sha256": "41d0c5ef0a2c52ca5f650a6b2f38feab8e6c8d687d8dcc2a2001586d8b650978",
+        "cpu_target": "crossing-960-7670445965fab0ba11d2e1bd75b6767dfb642e03180ec36ca31c08318e4f85f4",
+        "explicit_gpu_bytes": 73892904,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.005311478659992484,
+        "max_brush_error_ug": 1.1368683772161603e-13,
+        "max_water_residual_ug": 0.004843997311127168,
+        "max_pigment_residual_ug": 1.0930467109204756e-06,
+        "before": {
+          "cold_setup_ms": 197.5,
+          "fps": 60.07,
+          "runs_fps": [
+            60.38,
+            60.07,
+            60.04
+          ],
+          "frames": 432,
+          "p95_ms": 14.045,
+          "p95_js_ms": 5.6,
+          "p95_gap_ms": 16.9,
+          "over_budget": 7,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 187,
+          "fps": 60.32,
+          "runs_fps": [
+            60.32,
+            60.36,
+            60.31
+          ],
+          "frames": 432,
+          "p95_ms": 13.445,
+          "p95_js_ms": 5.8,
+          "p95_gap_ms": 16.9,
+          "over_budget": 3,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "ink",
+        "paper": "coldpress",
+        "prewet": null,
+        "width": 960,
+        "height": 640,
+        "input_sha256": "926f6b6ce9bb8e8a742ea135f2dbec2b5512c41172737944bfa518ef69d881f7",
+        "cpu_target": "ink-960-a8989f6b64df8deb053d75269849909b0cb07a2e9eb29d161cdcd911fb601328",
+        "explicit_gpu_bytes": 51774240,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.005260158822063582,
+        "max_brush_error_ug": 0.0,
+        "max_water_residual_ug": 0.0009624757601613965,
+        "max_pigment_residual_ug": 2.216038416236188e-05,
+        "before": {
+          "cold_setup_ms": 444.5,
+          "fps": 60.28,
+          "runs_fps": [
+            60.15,
+            60.35,
+            60.28
+          ],
+          "frames": 432,
+          "p95_ms": 11.245,
+          "p95_js_ms": 4.4,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 182.4,
+          "fps": 60.28,
+          "runs_fps": [
+            60.39,
+            60.01,
+            60.28
+          ],
+          "frames": 432,
+          "p95_ms": 12.445,
+          "p95_js_ms": 6.7,
+          "p95_gap_ms": 16.9,
+          "over_budget": 4,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "wash",
+        "paper": "coldpress",
+        "prewet": null,
+        "width": 960,
+        "height": 640,
+        "input_sha256": "73861974884dbfae6e513d1e3ff73d8b05e1c22de433868e1d6dceca4356dab6",
+        "cpu_target": "wash-960-d329406f4b6f9a618488e56143646a90d4352ca958b083c3a3e907b1c42c89ca",
+        "explicit_gpu_bytes": 73892904,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.005560978256266308,
+        "max_brush_error_ug": 1.7763568394002505e-15,
+        "max_water_residual_ug": 0.009515756340988446,
+        "max_pigment_residual_ug": 2.399283452803047e-06,
+        "before": {
+          "cold_setup_ms": 147.3,
+          "fps": 59.99,
+          "runs_fps": [
+            59.99,
+            59.99,
+            60.38
+          ],
+          "frames": 432,
+          "p95_ms": 16.2,
+          "p95_js_ms": 7.445,
+          "p95_gap_ms": 16.9,
+          "over_budget": 13,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 175.1,
+          "fps": 60.33,
+          "runs_fps": [
+            60.33,
+            60.35,
+            60.17
+          ],
+          "frames": 432,
+          "p95_ms": 16.3,
+          "p95_js_ms": 7.5,
+          "p95_gap_ms": 16.8,
+          "over_budget": 11,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "mizu",
+        "paper": "coldpress",
+        "prewet": null,
+        "width": 960,
+        "height": 640,
+        "input_sha256": "766992827a326ab2819b2e453b9b090d0e05ec13a8c8508d813eeb4b21302ffe",
+        "cpu_target": "mizu-960-e1a949e337ac3f0c4f4182755abe5ef305fc53c52a9fb7d94521d2e20ac1ae9e",
+        "explicit_gpu_bytes": 51774240,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.005362307365097396,
+        "max_brush_error_ug": 5.684341886080802e-14,
+        "max_water_residual_ug": 0.00027201709997370926,
+        "max_pigment_residual_ug": 1.0982398549685968e-05,
+        "before": {
+          "cold_setup_ms": 155.4,
+          "fps": 60.18,
+          "runs_fps": [
+            60.18,
+            60.18,
+            60.14
+          ],
+          "frames": 432,
+          "p95_ms": 11.645,
+          "p95_js_ms": 5.245,
+          "p95_gap_ms": 16.86,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 185,
+          "fps": 60.17,
+          "runs_fps": [
+            60.32,
+            60.17,
+            60.12
+          ],
+          "frames": 432,
+          "p95_ms": 12.945,
+          "p95_js_ms": 6.745,
+          "p95_gap_ms": 16.9,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "crossing",
+        "paper": "flat",
+        "prewet": null,
+        "width": 960,
+        "height": 640,
+        "input_sha256": "43329f06e2ec7840efac380b535f2e7902d227f575ebe6826a7964f18aefa56d",
+        "cpu_target": "crossing-960-02ce890b4929233dc8208b27193554ff14dbb1e67143dd2fa9339140a840dff9",
+        "explicit_gpu_bytes": 68977704,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.0018042195912175807,
+        "max_brush_error_ug": 1.1368683772161603e-13,
+        "max_water_residual_ug": 0.0048609608829792705,
+        "max_pigment_residual_ug": 1.0738144702315822e-06,
+        "before": {
+          "cold_setup_ms": 285.5,
+          "fps": 60.13,
+          "runs_fps": [
+            60.13
+          ],
+          "frames": 144,
+          "p95_ms": 11.6,
+          "p95_js_ms": 4.285,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 85.4,
+          "fps": 60.2,
+          "runs_fps": [
+            60.2
+          ],
+          "frames": 144,
+          "p95_ms": 14.525,
+          "p95_js_ms": 6.6,
+          "p95_gap_ms": 16.9,
+          "over_budget": 2,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "ink",
+        "paper": "flat",
+        "prewet": null,
+        "width": 960,
+        "height": 640,
+        "input_sha256": "004eb262991481b15cd993341b63b26155f9e8f85f0612f31a941b49d005a2d6",
+        "cpu_target": "ink-960-bc7bee3318fe277ee7e7ffa4410905f9c8329ec28c2442eac87730191c3f0f13",
+        "explicit_gpu_bytes": 46859040,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.0018042195912175807,
+        "max_brush_error_ug": 0.0,
+        "max_water_residual_ug": 0.0009730381707413471,
+        "max_pigment_residual_ug": 2.0916325922826218e-05,
+        "before": {
+          "cold_setup_ms": 274.2,
+          "fps": 60.17,
+          "runs_fps": [
+            60.17
+          ],
+          "frames": 144,
+          "p95_ms": 11.2,
+          "p95_js_ms": 5.57,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 90.7,
+          "fps": 60.13,
+          "runs_fps": [
+            60.13
+          ],
+          "frames": 144,
+          "p95_ms": 10.485,
+          "p95_js_ms": 4.57,
+          "p95_gap_ms": 16.8,
+          "over_budget": 3,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "wash",
+        "paper": "flat",
+        "prewet": null,
+        "width": 960,
+        "height": 640,
+        "input_sha256": "e80b0f7e578717862c544e63754ceab970c3d4aecf6aef5b1b8b8a7da79987c8",
+        "cpu_target": "wash-960-1e0c07781a5d3c1323d156c184f4ef219e40ca5f09c7e90d7678119e2e5ab282",
+        "explicit_gpu_bytes": 68977704,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.003682847818679935,
+        "max_brush_error_ug": 1.7763568394002505e-15,
+        "max_water_residual_ug": 0.009521703528662329,
+        "max_pigment_residual_ug": 2.2560305659169444e-06,
+        "before": {
+          "cold_setup_ms": 86.5,
+          "fps": 60.21,
+          "runs_fps": [
+            60.21
+          ],
+          "frames": 144,
+          "p95_ms": 15.2,
+          "p95_js_ms": 6.8,
+          "p95_gap_ms": 16.8,
+          "over_budget": 1,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 88.5,
+          "fps": 60.03,
+          "runs_fps": [
+            60.03
+          ],
+          "frames": 144,
+          "p95_ms": 15.8,
+          "p95_js_ms": 7.0,
+          "p95_gap_ms": 16.8,
+          "over_budget": 1,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "mizu",
+        "paper": "flat",
+        "prewet": null,
+        "width": 960,
+        "height": 640,
+        "input_sha256": "13a5696c68a39abd88dd89acf586efee9cc6f390c046055cc80690166e78cafa",
+        "cpu_target": "mizu-960-19595f9cfec0e7f5881a5988bcfa0e4c443a50b5ec7843a2c053294be683796b",
+        "explicit_gpu_bytes": 46859040,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.002329237476562281,
+        "max_brush_error_ug": 5.684341886080802e-14,
+        "max_water_residual_ug": 0.00026344483137563657,
+        "max_pigment_residual_ug": 1.2691421773070033e-05,
+        "before": {
+          "cold_setup_ms": 92.3,
+          "fps": 60.06,
+          "runs_fps": [
+            60.06
+          ],
+          "frames": 144,
+          "p95_ms": 9.725,
+          "p95_js_ms": 4.155,
+          "p95_gap_ms": 16.89,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 84.7,
+          "fps": 60.19,
+          "runs_fps": [
+            60.19
+          ],
+          "frames": 144,
+          "p95_ms": 10.87,
+          "p95_js_ms": 4.97,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "crossing",
+        "paper": "coldpress",
+        "prewet": "pore",
+        "width": 480,
+        "height": 320,
+        "input_sha256": "3b3fb201e9d037408b001fc95859f52810a514346f5039ae94f0707d8a566e2e",
+        "cpu_target": "crossing-480-23cf139abe0a6d8cb98e5d1cbebb5c320159e737550e9ef1e9646c0df892c1e2",
+        "explicit_gpu_bytes": 20440104,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.0038975597778895224,
+        "max_brush_error_ug": 0.0,
+        "max_water_residual_ug": 0.004664585311275005,
+        "max_pigment_residual_ug": 1.1902397325513903e-06,
+        "before": {
+          "cold_setup_ms": 151.4,
+          "fps": 60.22,
+          "runs_fps": [
+            60.22
+          ],
+          "frames": 144,
+          "p95_ms": 7.085,
+          "p95_js_ms": 2.5,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 124.5,
+          "fps": 60.04,
+          "runs_fps": [
+            60.04
+          ],
+          "frames": 144,
+          "p95_ms": 7.0,
+          "p95_js_ms": 2.47,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "ink",
+        "paper": "coldpress",
+        "prewet": "pore",
+        "width": 480,
+        "height": 320,
+        "input_sha256": "c8c6358c0781146cae8a5391fa5dc9308bcd71f7c020074e2a5808ac576d558b",
+        "cpu_target": "ink-480-c57a1ea25dc1735842ac178cc15c8bb148bba7a3bbfab77218e0a0b3522c890e",
+        "explicit_gpu_bytes": 14910240,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.0038975597778895224,
+        "max_brush_error_ug": 1.1368683772161603e-13,
+        "max_water_residual_ug": 0.0008693442346157099,
+        "max_pigment_residual_ug": 1.848199676146578e-05,
+        "before": {
+          "cold_setup_ms": 123.5,
+          "fps": 60.15,
+          "runs_fps": [
+            60.15
+          ],
+          "frames": 144,
+          "p95_ms": 5.655,
+          "p95_js_ms": 2.885,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 115.8,
+          "fps": 60.19,
+          "runs_fps": [
+            60.19
+          ],
+          "frames": 144,
+          "p95_ms": 5.485,
+          "p95_js_ms": 2.485,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "wash",
+        "paper": "coldpress",
+        "prewet": "pore",
+        "width": 480,
+        "height": 320,
+        "input_sha256": "db144748b3720fca9af0f73b0954770dca653982a0d92d9d2f9b8e98e2a7fa5a",
+        "cpu_target": "wash-480-8c724fb235013aa2f039508e01440f296eda68762c792d825269491b2dc3cdfc",
+        "explicit_gpu_bytes": 20440104,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.004419417382415922,
+        "max_brush_error_ug": 0.0,
+        "max_water_residual_ug": 0.009417324697096774,
+        "max_pigment_residual_ug": 2.4257674553496145e-06,
+        "before": {
+          "cold_setup_ms": 119.5,
+          "fps": 60.32,
+          "runs_fps": [
+            60.32
+          ],
+          "frames": 144,
+          "p95_ms": 9.185,
+          "p95_js_ms": 4.77,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 125,
+          "fps": 60.06,
+          "runs_fps": [
+            60.06
+          ],
+          "frames": 144,
+          "p95_ms": 9.17,
+          "p95_js_ms": 4.64,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "mizu",
+        "paper": "coldpress",
+        "prewet": "pore",
+        "width": 480,
+        "height": 320,
+        "input_sha256": "f28dc149f3bc7712787e63f94f7bb95575fdf1d3175548355a1405e6b0dce2e2",
+        "cpu_target": "mizu-480-efec7b79530358534971eb904cc2bddec59feed4edad7fa7ff1e8b4dd88f0a15",
+        "explicit_gpu_bytes": 14910240,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.004166666666666667,
+        "max_brush_error_ug": 2.842170943040401e-14,
+        "max_water_residual_ug": 0.0002999772791554278,
+        "max_pigment_residual_ug": 1.3117317308797283e-05,
+        "before": {
+          "cold_setup_ms": 119.1,
+          "fps": 59.99,
+          "runs_fps": [
+            59.99
+          ],
+          "frames": 144,
+          "p95_ms": 5.155,
+          "p95_js_ms": 1.985,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 124.9,
+          "fps": 60.18,
+          "runs_fps": [
+            60.18
+          ],
+          "frames": 144,
+          "p95_ms": 6.0,
+          "p95_js_ms": 2.385,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "crossing",
+        "paper": "coldpress",
+        "prewet": "surface",
+        "width": 480,
+        "height": 320,
+        "input_sha256": "f6eda09fa1460484e754cd12a569f5c4ddabb28d793122c4f1d2c8e2c697b572",
+        "cpu_target": "crossing-480-4f10973e0ffbc976e7a063204d717d94d25adda23f044a3977722888105884eb",
+        "explicit_gpu_bytes": 20440104,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.004658474953124562,
+        "max_brush_error_ug": 0.0,
+        "max_water_residual_ug": 0.010392177344783704,
+        "max_pigment_residual_ug": 1.3094585433748307e-06,
+        "before": {
+          "cold_setup_ms": 119.9,
+          "fps": 60.38,
+          "runs_fps": [
+            60.38
+          ],
+          "frames": 144,
+          "p95_ms": 7.1,
+          "p95_js_ms": 2.785,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 117.7,
+          "fps": 60.09,
+          "runs_fps": [
+            60.09
+          ],
+          "frames": 144,
+          "p95_ms": 6.185,
+          "p95_js_ms": 2.4,
+          "p95_gap_ms": 16.9,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "ink",
+        "paper": "coldpress",
+        "prewet": "surface",
+        "width": 480,
+        "height": 320,
+        "input_sha256": "2bc07998cbc68307084fe8e38a97be96047c0c4feb5ef178aca99950dc3967fd",
+        "cpu_target": "ink-480-83b0192830576ece73266d72c90dd5aa7ad9b44a0ec702a8c19029d8d13db6f5",
+        "explicit_gpu_bytes": 14910240,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.004166666666666667,
+        "max_brush_error_ug": 1.1368683772161603e-13,
+        "max_water_residual_ug": 0.00654492245757865,
+        "max_pigment_residual_ug": 1.9377909524109782e-05,
+        "before": {
+          "cold_setup_ms": 123.2,
+          "fps": 60.14,
+          "runs_fps": [
+            60.14
+          ],
+          "frames": 144,
+          "p95_ms": 5.6,
+          "p95_js_ms": 2.97,
+          "p95_gap_ms": 16.9,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 134.3,
+          "fps": 59.98,
+          "runs_fps": [
+            59.98
+          ],
+          "frames": 144,
+          "p95_ms": 5.2,
+          "p95_js_ms": 2.185,
+          "p95_gap_ms": 16.89,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "wash",
+        "paper": "coldpress",
+        "prewet": "surface",
+        "width": 480,
+        "height": 320,
+        "input_sha256": "eaad6a8276dfac57cc09b30c94b2f69b694c543b8b9502724f884e35b69f88f4",
+        "cpu_target": "wash-480-3214dc44b354691e714d7ad301f4150ee8fe79f69b32b196a0a26efd4040d00f",
+        "explicit_gpu_bytes": 20440104,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.004166666666666667,
+        "max_brush_error_ug": 0.0,
+        "max_water_residual_ug": 0.013128046483871003,
+        "max_pigment_residual_ug": 2.537766526700125e-06,
+        "before": {
+          "cold_setup_ms": 128.7,
+          "fps": 60.39,
+          "runs_fps": [
+            60.39
+          ],
+          "frames": 144,
+          "p95_ms": 9.07,
+          "p95_js_ms": 4.785,
+          "p95_gap_ms": 16.89,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 134.4,
+          "fps": 60.24,
+          "runs_fps": [
+            60.24
+          ],
+          "frames": 144,
+          "p95_ms": 9.34,
+          "p95_js_ms": 4.97,
+          "p95_gap_ms": 16.9,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      },
+      {
+        "case": "mizu",
+        "paper": "coldpress",
+        "prewet": "surface",
+        "width": 480,
+        "height": 320,
+        "input_sha256": "695a54064d3aab74c3f1bdc786d8319ee37822988d5e8985d923ce54ceb31c14",
+        "cpu_target": "mizu-480-2af6776ce69e2d2fb77cae2def52cf542f652b885cce158f143e42d1f8b7357a",
+        "explicit_gpu_bytes": 14910240,
+        "controls_identical": true,
+        "png_identical": true,
+        "passed": true,
+        "max_rgb": 1,
+        "max_rmse": 0.004166666666666667,
+        "max_brush_error_ug": 2.842170943040401e-14,
+        "max_water_residual_ug": 0.006198432257860986,
+        "max_pigment_residual_ug": 1.3964007877120821e-05,
+        "before": {
+          "cold_setup_ms": 118.5,
+          "fps": 60.11,
+          "runs_fps": [
+            60.11
+          ],
+          "frames": 144,
+          "p95_ms": 5.785,
+          "p95_js_ms": 2.1,
+          "p95_gap_ms": 16.8,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": 130.4,
+          "fps": 60.19,
+          "runs_fps": [
+            60.19
+          ],
+          "frames": 144,
+          "p95_ms": 4.955,
+          "p95_js_ms": 2.07,
+          "p95_gap_ms": 16.9,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      }
+    ],
+    "max_field_l1_ug": {
+      "surface_water": 0.012676552658354415,
+      "pore_water": 0.0010008791323540172,
+      "surface_pigment": 0.00012628046543264624,
+      "pore_pigment": 4.984642367740875e-06,
+      "deposited": 5.685799046471948e-05,
+      "pore_deposit": 2.736122043600804e-07,
+      "sealed": 4.267071611786184e-05
+    }
+  },
+  "long": {
+    "sources": {
+      "sweeps": {
+        "blot.js": "4e0587b39e669f43251d6637b140378e916c995041eec434bc8c3dc145379c8d",
+        "brush.js": "ba466258073af0d12b31921a019960ea5d80ba0fffae41dbc7c6bf9ae95e9eea",
+        "candidates/sweeps/flat.wgsl": "ccf556a0d3570275321d0920cf09ac11920f21b221b12feecdfc8537232b3865",
+        "candidates/sweeps/index.js": "4145cbb54c6869af56b38405d5647088a3385175203bc25066a50d232a5e0737",
+        "candidates/sweeps/parallel.wgsl": "6eb46c90b99aec4967bf6239e1b360180f5a6586bb653bd5a7154f5aae51949e",
+        "candidates/sweeps/relief.wgsl": "49e6d77b8abfc6c97a0cbabd043fc2118e2b94418df301c2e1380fba9de67f7a",
+        "candidates/sweeps/sheet.wgsl": "790b381722db9702281e6fe35f3f3b574258e819c414ab981423fbeeb74192ed",
+        "candidates/sweeps/sweeps.wgsl": "f3abc998e696c380da692330a5005336e6a5ff274702dd1a764b30e58ad25866",
+        "optics.js": "0fb98c067fb7685309a6a5b1ba1f930cc92b67f0b30ebf8170c183d2ca44bf6b",
+        "painting.js": "eb9bf2e2652934c162480ede3e928e85ef137991d25e2294bd7145d2a04a4800",
+        "pigment.wgsl": "543ae1e1eed7567b9bc844cdedaf88e7ae41a40598eaf9aa3aa769683d9a6e55",
+        "raster.js": "7b29099f13c6edfe5f6e0c1c9323821d98ff5dba332074dcd888bb3834bc4b28",
+        "resources.js": "22787c44e7b25025bbcf0882959748ff95fac9c015eb0bccc3b5fe62f93640c4",
+        "screen.js": "9145e93a763d0f8cf533b74577953b11557e3cbf782b096b54d6383aa6541cee",
+        "session.js": "c28d490440931a3754563a2f0a63f57ca7ae062f4ddd03ea7e4b4d91b768819b",
+        "transport.js": "5c030c0f5206be4145ea0e0c0fcaddf626b0d6ed35075a9e0d31577185c3935b",
+        "replay.js": "bde447cbd86ae1c5679330e5c5f0ee219969e168090a28f8fb380cdfba084984",
+        "observation.js": "e99d6c536d4a5f5e6ccd2292d5a513e1fe43d7ea5bbd93131a8713d6f7adad36"
+      },
+      "unsplit": {
+        "blot.js": "4e0587b39e669f43251d6637b140378e916c995041eec434bc8c3dc145379c8d",
+        "brush.js": "ba466258073af0d12b31921a019960ea5d80ba0fffae41dbc7c6bf9ae95e9eea",
+        "candidates/unsplit/index.js": "963027750fd10978a192e633c2a153e3f7145fd7e3c688de1ab40c15cab6af3e",
+        "candidates/unsplit/transport.wgsl": "8e361d12ef1fc6e1ee3b8809f3a93f04794d295cf6c648f0c8a28e3f30784bbb",
+        "optics.js": "0fb98c067fb7685309a6a5b1ba1f930cc92b67f0b30ebf8170c183d2ca44bf6b",
+        "painting.js": "eb9bf2e2652934c162480ede3e928e85ef137991d25e2294bd7145d2a04a4800",
+        "pigment.wgsl": "543ae1e1eed7567b9bc844cdedaf88e7ae41a40598eaf9aa3aa769683d9a6e55",
+        "raster.js": "7b29099f13c6edfe5f6e0c1c9323821d98ff5dba332074dcd888bb3834bc4b28",
+        "resources.js": "22787c44e7b25025bbcf0882959748ff95fac9c015eb0bccc3b5fe62f93640c4",
+        "screen.js": "9145e93a763d0f8cf533b74577953b11557e3cbf782b096b54d6383aa6541cee",
+        "session.js": "c28d490440931a3754563a2f0a63f57ca7ae062f4ddd03ea7e4b4d91b768819b",
+        "transport.js": "5c030c0f5206be4145ea0e0c0fcaddf626b0d6ed35075a9e0d31577185c3935b",
+        "replay.js": "bde447cbd86ae1c5679330e5c5f0ee219969e168090a28f8fb380cdfba084984",
+        "observation.js": "e99d6c536d4a5f5e6ccd2292d5a513e1fe43d7ea5bbd93131a8713d6f7adad36"
+      }
+    },
+    "brushes": {
+      "paired_passed": true,
+      "cases": {
+        "brush-deposit-only": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "Clipped brush contact requires the ordinary brush map"
+          },
+          "step_divisor": 1,
+          "input_sha256": "db954a71df818f7be1d5c6272378f8e6ec7145fd70cc3bf2d3367939e25e2d13",
+          "checkpoints": 9,
+          "controls": true,
+          "quality": "passed",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 5.6131569365748545e-06,
+            "field": "surface_water",
+            "time_s": 150
+          }
+        },
+        "brush-turn-edge": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "Clipped brush contact requires the ordinary brush map"
+          },
+          "step_divisor": 1,
+          "input_sha256": "22c2529940b8e97d0fd710cdb584b9207f441741e5a80ae98f04a92c2c5ecfc3",
+          "checkpoints": 9,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 1.0231658026391701e-05,
+            "field": "surface_water",
+            "time_s": 4.4
+          }
+        },
+        "rewet-mobile": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "3bb5a30c94763b4880a794f38a6d71b3ec9dffc6fcaed8327c44c77551359c5f",
+          "checkpoints": 8,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 5.003613312908329e-06,
+            "field": "surface_water",
+            "time_s": 144.5
+          }
+        },
+        "rewet-permanent": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "768980dce51596d77c13a59b5cad87a17971f8f6d62791de4240882cac917e54",
+          "checkpoints": 8,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 5.003613312908329e-06,
+            "field": "surface_water",
+            "time_s": 144.5
+          }
+        },
+        "rewet-unblotted": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "1b3be1fa782f07254577d7f923cf9d6526929178bd06784a593a9044258e3d78",
+          "checkpoints": 8,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 5.260356339533702e-06,
+            "field": "surface_water",
+            "time_s": 145
+          }
+        },
+        "simultaneous": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "Clipped brush contact requires the ordinary brush map"
+          },
+          "step_divisor": 1,
+          "input_sha256": "fc661912b304b3c1c21970f6e6fc92ca1d4a75ada4fee6e6dc56cae1e6fce851",
+          "checkpoints": 8,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 2.6837198772782238e-05,
+            "field": "surface_water",
+            "time_s": 2.6
+          }
+        },
+        "wet-cross-flat": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "Clipped brush contact requires the ordinary brush map"
+          },
+          "step_divisor": 1,
+          "input_sha256": "09e0a79c476d04ae17d319ba08474f22281c8523726b5f32f7a6738566317343",
+          "checkpoints": 8,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 3.188284061014457e-05,
+            "field": "surface_water",
+            "time_s": 5.7
+          }
+        }
+      }
+    },
+    "materials": {
+      "paired_passed": true,
+      "cases": {
+        "flooded-sheet": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "dc16fe0d7486ab86e960d124c775b9de57d6d16fb39d2a9891cc0f890a2fa129",
+          "checkpoints": 8,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 1.0,
+          "max_rmse": 0.018257418583505537,
+          "max_field": {
+            "l1_ug": 0.00017335248475376378,
+            "field": "surface_water",
+            "time_s": 3.5
+          }
+        },
+        "glaze-blue-over-yellow": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "47beaab1ee177d7fe05659f82c12e56ac7a1fb23eb57de171607f457abf150bc",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "passed",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 7.562354096624093e-07,
+            "field": "surface_water",
+            "time_s": 11.5
+          }
+        },
+        "glaze-stack": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": false,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "parallel": "Parallel sweeps support two pigments and at most 1024 cells per axis",
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "8b049f45e1a6f80ad6b1785e24ed75a9f147ac7c031ba76fc8946027803d85c2",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "passed",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 5.152269381447639e-07,
+            "field": "surface_water",
+            "time_s": 20.0
+          }
+        },
+        "glaze-yellow-over-blue": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "8a1223b9190ae99cf0a070f655703c2ad08a9e5330486d45d82aa9c4ec6dc752",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "passed",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 7.562354096624093e-07,
+            "field": "surface_water",
+            "time_s": 11.5
+          }
+        },
+        "ink-dilute": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "2e82e74da97a7dc7471258609c2c986fa089a86feb4652a9450f4e0656f85ba2",
+          "checkpoints": 5,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 4.784142923233149e-06,
+            "field": "surface_water",
+            "time_s": 1.5
+          }
+        },
+        "ink-stock": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "b86ec0df29ad68e526c031ff4a44bd9b9ffc534ff42a437a021c43cd3bb96b4c",
+          "checkpoints": 5,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 4.784142923233149e-06,
+            "field": "surface_water",
+            "time_s": 1.5
+          }
+        },
+        "overlap": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "46e827490f7e40a41f311ed36a334b5ea9be4499ca615f091cb148926d0b26a5",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 1.5880847567562031e-06,
+            "field": "surface_water",
+            "time_s": 2.5
+          }
+        },
+        "wet-mix": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "2be8aecbaca3425cd98949fcf078d69935dd29898d5bc69848c7442bb97226cc",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "passed",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 2.1126246803504506e-06,
+            "field": "surface_water",
+            "time_s": 1
+          }
+        }
+      }
+    },
+    "paper": {
+      "cases": {
+        "prewet-pore": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "7430cd94af29ed7dcf46d1f3c20525b1ec174a946fa41e87153e64da2eda7b66",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 2.7468987819420647e-05,
+            "field": "pore_water",
+            "time_s": 2.5
+          }
+        },
+        "prewet-surface": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 1,
+          "input_sha256": "b8e34be69c744baa066dd9d774b9c45df961fc9c9a3726de10c6cef9877e31b1",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 2.3431124469617264e-05,
+            "field": "surface_water",
+            "time_s": 1
+          }
+        },
+        "wet-cross-tooth": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "Clipped brush contact requires the ordinary brush map"
+          },
+          "step_divisor": 1,
+          "input_sha256": "cd5df56078763bfe3d651f5925bcbcd1124de054873affe31b870833e367e312",
+          "checkpoints": 8,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 3.1157246906556866e-05,
+            "field": "surface_water",
+            "time_s": 5.7
+          }
+        }
+      }
+    },
+    "margin": {
+      "cases": {
+        "wet-cross-margin": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": true,
+            "sparse": true
+          },
+          "exclusions": {},
+          "step_divisor": 1,
+          "input_sha256": "1073c1541ee25eb02be6cbcafecefd38164da6af701f519d2fbc51c15116d5cb",
+          "checkpoints": 8,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 3.192283503982374e-05,
+            "field": "surface_water",
+            "time_s": 5.7
+          }
+        }
+      }
+    },
+    "default": {
+      "cases": {
+        "brush-turn-edge": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": false,
+            "raster": false,
+            "sparse": false
+          },
+          "exclusions": {},
+          "step_divisor": 1,
+          "input_sha256": "22c2529940b8e97d0fd710cdb584b9207f441741e5a80ae98f04a92c2c5ecfc3",
+          "checkpoints": 9,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 1.631841805167912e-05,
+            "field": "deposited.carbon",
+            "time_s": 4.4
+          }
+        },
+        "glaze-stack": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": false,
+            "raster": false,
+            "sparse": false
+          },
+          "exclusions": {},
+          "step_divisor": 1,
+          "input_sha256": "8b049f45e1a6f80ad6b1785e24ed75a9f147ac7c031ba76fc8946027803d85c2",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "passed",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 5.152269381447639e-07,
+            "field": "surface_water",
+            "time_s": 20.0
+          }
+        },
+        "prewet-pore": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": false,
+            "raster": false,
+            "sparse": false
+          },
+          "exclusions": {},
+          "step_divisor": 1,
+          "input_sha256": "7430cd94af29ed7dcf46d1f3c20525b1ec174a946fa41e87153e64da2eda7b66",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 2.690871879352503e-05,
+            "field": "pore_water",
+            "time_s": 2.5
+          }
+        },
+        "prewet-surface": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": false,
+            "raster": false,
+            "sparse": false
+          },
+          "exclusions": {},
+          "step_divisor": 1,
+          "input_sha256": "b8e34be69c744baa066dd9d774b9c45df961fc9c9a3726de10c6cef9877e31b1",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 2.476947648535344e-05,
+            "field": "surface_water",
+            "time_s": 1
+          }
+        },
+        "wet-cross-tooth": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": false
+          },
+          "exclusions": {},
+          "step_divisor": 1,
+          "input_sha256": "cd5df56078763bfe3d651f5925bcbcd1124de054873affe31b870833e367e312",
+          "checkpoints": 8,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 3.1157246906556866e-05,
+            "field": "surface_water",
+            "time_s": 5.7
+          }
+        }
+      }
+    },
+    "unsplit": {
+      "cases": {
+        "prewet-pore": {
+          "config": {
+            "solver": "unsplit",
+            "parallel": false,
+            "raster": false,
+            "sparse": false
+          },
+          "exclusions": {},
+          "step_divisor": 1,
+          "input_sha256": "7430cd94af29ed7dcf46d1f3c20525b1ec174a946fa41e87153e64da2eda7b66",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 144.0,
+          "max_rmse": 9.089829481348922,
+          "max_field": {
+            "l1_ug": 20.577120944012375,
+            "field": "surface_water",
+            "time_s": 2.5
+          }
+        },
+        "prewet-surface": {
+          "config": {
+            "solver": "unsplit",
+            "parallel": false,
+            "raster": false,
+            "sparse": false
+          },
+          "exclusions": {},
+          "step_divisor": 1,
+          "input_sha256": "b8e34be69c744baa066dd9d774b9c45df961fc9c9a3726de10c6cef9877e31b1",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 46.0,
+          "max_rmse": 2.5645012510557814,
+          "max_field": {
+            "l1_ug": 22.479720956537292,
+            "field": "surface_water",
+            "time_s": 2.5
+          }
+        },
+        "rewet-mobile": {
+          "config": {
+            "solver": "unsplit",
+            "parallel": false,
+            "raster": false,
+            "sparse": false
+          },
+          "exclusions": {},
+          "step_divisor": 1,
+          "input_sha256": "3bb5a30c94763b4880a794f38a6d71b3ec9dffc6fcaed8327c44c77551359c5f",
+          "checkpoints": 8,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 39.0,
+          "max_rmse": 3.6994744371479458,
+          "max_field": {
+            "l1_ug": 4.985244989336049,
+            "field": "surface_water",
+            "time_s": 144.5
+          }
+        }
+      }
+    },
+    "campaign": {
+      "cases": {
+        "shifted": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 8,
+          "input_sha256": "ccbbdf83f29f14621e0544c5ac0ec93860d0b28dd613321b7b3006a234e49637",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "passed",
+          "strict_cpu": false,
+          "max_rgb": 135.0,
+          "max_rmse": 7.506700710402377,
+          "max_field": {
+            "l1_ug": 10.897528578438198,
+            "field": "surface_water",
+            "time_s": 2.5
+          }
+        },
+        "dry-idle": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 8,
+          "input_sha256": "d41951c3e534334d777635e03babe22516e55b94c828d10ab55e845b362b2f46",
+          "checkpoints": 4,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": true,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 0.0,
+            "field": "visible_optical_layers[0].carbon",
+            "time_s": 20
+          }
+        },
+        "finite-drop": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 8,
+          "input_sha256": "df4943a9d7e45281b7c6a2ea162e6820acc764d76c036ea5ec1b4cef33959268",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "passed",
+          "strict_cpu": false,
+          "max_rgb": 126.0,
+          "max_rmse": 7.791555257670534,
+          "max_field": {
+            "l1_ug": 16.737910030585777,
+            "field": "surface_water",
+            "time_s": 2.5
+          }
+        },
+        "flooded-prefix": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 8,
+          "input_sha256": "6726c6fdd0a985d17104436482e555a462f3495f0d6719901ee2b4b537db1f1b",
+          "checkpoints": 2,
+          "controls": true,
+          "quality": "unresolved",
+          "strict_cpu": false,
+          "max_rgb": 0.0,
+          "max_rmse": 0.0,
+          "max_field": {
+            "l1_ug": 8.690161725969936,
+            "field": "surface_water",
+            "time_s": 1.0
+          }
+        },
+        "reserve-drop": {
+          "config": {
+            "solver": "sweeps",
+            "parallel": true,
+            "raster": false,
+            "sparse": true
+          },
+          "exclusions": {
+            "raster": "No brush in this workload"
+          },
+          "step_divisor": 8,
+          "input_sha256": "444f58567717361ecc33a9e0b32d0b16bfd328ca893b16f48d45e81951cc5b6b",
+          "checkpoints": 6,
+          "controls": true,
+          "quality": "passed",
+          "strict_cpu": false,
+          "max_rgb": 67.0,
+          "max_rmse": 3.247434885156796,
+          "max_field": {
+            "l1_ug": 5.551205318123067,
+            "field": "surface_water",
+            "time_s": 2.5
+          }
+        }
+      },
+      "profile": "fixed-drop-v1",
+      "targets_sha256": "915d461e32d1b2dde5bd736ae117bb560ddae6689b6d1071f9c50d9d20b0be15",
+      "verdict": "passed",
+      "analytical_config": {
+        "solver": "sweeps",
+        "parallel": true,
+        "raster": false,
+        "sparse": true
+      },
+      "analytical_checks": 50,
+      "failed_checks": [],
+      "verdicts": {
+        "dry-idle": "passed",
+        "flooded-prefix": "passed",
+        "finite-drop": "passed",
+        "shifted": "passed",
+        "reserve-drop": "passed"
+      }
+    }
+  },
+  "fixed_harness": {
+    "clock": "6354b7b benchmarks/webgpu/pace/run.js",
+    "runs_per_block": 3,
+    "paced": {
+      "crossing": {
+        "before": {
+          "cold_setup_ms": [
+            197.5,
+            164.2
+          ],
+          "block_p95_ms": [
+            14.045,
+            14.6
+          ],
+          "fps": 60.07,
+          "runs_fps": [
+            60.38,
+            60.07,
+            60.04,
+            60.07,
+            59.99,
+            60.3
+          ],
+          "frames": 864,
+          "p95_ms": 14.3,
+          "p95_js_ms": 6.6,
+          "p95_gap_ms": 16.8,
+          "over_budget": 17,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": [
+            183.5,
+            171
+          ],
+          "block_p95_ms": [
+            15.1,
+            14.99
+          ],
+          "fps": 60.06,
+          "runs_fps": [
+            60.4,
+            59.99,
+            60.02,
+            60.12,
+            60.02,
+            60.09
+          ],
+          "frames": 864,
+          "p95_ms": 15.1,
+          "p95_js_ms": 7.285,
+          "p95_gap_ms": 16.9,
+          "over_budget": 22,
+          "long_gaps": 0
+        }
+      },
+      "ink": {
+        "before": {
+          "cold_setup_ms": [
+            444.5,
+            159.2
+          ],
+          "block_p95_ms": [
+            11.245,
+            11.945
+          ],
+          "fps": 60.29,
+          "runs_fps": [
+            60.15,
+            60.35,
+            60.28,
+            60.27,
+            60.3,
+            60.34
+          ],
+          "frames": 864,
+          "p95_ms": 11.5,
+          "p95_js_ms": 4.685,
+          "p95_gap_ms": 16.8,
+          "over_budget": 2,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": [
+            188.2,
+            188
+          ],
+          "block_p95_ms": [
+            12.99,
+            11.0
+          ],
+          "fps": 60.07,
+          "runs_fps": [
+            60.08,
+            60.05,
+            60.22,
+            60.09,
+            60.02,
+            60.02
+          ],
+          "frames": 864,
+          "p95_ms": 12.1,
+          "p95_js_ms": 5.885,
+          "p95_gap_ms": 16.9,
+          "over_budget": 5,
+          "long_gaps": 0
+        }
+      },
+      "wash": {
+        "before": {
+          "cold_setup_ms": [
+            147.3,
+            152.5
+          ],
+          "block_p95_ms": [
+            16.2,
+            16.145
+          ],
+          "fps": 60.36,
+          "runs_fps": [
+            59.99,
+            59.99,
+            60.38,
+            60.36,
+            60.35,
+            60.38
+          ],
+          "frames": 864,
+          "p95_ms": 16.2,
+          "p95_js_ms": 7.4,
+          "p95_gap_ms": 16.9,
+          "over_budget": 29,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": [
+            187.9,
+            181.6
+          ],
+          "block_p95_ms": [
+            19.9,
+            16.445
+          ],
+          "fps": 60.29,
+          "runs_fps": [
+            59.98,
+            60.12,
+            60.3,
+            60.27,
+            60.34,
+            60.3
+          ],
+          "frames": 864,
+          "p95_ms": 19.385,
+          "p95_js_ms": 7.4,
+          "p95_gap_ms": 16.9,
+          "over_budget": 49,
+          "long_gaps": 0
+        }
+      },
+      "mizu": {
+        "before": {
+          "cold_setup_ms": [
+            155.4,
+            147.2
+          ],
+          "block_p95_ms": [
+            11.645,
+            12.435
+          ],
+          "fps": 60.18,
+          "runs_fps": [
+            60.18,
+            60.18,
+            60.14,
+            60.34,
+            60.12,
+            60.39
+          ],
+          "frames": 864,
+          "p95_ms": 12.185,
+          "p95_js_ms": 6.2,
+          "p95_gap_ms": 16.9,
+          "over_budget": 1,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": [
+            183.2,
+            184.3
+          ],
+          "block_p95_ms": [
+            12.845,
+            12.545
+          ],
+          "fps": 60.1,
+          "runs_fps": [
+            60.0,
+            60.35,
+            59.99,
+            60.17,
+            60.04,
+            60.26
+          ],
+          "frames": 864,
+          "p95_ms": 12.6,
+          "p95_js_ms": 6.585,
+          "p95_gap_ms": 16.9,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      }
+    },
+    "serial": {
+      "crossing": {
+        "before": {
+          "cold_setup_ms": [
+            159.7
+          ],
+          "block_p95_ms": [
+            11.945
+          ],
+          "fps": 107.64,
+          "runs_fps": [
+            105.67,
+            107.64,
+            110.68
+          ],
+          "frames": 432,
+          "p95_ms": 11.945,
+          "p95_js_ms": 4.3,
+          "p95_gap_ms": 11.96,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": [
+            169
+          ],
+          "block_p95_ms": [
+            11.845
+          ],
+          "fps": 109.65,
+          "runs_fps": [
+            109.02,
+            109.65,
+            112.0
+          ],
+          "frames": 432,
+          "p95_ms": 11.845,
+          "p95_js_ms": 4.3,
+          "p95_gap_ms": 11.86,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      },
+      "ink": {
+        "before": {
+          "cold_setup_ms": [
+            157.5
+          ],
+          "block_p95_ms": [
+            10.1
+          ],
+          "fps": 145.29,
+          "runs_fps": [
+            145.29,
+            140.73,
+            145.63
+          ],
+          "frames": 432,
+          "p95_ms": 10.1,
+          "p95_js_ms": 4.1,
+          "p95_gap_ms": 10.1,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": [
+            178.3
+          ],
+          "block_p95_ms": [
+            9.945
+          ],
+          "fps": 143.1,
+          "runs_fps": [
+            144.04,
+            142.33,
+            143.1
+          ],
+          "frames": 432,
+          "p95_ms": 9.945,
+          "p95_js_ms": 4.2,
+          "p95_gap_ms": 9.96,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      },
+      "wash": {
+        "before": {
+          "cold_setup_ms": [
+            158.7
+          ],
+          "block_p95_ms": [
+            16.4
+          ],
+          "fps": 84.5,
+          "runs_fps": [
+            84.03,
+            84.53,
+            84.5
+          ],
+          "frames": 432,
+          "p95_ms": 16.4,
+          "p95_js_ms": 7.0,
+          "p95_gap_ms": 16.4,
+          "over_budget": 14,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": [
+            192.2
+          ],
+          "block_p95_ms": [
+            16.8
+          ],
+          "fps": 82.61,
+          "runs_fps": [
+            85.17,
+            82.61,
+            82.56
+          ],
+          "frames": 432,
+          "p95_ms": 16.8,
+          "p95_js_ms": 6.9,
+          "p95_gap_ms": 16.8,
+          "over_budget": 31,
+          "long_gaps": 0
+        }
+      },
+      "mizu": {
+        "before": {
+          "cold_setup_ms": [
+            154.4
+          ],
+          "block_p95_ms": [
+            9.0
+          ],
+          "fps": 154.32,
+          "runs_fps": [
+            158.28,
+            154.32,
+            153.96
+          ],
+          "frames": 432,
+          "p95_ms": 9.0,
+          "p95_js_ms": 3.5,
+          "p95_gap_ms": 9.0,
+          "over_budget": 0,
+          "long_gaps": 0
+        },
+        "after": {
+          "cold_setup_ms": [
+            179.5
+          ],
+          "block_p95_ms": [
+            9.0
+          ],
+          "fps": 154.16,
+          "runs_fps": [
+            157.34,
+            153.78,
+            154.16
+          ],
+          "frames": 432,
+          "p95_ms": 9.0,
+          "p95_js_ms": 3.445,
+          "p95_gap_ms": 9.0,
+          "over_budget": 0,
+          "long_gaps": 0
+        }
+      }
+    },
+    "reverse_order_wash": {
+      "sequence": [
+        "after",
+        "before"
+      ],
+      "before": {
+        "cold_setup_ms": 156,
+        "fps": 60.08,
+        "runs_fps": [
+          60.17,
+          60.08,
+          59.98
+        ],
+        "frames": 432,
+        "p95_ms": 16.445,
+        "p95_js_ms": 7.145,
+        "p95_gap_ms": 16.9,
+        "over_budget": 14,
+        "long_gaps": 0
+      },
+      "after": {
+        "cold_setup_ms": 173.5,
+        "fps": 60.18,
+        "runs_fps": [
+          60.18,
+          60.1,
+          60.3
+        ],
+        "frames": 432,
+        "p95_ms": 19.79,
+        "p95_js_ms": 7.9,
+        "p95_gap_ms": 16.9,
+        "over_budget": 38,
+        "long_gaps": 0
+      }
+    }
+  }
+}

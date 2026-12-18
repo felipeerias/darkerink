@@ -133,6 +133,5 @@ async function build(device, spec, allocate) {
         lifted: blot?.lifted,
         status,
         apply, advance, pack: () => currentAndNext[current],
-        dispose() { for (const b of buffers) b.destroy(); }
     };
 }

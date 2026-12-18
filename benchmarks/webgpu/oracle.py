@@ -26,7 +26,7 @@ MATERIAL_CASES = ("ink-stock", "ink-dilute", "overlap", "wet-mix", "glaze-blue-o
 PAPER_CASES = ("wet-cross-tooth", "prewet-surface", "prewet-pore")
 SOURCES = {name: name for name in ("dry-idle", "finite-drop", *MATERIAL_CASES, *BRUSH_CASES, *PAPER_CASES)}
 SOURCES.update({"flooded-prefix": "flooded-sheet", "reserve-drop": "finite-drop",
-                "simultaneous": "wet-cross-flat", "rewet-unblotted": "rewet-mobile",
+                "simultaneous": "wet-cross-flat", "wet-cross-margin": "wet-cross-flat", "rewet-unblotted": "rewet-mobile",
                 "overlap": "wet-mix", "glaze-stack": "glaze-blue-over-yellow"})
 OPTICAL_CASES = ("wet-mix", "glaze-blue-over-yellow", "glaze-yellow-over-blue", "glaze-stack")
 
@@ -110,6 +110,15 @@ def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
         # Reserved after the pilot and exchange work. Vary footprint as well as dose.
         scene["actions"][0].update(center_mm=[10.73, 4.62], radius_mm=1.29, water_ug=111.25,
                                    pigment_ug={"ultramarine": 2.95})
+    if case == "wet-cross-margin":
+        # Supplemental long control. Preserve the handle motion and loads,
+        # giving the trailing tuft room to stay fully on the sheet.
+        scene["title"] = "Wet crossing with a 4 mm margin"
+        scene["size_mm"] = [length+8 for length in scene["size_mm"]]
+        for action in scene["actions"]:
+            for point in action["points"]:
+                point[1] += 4
+                point[2] += 4
     if case == "simultaneous":
         scene["title"] = "Two brushes crossing in one wet interval"
         for point in scene["actions"][1]["points"]:
@@ -558,10 +567,10 @@ def _controls(scene, case, directory):
                     errors.append("Uniform pore uptake outside kinetic bounds")
             if case in MATERIAL_CASES:
                 _material_checks(case, scene, impulses, frame, order, t, pigment_limits, sample, errors)
-            if case in BRUSH_CASES or case == "wet-cross-tooth":
+            if case in BRUSH_CASES or case in ("wet-cross-tooth", "wet-cross-margin"):
                 if case == "brush-deposit-only":
                     brush.check_deposit(frame, sample, errors)
-                check_painting("wet-cross-flat" if case == "wet-cross-tooth" else case, frame, row, sample, errors)
+                check_painting(case if case in BRUSH_CASES else "wet-cross-flat", frame, row, sample, errors)
             optical_layers = frame["optical_layers"][:, order]
         with Image.open(directory/(name+".png")) as image:
             rendered = np.asarray(image).astype(np.int16)

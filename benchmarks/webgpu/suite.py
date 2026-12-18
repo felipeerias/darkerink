@@ -22,7 +22,8 @@ def compare_suite(out, candidates, name, workloads, paired_checks):
             source = meta["source_sha256"]
             checks = report["controls"].get("checkpoints", [])
             cpu = report["strict_cpu"]["checkpoints"]
-            cases[case] = dict(controls=report["controls"]["passed"], quality=report["quality_status"],
+            cases[case] = dict(config=meta["config"], exclusions=meta["exclusions"],
+                               controls=report["controls"]["passed"], quality=report["quality_status"],
                                strict_cpu=report["strict_cpu"]["passed"],
                                input_sha256=meta["input_bundle_sha256"], checkpoints=len(checks),
                                max_optics_levels=max((cp["optical_max_error_levels"] for cp in checks), default=None),
