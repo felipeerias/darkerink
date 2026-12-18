@@ -87,3 +87,38 @@ test("a shared device and borrowed renderer outlive sessions, loss ends operatio
     two.dispose();
     assert.ok(device.buffers.every(b => b.destroyed === 1));
 });
+
+
+test("cached sheets are validated before reuse and caller arrays remain checked", async t => {
+    const {createHash} = await import("node:crypto");
+    const {nx, ny} = example.spec;
+    const cells = nx*ny;
+    const data = new Float32Array(2*cells);
+    const descriptor = () => ({
+        url: "sheet.bin", sha256: createHash("sha256").update(data).digest("hex"),
+    });
+    let reads = 0;
+    const fetchShader = globalThis.fetch;
+    t.mock.method(globalThis, "fetch", url => {
+        if (!url.pathname.endsWith("sheet.bin")) return fetchShader(url);
+        reads++;
+        return {ok: true, arrayBuffer: () => data.buffer.slice(0)};
+    });
+    const open = (surface, width = nx) =>
+        createSession(mockDevice(), {...example, spec: {...example.spec, nx: width, surface}}, parallel);
+    const valid = descriptor();
+    (await open(valid)).dispose();
+    (await open(valid)).dispose();
+    await assert.rejects(open(valid, nx-1), /paper data/);
+    assert.equal(reads, 1);
+    data[1] = -1;
+    const invalid = descriptor();
+    await assert.rejects(open(invalid), /paper data/);
+    await assert.rejects(open(invalid), /paper data/);
+    assert.equal(reads, 3);
+    await assert.rejects(open({...valid}), /specimen/);
+    data[1] = 1;
+    (await open(data)).dispose();
+    data[0] = Infinity;
+    await assert.rejects(open(data), /paper data/);
+});

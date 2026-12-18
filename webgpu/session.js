@@ -7,6 +7,14 @@ import {deviceState} from "./resources.js";
 
 const sheets = new WeakMap();
 
+function validateSurface(surface, cells) {
+    if (surface.length !== 2*cells) throw new RangeError("Invalid paper data");
+    for (let i = 0; i < surface.length; i += 2) {
+        if (!Number.isFinite(surface[i]) || !Number.isFinite(surface[i+1]) || surface[i+1] < 0)
+            throw new RangeError("Invalid paper data");
+    }
+}
+
 // Only immutable, unpainted sheet data is shared across independent trials.
 async function readPaper(surface, cells) {
     if (!sheets.has(surface)) {
@@ -18,7 +26,9 @@ async function readPaper(surface, cells) {
             Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== surface.sha256) {
             throw new Error("Paper input differs from the requested grid or specimen");
         }
-        sheets.set(surface, new Float32Array(bytes));
+        const data = new Float32Array(bytes);
+        validateSurface(data, cells);
+        sheets.set(surface, data);
     }
     return sheets.get(surface);
 }
@@ -46,10 +56,13 @@ export async function requestDevice(adapter, variant) {
 async function resolveSheet(spec) {
     if (!spec.surface) return spec;
     const cells = spec.nx*spec.ny;
-    const surface = spec.surface.url ? await readPaper(spec.surface, cells) :
-        spec.surface instanceof Float32Array ? spec.surface : new Float32Array(spec.surface);
-    if (surface.length !== 2*cells || surface.some((x, i) => !Number.isFinite(x) || (i%2 && x < 0)))
-        throw new RangeError("Invalid paper data");
+    if (spec.surface.url) {
+        const surface = await readPaper(spec.surface, cells);
+        if (surface.length !== 2*cells) throw new RangeError("Invalid paper data");
+        return {...spec, surface};
+    }
+    const surface = spec.surface instanceof Float32Array ? spec.surface : new Float32Array(spec.surface);
+    validateSurface(surface, cells);
     return {...spec, surface};
 }
 
