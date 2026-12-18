@@ -33,7 +33,7 @@ export async function createPlayer(device, canvas, input, variant) {
     const sheet = spec.surface ? {...spec, surface: await readPaper(spec.surface, cells)} : spec;
     const solver = await backend.create(device, sheet, variant);
     const renderer = await createRenderer(device, optics, cells, spec.coats, variant.sparse, solver.surface);
-    const present = await screen(device, spec, renderer.image, canvas);
+    const present = await screen(device, spec, renderer.image, canvas, solver.status.buffer);
     const raster = variant.raster ? await createRaster(device, spec) : null;
     const painting = createPainting(solver, {...input, times: ticks}, resolveActions(input.actions, spec), raster);
     let fields;
@@ -54,6 +54,7 @@ export async function createPlayer(device, canvas, input, variant) {
             present(fields);
             return {start, advanced: start, submitted: now()};
         },
+        check: solver.status.check,
         reservoirs: painting.reservoirs,
         dispose() { raster?.dispose(); renderer.dispose(); solver.dispose(); },
     };

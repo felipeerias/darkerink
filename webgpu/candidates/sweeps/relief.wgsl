@@ -15,6 +15,13 @@ fn spillFlags(depth: vec2f, rise: vec2f) -> vec2f {
                  select(0.0, 1.0, depth.y > 0.0 || rise.y == 0.0));
 }
 
+// Discard every face transfer in a failed line before any pigment advection.
+fn rejectLine(lane: u32, reason: u32) {
+    if lane == 0u { atomicOr(&faults, reason); }
+    for (var j = lane; j < 1024u; j += 256u) { rows[j] = vec4f(0.0); }
+    workgroupBarrier();
+}
+
 // A few ulps at a spill threshold can exceed a thin donor's entire film.
 // Scale both exits together before advecting pigment. A correction can
 // propagate downstream at most the length of a sealed line.
@@ -51,8 +58,7 @@ fn limitOutflow(lane: u32, first: u32, stride: u32, length: u32) {
         for (var r = 0u; r < 4u; r++) { rows[lane+256u*r].z = limited[r]; }
         workgroupBarrier();
     }
-    if lane == 0u { sheet[first].sealed[0][0] = -1.0; }
-    storageBarrier();
+    rejectLine(lane, LIMIT_FAILURE);
 }
 
 fn filmFlux(lane: u32, first: u32, stride: u32, length: u32, diffusivity: f32) {
@@ -107,8 +113,5 @@ fn filmFlux(lane: u32, first: u32, stride: u32, length: u32, diffusivity: f32) {
             return;
         }
     }
-    // Never accept an unconverged line. Propagate the same invalid-history
-    // sentinel as coat overflow to the canvas and the checkpoint audit.
-    if lane == 0u { sheet[first].sealed[0][0] = -1.0; }
-    storageBarrier();
+    rejectLine(lane, SPILL_FAILURE);
 }

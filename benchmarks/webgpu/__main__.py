@@ -112,6 +112,9 @@ def campaign(args, browser, candidates):
 
 
 def main():
+    if sys.argv[1:2] == ["smoke"]:
+        from .smoke import main as smoke
+        return smoke(sys.argv[2:])
     if sys.argv[1:2] == ["pace"]:
         from .pace.__main__ import main as measure
         return measure(sys.argv[2:])

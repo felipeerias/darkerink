@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Explicit finite-volume transport in both sheet directions on the same time level.
 import {createBlotter} from "../../blot.js";
-import {transportShader} from "../../transport.js";
+import {createStatus, statusLayout, transportShader} from "../../transport.js";
 
 export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 8, lift: true};
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
@@ -14,7 +14,7 @@ export async function create(device, spec) {
     const entries = ["uniform", "read-only-storage", "storage", "read-only-storage",
                      "storage", "read-only-storage", "read-only-storage", "read-only-storage"];
     const bindings = device.createBindGroupLayout({
-        entries: entries.map((type, binding) => ({binding, visibility: GPUShaderStage.COMPUTE, buffer: {type}})),
+        entries: entries.map((type, binding) => ({binding, visibility: GPUShaderStage.COMPUTE, buffer: {type}})).concat(statusLayout()),
     });
     const layout = device.createPipelineLayout({bindGroupLayouts: [bindings]});
     const [applyPipeline, advancePipeline] = await Promise.all(["apply", "advance"].map(entryPoint =>
@@ -39,12 +39,14 @@ export async function create(device, spec) {
                   paper.pore_diffusivity_mm2_s, paper.crossgrain_ratio, paper.infiltration_per_s,
                   paper.evaporation_ug_mm2_s], 3);
 
+    const status = createStatus(device);
     const groups = [0, 1].map(i => {
         const buffers = [params, currentAndNext[i], currentAndNext[1-i],
                          history[i], history[1-i], doseWater, dosePigment, rates];
         return device.createBindGroup({
             layout: bindings,
-            entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}})),
+            entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}}))
+                .concat({binding: 8, resource: {buffer: status.buffer}}),
         });
     });
 
@@ -115,9 +117,11 @@ export async function create(device, spec) {
     const buffers = [...currentAndNext, ...history, doseWater, dosePigment, params, rates];
     const blot = spec.lifting ? await createBlotter(device, n, count, stride, true) : null;
     if (blot) buffers.push(...blot.buffers);
+    buffers.push(status.buffer);
     return {
         lift: water => blot.apply(water, currentAndNext[current], history[current]),
         lifted: blot?.lifted,
+        status,
         allocatedBufferBytes: buffers.reduce((sum, buffer) => sum + buffer.size, 0),
         apply, advance, pack: () => currentAndNext[current],
         dispose() { for (const b of buffers) b.destroy(); }

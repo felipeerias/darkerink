@@ -60,7 +60,7 @@ def field_stride(count, coats=None):
     return 2 * ((4 + count * (4 + coats)) // 2)
 
 
-def run_browser(browser, bundle, sources, work, *, software, windowed, timeout, ozone=None, window_size=None):
+def run_browser(browser, bundle, sources, work, *, software, windowed, timeout, ozone=None, window_size=None, smoke=False):
     spec = bundle["spec"]
     cells = spec["nx"] * spec["ny"]
     pigments = len(spec.get("colourants", [None]))
@@ -105,6 +105,13 @@ def run_browser(browser, bundle, sources, work, *, software, windowed, timeout, 
             resource = self.path[len(prefix):]
             try:
                 size = int(self.headers.get("Content-Length", -1))
+                if smoke and resource == "smoke":
+                    if not 0 < size <= 65536:
+                        raise ValueError("Invalid smoke report")
+                    result["timings"] = json.loads(self.rfile.read(size))
+                    self.reply(200)
+                    done.set()
+                    return
                 if resource in ("result", "error"):
                     if not 0 <= size <= 1_000_000:
                         raise ValueError("Unexpected report size")

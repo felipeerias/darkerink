@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // CPU-order, implicit face solves for a multi-pigment sheet.
 import {createBlotter} from "../../blot.js";
-import {transportShader} from "../../transport.js";
+import {createStatus, statusLayout, transportShader} from "../../transport.js";
 
 export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 8, lift: true};
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
@@ -25,7 +25,7 @@ export async function create(device, spec, {parallel = false} = {}) {
     if (spec.surface) types.push("read-only-storage");
     const bindGroupLayout = device.createBindGroupLayout({
         entries: types.map(
-            (type, binding) => ({binding, visibility: GPUShaderStage.COMPUTE, buffer: {type}})),
+            (type, binding) => ({binding, visibility: GPUShaderStage.COMPUTE, buffer: {type}})).concat(statusLayout()),
     });
     const layout = device.createPipelineLayout({bindGroupLayouts: [bindGroupLayout]});
     const entryPoints = ["addDose", "firstSweep", "secondSweep", "exchangeAndDry", "finishStep", "wetPores"];
@@ -57,9 +57,11 @@ export async function create(device, spec, {parallel = false} = {}) {
         buffers.push(buffer);
         surface = {buffer, nx, ny, spacing};
     }
+    const status = createStatus(device);
     const bindGroup = device.createBindGroup({
         layout: bindGroupLayout,
-        entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}})),
+        entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}}))
+                .concat({binding: 8, resource: {buffer: status.buffer}}),
     });
 
     const material = new ArrayBuffer(64);
@@ -116,10 +118,12 @@ export async function create(device, spec, {parallel = false} = {}) {
 
     const blot = spec.lifting ? await createBlotter(device, cells, count, stride) : null;
     if (blot) buffers.push(...blot.buffers);
+    buffers.push(status.buffer);
     return {
         surface,
         lift: water => blot.apply(water, fields),
         lifted: blot?.lifted,
+        status,
         allocatedBufferBytes: buffers.reduce((sum, buffer) => sum + buffer.size, 0),
         apply, applyRaster,
         advance(durationSeconds) {

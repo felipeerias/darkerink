@@ -12,7 +12,7 @@ const notes = {
     simultaneous: "Two loaded brushes move together. The pigments share one film of water.",
     "brush-turn-edge": "A carbon brush enters from the left, presses into the bend and lifts before touching down again.",
     "brush-deposit-only": "The same ink stroke with flow, capture and evaporation disabled. Only contact changes the mark.",
-    sketch: "Draw with a pen, mouse or touch. Each stroke starts with a fresh load. Red pixels mark cells beyond eight dry coats.",
+    sketch: "Draw with a pen, mouse or touch. Each stroke starts with a fresh load. A red bar signals an invalid painting.",
 };
 const tick = 1/64;
 let paint = 0, pointer, live, running = false, restart = true;
@@ -121,7 +121,7 @@ async function main() {
         channels = (spec.colourants?.length ?? 1)+1;
         solver = await backend.create(device, spec);
         renderer = await createRenderer(device, bundle.optics, spec.nx*spec.ny, spec.coats);
-        present = await screen(device, spec, renderer.image, canvas);
+        present = await screen(device, spec, renderer.image, canvas, solver.status.buffer);
         if (restart) return;
         live = drawing ? sketch(solver, spec) : null;
         elapsed = time = 0;
@@ -156,6 +156,7 @@ async function main() {
         progress.value = time/total;
         get("clock").textContent = time.toFixed(2) + " s";
         if (time === total) {
+            await solver.status.check();
             running = false;
             play.textContent = "Replay";
         }

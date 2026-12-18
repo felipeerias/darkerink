@@ -128,3 +128,30 @@ test("fixed-point strip scattering preserves water and both pigments through a t
     assert.throws(() => batch(new Brush(spec, stroke), 1, data, weights), /on-sheet/);
     assert.throws(() => batch(new Brush(grid, path), 1, data, new Float64Array(1)), /too large/);
 });
+
+test("overlapping advances are rejected per painting without changing a valid writer", async () => {
+    const steps = [];
+    const schedule = {spec, times: [.25, .75, 1]};
+    const first = createPainting({advance: dt => steps.push(dt)}, schedule, []);
+    const second = createPainting({advance() {}}, schedule, []);
+    await assert.rejects(first.advanceThrough(2), RangeError);
+    const pending = first.advanceThrough(.25);
+    const collision = first.advanceThrough(.75);
+    assert.equal(await second.advanceThrough(1), 1);
+    await assert.rejects(collision, /in progress/);
+    assert.equal(await pending, .25);
+    assert.equal(await first.advanceThrough(1), 1);
+    assert.deepEqual(steps, [.25, .5, .25]);
+});
+
+for (const operation of ["apply", "lift", "advance"]) {
+    test("failure during " + operation + " invalidates only this painting", async () => {
+        let attempts = 0;
+        const solver = {advance() {}, async [operation]() { attempts++; throw new Error("injected"); }};
+        const impulse = {time: .5, lift: operation === "lift"};
+        const p = createPainting(solver, {spec, times: [.5, 1]}, [impulse]);
+        await assert.rejects(p.advanceThrough(.5), /injected/);
+        await assert.rejects(p.advanceThrough(1), /Recreate/);
+        assert.equal(attempts, 1);
+    });
+}

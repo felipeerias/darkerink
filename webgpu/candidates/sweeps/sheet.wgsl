@@ -33,7 +33,7 @@ fn wetPores(@builtin(global_invocation_id) gid: vec3u) {
     addSurface(&cell, water);
     // A prescribed pore dose must fit. Flag invalid histories for the audit.
     cell.water.y += water;
-    if cell.water.y > params.capacity { cell.sealed[0][0] = -1.0; }
+    if cell.water.y > params.capacity { atomicOr(&faults, PORE_OVERFLOW); }
     sheet[i] = cell;
 }
 

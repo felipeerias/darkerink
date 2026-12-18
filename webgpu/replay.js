@@ -75,6 +75,7 @@ async function main() {
                         await device.queue.onSubmittedWorkDone();
                         renderMs += performance.now() - rendering;
                         const exporting = performance.now();
+                        await solver.status.check();
                         await snapshot(device, fields, renderer.image, cells, fieldBytes, solver.lifted, painting.reservoirs(), `frame/${i}`);
                         exportMs += performance.now() - exporting;
                     }
@@ -82,6 +83,7 @@ async function main() {
                 await device.queue.onSubmittedWorkDone();
                 const completedMs = performance.now() - start;
                 if (mode !== "diagnostic") {
+                    await solver.status.check();
                     await snapshot(device, fields, renderer.image, cells, fieldBytes, solver.lifted, painting.reservoirs(), `audit/${last}`);
                 }
                 return {setup_ms: start-init, completed_ms: completedMs, advance_ms: advanceMs,

@@ -61,7 +61,7 @@ fn apply(@builtin(global_invocation_id) at: vec3u) {
     let absorbed = select(0.0, water, p.wet_pores != 0u);
     let supplied = add_water(old, vec3f(water-absorbed, absorbed, 0.0));
     cell.water = supplied.value.xy;
-    if p.wet_pores != 0u && cell.water.y > p.capacity { cell.sealed[0][0] = -1.0; }
+    if p.wet_pores != 0u && cell.water.y > p.capacity { atomicOr(&faults, PORE_OVERFLOW); }
     for (var k = 0u; k < N; k++) {
         cell.pigment[k].mobile.x += dose_pigment[i + k * p.width * p.height];
     }

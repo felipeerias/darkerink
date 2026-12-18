@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 // The carrier is shared by all pigments. Each dry coat is a subset of the
 // bound mass. The active layer contains the rest plus the mobile pigment.
+// Sticky per-painting status. Only read back at explicit checks.
+const COAT_OVERFLOW = 1u;
+const PORE_OVERFLOW = 2u;
+const SPILL_FAILURE = 4u;
+const LIMIT_FAILURE = 8u;
+
 struct Paint {
     capture: f32,
     releaseRate: f32,
@@ -39,7 +45,6 @@ fn seal(cell: ptr<function, Cell>) {
         var amount = (*cell).pigment[k].bound;
         for (var j = 0u; j < COATS; j++) {
             let previous = (*cell).sealed[j][k];
-            if previous < 0.0 { return; }
             if previous > 0.0 { next = max(next, j + 1u); }
             amount = unclaimed(amount, previous);
         }
@@ -49,7 +54,7 @@ fn seal(cell: ptr<function, Cell>) {
     if mass <= 1e-10 { return; }
     if next >= COATS {
         // Propagate unsupported histories to the evaluator.
-        (*cell).sealed[0][0] = -1.0;
+        atomicOr(&faults, COAT_OVERFLOW);
         return;
     }
     (*cell).sealed[next] = unsealed;

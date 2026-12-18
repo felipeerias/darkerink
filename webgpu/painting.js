@@ -40,10 +40,25 @@ export function createPainting(solver, {spec, times, strokes = [], brushStep, id
     for (const stroke of strokes) for (const time of stroke.stops) stops.add(time);
     const boundaries = [...stops].sort((a, b) => a-b);
     let time = 0, index = 0, event = 0;
+    let advancing = false, failed = false;
     async function advanceThrough(target) {
+        if (failed) throw new Error("Painting failed. Recreate it before replaying.");
+        if (advancing) throw new Error("Painting advancement already in progress");
         if (!Number.isFinite(target) || target < time || target > times.at(-1)) {
             throw new RangeError("Invalid painting time");
         }
+        advancing = true;
+        try {
+            return await advance(target);
+        } catch (error) {
+            // Submitted GPU commands and partial brush transfers cannot be rolled back.
+            failed = true;
+            throw error;
+        } finally {
+            advancing = false;
+        }
+    }
+    async function advance(target) {
         while (index < boundaries.length) {
             const end = boundaries[index];
             const active = brushes.filter(b => b.start <= time && time < b.end);

@@ -55,6 +55,7 @@ async function start() {
             const rows = await play(device, player, hz, ticks.length, true, tick => {
                 progress.style.transform = `scaleX(${tick/ticks.length})`;
             });
+            await player.check();
             const times = rows.map(r => r.done_ms-r.start_ms).sort((a,b) => a-b);
             const p95 = times[Math.ceil(times.length*.95)-1];
             const fps = (rows.length-1)*1000/rows.at(-1).start_ms;

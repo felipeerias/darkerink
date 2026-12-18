@@ -43,11 +43,13 @@ async function run() {
             const frames = await play(device, player, hz, checks[last], paced && mode === "timed", async (tick, frame) => {
                 final = frame;
                 if (mode === "diagnostic" && checks.includes(tick)) {
+                    await player.check();
                     await snapshot(device, frame.fields, frame.image, cells, bytes, null, player.reservoirs(),
                                    "frame/"+checks.indexOf(tick));
                 }
             });
             if (mode !== "diagnostic") {
+                await player.check();
                 await snapshot(device, final.fields, final.image, cells, bytes, null, player.reservoirs(), "audit/"+last);
             }
             // Separate control after the audit. Re-submit the same final image
@@ -65,9 +67,14 @@ async function run() {
         await trial("warmup", last);
         for (let r = 0; r < repeat; r++) timing.warm_samples.push(await trial("timed", last));
         await trial("prefix", auditIndex);
+    }
+    try {
+        device.pushErrorScope("validation");
+        await Promise.race([measure(), failure]);
+        const error = await device.popErrorScope();
+        if (error) throw new Error(error.message);
         await post("result", JSON.stringify(timing));
     }
-    try { await Promise.race([measure(), failure]); }
     finally { device.destroy(); }
 }
 run().catch(error => post("error", String(error.stack || error.message || error)));
