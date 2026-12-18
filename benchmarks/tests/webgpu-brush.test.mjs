@@ -3,7 +3,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {splitDuration} from "../../webgpu/transport.js";
-import {Brush} from "../../webgpu/brush.js";
+import {Brush, strips} from "../../webgpu/brush.js";
 import {createPainting, resolveActions} from "../../webgpu/painting.js";
 
 const spec = {nx: 40, ny: 30, spacing: 0.4};
@@ -96,6 +96,43 @@ test("impulses follow transport, contact precedes it, and arbitrary frame pollin
     assert.deepEqual(trace.slice(lift-2, lift+1).map(e => e[0]), ["supply", "step", "lift"]);
     assert.equal(trace.filter(e => e[0] === "step").reduce((sum, e) => sum+e[1], 0), 4);
     for (const hz of [7, 30, 60, 144]) assert.deepEqual(await run(hz), expected);
+});
+
+test("strip nodes match the area formula through cache collisions and oversized contacts", () => {
+    const h = .125;
+    for (const count of [8, 8, 40, 8, 1024, 1025]) {
+        const drag = count*h/4;
+        const contact = {rx: 0, ry: 0, tx: 1, ty: 0, width: 1.5, drag, taut: .7};
+        let index = 0;
+        strips(contact, h, x => {
+            const u = 1 - (1 - (index+.5)/count)**(2/3);
+            assert.equal(x, drag*u);
+            index++;
+        });
+        assert.equal(index, count);
+    }
+});
+
+test("strip coordinates and residuals retain Math.round ties in both directions", async () => {
+    const {batch} = await import("../../webgpu/raster.js");
+    const unit = 2**19, fine = 2**16;
+    const data = new Int32Array(40);
+    for (const tx of [-1, 1]) {
+        for (const delta of [-1, 0, 1]) {
+            // First of four rows, with four samples per row. Set the transverse
+            // step at a half-integer code and either side of that boundary.
+            const u = 1-(1-.5/4)**(2/3);
+            const width = (16384.5 + delta*1e-8)*4/unit/Math.sqrt(1-u);
+            const contact = {rx: 4, ry: 4, tx, ty: 0, width, drag: 1, taut: 1};
+            const brush = {spec: {...spec, spacing: 1}, load: [1, 1], release: () => .5,
+                           intervals: () => [{contact, dt: 1}]};
+            batch(brush, 1, data, new Float64Array(4));
+            const step = tx*width*Math.sqrt(1-u)/4*unit;
+            const rounded = Math.round(step);
+            assert.equal(data[3], rounded);
+            assert.equal(data[7], Math.round((step-rounded)*fine));
+        }
+    }
 });
 
 test("fixed-point strip scattering preserves water and both pigments through a turn", async () => {

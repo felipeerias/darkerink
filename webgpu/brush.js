@@ -62,6 +62,21 @@ function* contacts({points, transfer, dwell, turning}, h, state) {
     Object.assign(state, {anchor, tx, ty});
 }
 
+// The inverse area CDF depends only on the strip count. Neighbouring
+// contacts reuse the same nodes. Keep at most 32 × 1024 doubles per realm.
+const profiles = new Array(32);
+const position = (i, nu) => 1 - (1 - (i+0.5)/nu)**(2/3);
+function positions(nu) {
+    if (nu > 1024) return null;
+    const key = nu % profiles.length;
+    if (profiles[key]?.length !== nu) {
+        const nodes = new Float64Array(nu);
+        for (let i = 0; i < nu; i++) nodes[i] = position(i, nu);
+        profiles[key] = nodes;
+    }
+    return profiles[key];
+}
+
 // Sample equal areas of the trailing parabola. Weight each strip by its
 // changed area for a turning brush. Clip *after* normalising the full print.
 export function strips({rx, ry, tx, ty, width, drag, taut}, h, visit) {
@@ -70,9 +85,10 @@ export function strips({rx, ry, tx, ty, width, drag, taut}, h, visit) {
     const slack = 1-taut;
     const peak = 4*slack/(Math.sqrt(taut*taut + 32*slack*slack) + taut);
     const widest = Math.sqrt(1-peak*peak)*(taut + slack*2*peak);
+    const nodes = positions(nu);
     let total = 0;
     for (let i = 0; i < nu; i++) {
-        const u = 1 - (1 - (i+0.5)/nu)**(2/3);
+        const u = nodes ? nodes[i] : position(i, nu);
         const scale = taut + slack*2*Math.sqrt(u);
         const span = width*Math.sqrt(1-u)*(scale/widest);
         const x = rx + tx*(drag*u), y = ry + ty*(drag*u);

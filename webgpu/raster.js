@@ -9,6 +9,13 @@ const capacity = 65535;
 const words = 10;
 const unit = 2**19, fine = 2**16;
 
+// Round to the nearest signed integer with ties toward positive infinity.
+// Only used for bounded integer codes, where +0 and -0 encode identically.
+function roundInt(value) {
+    const lower = Math.floor(value);
+    return lower + Number(value - lower >= 0.5);
+}
+
 function axis(data, i, start, step, n, size) {
     // Split cell coordinates into 19 fractional bits plus a residual so
     // rounding a step does not accumulate into a one-pixel registration error.
@@ -16,11 +23,11 @@ function axis(data, i, start, step, n, size) {
     if (Math.min(start, end) < 1e-6 || Math.max(start, end) >= size-1e-6) {
         throw new RangeError("Strip raster requires fully on-sheet contact");
     }
-    const a = Math.round(start*unit), b = Math.round(step*unit);
+    const a = roundInt(start*unit), b = roundInt(step*unit);
     data[i] = a;
     data[i+2] = b;
-    data[i+4] = Math.round((start*unit-a)*fine);
-    data[i+6] = Math.round((step*unit-b)*fine);
+    data[i+4] = roundInt((start*unit-a)*fine);
+    data[i+6] = roundInt((step*unit-b)*fine);
 }
 
 export function batch(brush, time, data, weights) {
@@ -56,7 +63,7 @@ export function batch(brush, time, data, weights) {
     const gain = (0xffffffff-samples)/bound;
     let sum = 0;
     for (let r = 0; r < rows; r++) {
-        const code = Math.round(weights[r]*gain);
+        const code = roundInt(weights[r]*gain);
         data[r*words+9] = code;
         sum += code*data[r*words+8];
     }
