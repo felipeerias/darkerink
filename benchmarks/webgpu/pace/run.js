@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {requestDevice} from "./session.js";
 import {createPlayer, play} from "./playback.js";
 import {post, snapshot} from "./observation.js";
 import {layout} from "./transport.js";
@@ -15,7 +16,7 @@ async function run() {
     if (Boolean(isFallbackAdapter || architecture === "swiftshader") !== software) {
         throw new Error("Unexpected software/hardware adapter");
     }
-    const device = await adapter.requestDevice();
+    const device = await requestDevice(adapter, variant);
     const failure = new Promise((_, reject) => {
         device.addEventListener("uncapturederror", e => reject(e.error));
         device.lost.then(reason => reject(new Error(reason.message)));

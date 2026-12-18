@@ -6,6 +6,8 @@ from tempfile import TemporaryDirectory
 
 from .browser import replay_sources, run_browser
 from .oracle import prepare
+from .pace.paper import sheet_bytes
+from .pace.scenes import workload
 
 
 def main(argv):
@@ -17,7 +19,10 @@ def main(argv):
     files = replay_sources("sweeps") | replay_sources("unsplit")
     files["replay.js"] = Path(__file__).with_name("smoke.js").read_bytes()
     _, bundle = prepare("finite-drop")
-    bundle.update(repeat=1, software=args.software)
+    relief = workload("crossing", 96, "coldpress")
+    files[relief["spec"]["surface"]["url"]] = sheet_bytes(96)
+    bundle.update(repeat=1, software=args.software, example=workload("crossing", 96),
+                  relief=relief, carbon=workload("ink", 96, prewet="pore"))
     root = Path("tmp")
     root.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=root) as work:

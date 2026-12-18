@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import {createPainting, resolveActions} from "./painting.js";
+import {createSession, describe} from "./session.js";
+import {resolveActions} from "./painting.js";
 import {layout} from "./transport.js";
 import {createRenderer} from "./optics.js";
 import {post, snapshot} from "./observation.js";
@@ -9,13 +10,13 @@ async function main() {
     if (!response.ok) throw new Error("Input bundle unavailable");
     const bundle = await response.json();
     const {spec, times, optics, actions, candidate, repeat, software, auditIndex} = bundle;
-    const implementation = await import(`./candidates/${candidate}/index.js`);
-    if (implementation.capabilities?.contract !== "flat-transport-v1") throw new Error("Unsupported candidate contract");
+    const variant = bundle.variant ?? {solver: candidate, parallel: !!spec.surface};
+    const {requirements, capabilities} = await describe(variant);
     const {count, stride, coats} = layout(spec.colourants?.length ?? 1, spec.coats);
-    if (count > implementation.capabilities.maxActivePigments || coats > implementation.capabilities.maxSealedCoats) {
+    if (count > capabilities.maxActivePigments || coats > capabilities.maxSealedCoats) {
         throw new Error("Candidate does not support this pigment or coat count");
     }
-    if (spec.lifting && !implementation.capabilities.lift) throw new Error("Candidate cannot blot");
+    if (spec.lifting && !capabilities.lift) throw new Error("Candidate cannot blot");
     const fieldBytes = spec.nx * spec.ny * stride * 4;
     if (!navigator.gpu) throw new Error("This browser did not expose WebGPU");
     const adapter = await navigator.gpu.requestAdapter({powerPreference: "high-performance"});
@@ -25,7 +26,7 @@ async function main() {
                       description: info.description, isFallbackAdapter: info.isFallbackAdapter};
     if (!software && info.isFallbackAdapter) throw new Error("Chromium selected a fallback adapter. Use --software for a labelled software run.");
     if (software && !info.isFallbackAdapter && info.architecture !== "swiftshader") throw new Error("The browser did not select the requested software adapter");
-    const device = await adapter.requestDevice(implementation.requirements);
+    const device = await adapter.requestDevice(requirements);
     let lost;
     const loss = new Promise((_, reject) => { lost = reject; });
     device.lost.then(reason => {
@@ -38,21 +39,20 @@ async function main() {
         const doses = resolveActions(actions, spec);
         if (spec.surface) spec.surface = new Float32Array(spec.surface);
         const setup = performance.now();
-        const renderer = await createRenderer(device, optics, cells, spec.coats);
+        const renderer = await createRenderer(device, optics, cells, spec.coats, variant.sparse);
         const opticsSetupMs = performance.now() - setup;
         const liftBytes = spec.lifting ? 4*cells*(count+1) : 0;
         const samples = [];
         let solverBufferBytes;
         async function trial(mode, last) {
             const init = performance.now();
-            const solver = await implementation.create(device, spec, {parallel: !!spec.surface});
+            const painting = await createSession(device, bundle, variant, {renderer, impulses: doses});
             try {
-                solverBufferBytes = solver.allocatedBufferBytes;
+                solverBufferBytes = painting.solverBytes;
                 if (!Number.isSafeInteger(solverBufferBytes) || solverBufferBytes < 1) throw new Error("Missing candidate buffer inventory");
                 await device.queue.onSubmittedWorkDone();
                 const start = performance.now();
-                const painting = createPainting(solver, bundle, doses);
-                if ((solver.lifted?.size ?? 0) !== liftBytes) throw new Error("Missing or unexpected blot ledger");
+                if ((painting.lifted?.size ?? 0) !== liftBytes) throw new Error("Missing or unexpected blot ledger");
                 let advanceMs = 0, renderMs = 0, exportMs = 0, fields;
                 let redraw = 0;
                 for (let i = 0; i <= last; i++) {
@@ -69,26 +69,25 @@ async function main() {
                         advanceMs += performance.now() - advancing;
                     }
                     const rendering = performance.now();
-                    fields = await solver.pack();
-                    renderer.render(fields);
+                    fields = await painting.render();
                     if (mode === "diagnostic") {
                         await device.queue.onSubmittedWorkDone();
                         renderMs += performance.now() - rendering;
                         const exporting = performance.now();
-                        await solver.status.check();
-                        await snapshot(device, fields, renderer.image, cells, fieldBytes, solver.lifted, painting.reservoirs(), `frame/${i}`);
+                        await painting.check();
+                        await snapshot(device, fields, renderer.image, cells, fieldBytes, painting.lifted, painting.reservoirs(), `frame/${i}`);
                         exportMs += performance.now() - exporting;
                     }
                 }
                 await device.queue.onSubmittedWorkDone();
                 const completedMs = performance.now() - start;
                 if (mode !== "diagnostic") {
-                    await solver.status.check();
-                    await snapshot(device, fields, renderer.image, cells, fieldBytes, solver.lifted, painting.reservoirs(), `audit/${last}`);
+                    await painting.check();
+                    await snapshot(device, fields, renderer.image, cells, fieldBytes, painting.lifted, painting.reservoirs(), `audit/${last}`);
                 }
                 return {setup_ms: start-init, completed_ms: completedMs, advance_ms: advanceMs,
                         render_ms: renderMs, export_ms: exportMs};
-            } finally { solver.dispose(); }
+            } finally { painting.dispose(); }
         }
         try {
             const diagnostic = await trial("diagnostic", times.length-1);
@@ -101,7 +100,7 @@ async function main() {
             await trial("audit", auditIndex);
             return {adapter: identity, browser: navigator.userAgent, features: [...device.features],
                     optics_setup_ms: opticsSetupMs, diagnostic, warm_samples: samples, prefix_audit_index: auditIndex,
-                    capabilities: implementation.capabilities, requirements: implementation.requirements,
+                    capabilities, requirements,
                     solver_buffer_bytes: solverBufferBytes, renderer_buffer_bytes: renderer.allocatedBufferBytes,
                     diagnostic_staging_bytes: fieldBytes + cells * 4 + liftBytes};
         } finally { renderer.dispose(); }

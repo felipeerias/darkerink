@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {requestDevice} from "./session.js";
 import {createPlayer, play} from "./playback.js";
 
 const el = selector => document.querySelector(selector);
@@ -15,7 +16,7 @@ async function start() {
     const {cases, bundles, variant, hz, surfaces, stock, wetting, prewet} = await (await fetch("inputs.json")).json();
     const adapter = await navigator.gpu?.requestAdapter({powerPreference: "high-performance"});
     if (!adapter) throw new Error("WebGPU unavailable. Open on localhost with a WebGPU browser and hardware acceleration.");
-    const device = await adapter.requestDevice();
+    const device = await requestDevice(adapter, variant);
     device.addEventListener("uncapturederror", event => fail(event.error));
     device.lost.then(() => fail("WebGPU device lost. Reload the page to reconnect."));
     let active = Object.hasOwn(cases, location.hash.slice(1)) ? location.hash.slice(1) : "crossing";

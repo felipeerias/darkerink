@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossing · darkerink</title>
+<style>
+  body { margin: 8vh auto; width: min(90vw, 42rem); color: #413a36; background: #eeeae3; font: 1rem system-ui }
+  canvas { width: 100%; height: auto; background: white; margin-block: 1em }
+  button { padding: .5em 1em; margin-right: .75em }
+</style>
+<h1>Crossing</h1>
+<canvas width="240" height="160" aria-label="A carmine stroke crossing wet ultramarine"></canvas>
+<button disabled>Replay</button><output>Preparing the paper…</output>
+<script type="module">
+import {createSession, requestDevice} from "../../webgpu/session.js";
+
+const canvas = document.querySelector("canvas");
+const button = document.querySelector("button");
+const status = document.querySelector("output");
+const variant = {solver: "sweeps", parallel: true, raster: true, sparse: true};
+
+async function replay(device, input) {
+    button.disabled = true;
+    status.textContent = "Painting…";
+    const painting = await createSession(device, input, variant);
+    try {
+        const present = await painting.presenter(canvas);
+        for (const time of input.times) {
+            await new Promise(requestAnimationFrame);
+            await painting.advanceThrough(time);
+            await painting.render();
+            present();
+            await device.queue.onSubmittedWorkDone();
+        }
+        await painting.check();
+        status.textContent = "Ultramarine and carmine on flat paper";
+        button.disabled = false;
+    } finally {
+        painting.dispose();
+    }
+}
+
+function fail(error) {
+    button.disabled = true;
+    status.textContent = error.message;
+}
+
+try {
+    const adapter = await navigator.gpu?.requestAdapter();
+    if (!adapter) throw new Error("Open on localhost in a browser with WebGPU enabled.");
+    const device = await requestDevice(adapter, variant);
+    device.lost.then(fail);
+    device.addEventListener("uncapturederror", event => fail(event.error));
+    const input = await (await fetch("./crossing.json")).json();
+    button.onclick = () => replay(device, input).catch(fail);
+    await replay(device, input);
+} catch (error) { fail(error); }
+</script>
+</html>

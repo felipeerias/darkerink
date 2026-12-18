@@ -29,7 +29,6 @@ def assets(variant):
     files = replay_sources(variant["solver"])
     files["replay.js"] = (HERE/"run.js").read_bytes()
     files["playback.js"] = (HERE/"playback.js").read_bytes()
-    files["screen.js"] = (HERE.parent/"screen.js").read_bytes()
     return files
 
 
@@ -41,7 +40,7 @@ def add_paper(files, width):
 
 def preview(widths, variant, stock=None, prewet=None):
     files = assets(variant)
-    del files["replay.js"]
+    del files["replay.js"], files["observation.js"]
     files["studio.html"] = (HERE/"index.html").read_bytes()
     files["viewer.js"] = (HERE/"viewer.js").read_bytes()
     bundles = {w: {c: workload(c, w) for c in CASES} for w in widths}

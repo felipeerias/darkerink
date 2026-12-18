@@ -1,16 +1,26 @@
 // SPDX-License-Identifier: MPL-2.0
 // Explicit finite-volume transport in both sheet directions on the same time level.
+import {withBuffers} from "../../resources.js";
 import {createBlotter} from "../../blot.js";
-import {createStatus, splitDuration, statusLayout, transportShader} from "../../transport.js";
+import {createStatus, splitDuration, statusLayout, transportShader, validateGrid} from "../../transport.js";
 
-export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 8, lift: true};
+export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 8, lift: true, maxAxis: Number.MAX_SAFE_INTEGER, relief: false, raster: false};
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
 
-export async function create(device, spec) {
-    if (spec.surface) throw new Error("Unsplit transport requires flat paper");
+export function capabilitiesFor({parallel = false} = {}) {
+    if (parallel) throw new Error("Parallel line solves require sweeps");
+    return capabilities;
+}
+
+export function create(device, spec, options = {}) {
+    validateGrid(device, spec, capabilitiesFor(options));
+    return withBuffers(device, allocate => build(device, spec, allocate));
+}
+
+async function build(device, spec, allocate) {
     const {nx, ny, spacing, step, paper} = spec;
     const {module: shader, rates, count, stride} = await transportShader(
-        device, spec, new URL("./transport.wgsl", import.meta.url), 7);
+        device, spec, new URL("./transport.wgsl", import.meta.url), 7, allocate);
     const entries = ["uniform", "read-only-storage", "storage", "read-only-storage",
                      "storage", "read-only-storage", "read-only-storage", "read-only-storage"];
     const bindings = device.createBindGroupLayout({
@@ -23,7 +33,7 @@ export async function create(device, spec) {
     const n = nx * ny;
     const storage = GPUBufferUsage.STORAGE;
     const upload = GPUBufferUsage.COPY_DST;
-    const buffer = (label, size, usage) => device.createBuffer({label, size, usage});
+    const buffer = (label, size, usage) => allocate({label, size, usage});
     const currentAndNext = [0, 1].map(i =>
         buffer("Unsplit sheet " + i, n * stride * 4, storage | GPUBufferUsage.COPY_SRC));
     const history = [0, 1].map(i => buffer("Water precision and prior wet episode " + i, n * 16, storage));
@@ -39,7 +49,7 @@ export async function create(device, spec) {
                   paper.pore_diffusivity_mm2_s, paper.crossgrain_ratio, paper.infiltration_per_s,
                   paper.evaporation_ug_mm2_s], 3);
 
-    const status = createStatus(device);
+    const status = createStatus(device, allocate);
     const groups = [0, 1].map(i => {
         const buffers = [params, currentAndNext[i], currentAndNext[1-i],
                          history[i], history[1-i], doseWater, dosePigment, rates];
@@ -113,10 +123,7 @@ export async function create(device, spec) {
             submit(advancePipeline, 1);
         }
     }
-    const buffers = [...currentAndNext, ...history, doseWater, dosePigment, params, rates];
-    const blot = spec.lifting ? await createBlotter(device, n, count, stride, true) : null;
-    if (blot) buffers.push(...blot.buffers);
-    buffers.push(status.buffer);
+    const blot = spec.lifting ? await createBlotter(device, allocate, n, count, stride, true) : null;
     return {
         prewetPores: (water, pigment) => apply(water, pigment, true, true),
         lift(water) {
@@ -125,7 +132,6 @@ export async function create(device, spec) {
         },
         lifted: blot?.lifted,
         status,
-        allocatedBufferBytes: buffers.reduce((sum, buffer) => sum + buffer.size, 0),
         apply, advance, pack: () => currentAndNext[current],
         dispose() { for (const b of buffers) b.destroy(); }
     };

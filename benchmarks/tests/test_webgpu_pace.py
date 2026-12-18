@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 from copy import deepcopy
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -39,6 +40,16 @@ def test_water_kanji_contacts_are_separate_and_in_writing_order():
     assert fold[:, 1].max() > fold[0, 1] > fold[-1, 1] and fold[0, 2] < fold[-1, 2]
     assert slash[-1, 1] < slash[0, 1] and slash[0, 2] < slash[-1, 2]
     assert sweep[-1, 1] > sweep[0, 1] and sweep[0, 2] < sweep[-1, 2]
+
+
+def test_static_page_uses_the_same_prescribed_input():
+    path = Path(__file__).resolve().parents[2]/"examples/webgpu/crossing.json"
+    fixture, generated = json.loads(path.read_text()), workload("crossing", 240)
+    # Spline evaluation and integration may differ in their last bits across CPUs.
+    for left, right in zip(fixture["strokes"], generated["strokes"], strict=True):
+        for key in ("water", "pigment", "points", "transfer"):
+            np.testing.assert_allclose(left.pop(key), right.pop(key), rtol=1e-12, atol=1e-12)
+    assert fixture == generated
 
 
 def test_preview_only_has_prescribed_inputs_and_shared_player():

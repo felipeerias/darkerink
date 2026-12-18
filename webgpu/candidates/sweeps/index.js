@@ -1,26 +1,26 @@
 // SPDX-License-Identifier: MPL-2.0
 // CPU-order, implicit face solves for a multi-pigment sheet.
+import {withBuffers} from "../../resources.js";
 import {createBlotter} from "../../blot.js";
-import {createStatus, splitDuration, statusLayout, transportShader} from "../../transport.js";
+import {createStatus, splitDuration, statusLayout, transportShader, validateGrid} from "../../transport.js";
 
-export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 8, lift: true};
+export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 8, lift: true, maxAxis: Number.MAX_SAFE_INTEGER, relief: false, raster: true};
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
 
-export async function create(device, spec, {parallel = false} = {}) {
+export function capabilitiesFor({parallel = false} = {}) {
+    return parallel ? {...capabilities, maxActivePigments: 2, maxAxis: 1024, relief: true} : capabilities;
+}
+
+export function create(device, spec, options = {}) {
+    validateGrid(device, spec, capabilitiesFor(options));
+    return withBuffers(device, allocate => build(device, spec, options, allocate));
+}
+
+async function build(device, spec, {parallel = false}, allocate) {
     const {nx, ny, spacing, step, paper} = spec;
-    if (!Number.isSafeInteger(nx) || !Number.isSafeInteger(ny) || nx < 2 || ny < 2 ||
-        !Number.isFinite(step) || step <= 0 || !Number.isFinite(spacing) || spacing <= 0) {
-        throw new Error("Directional sweeps need a positive timestep and a rectangular grid");
-    }
-    if (parallel && (Math.max(nx, ny) > 1024 || spec.colourants?.length > 2)) {
-        throw new RangeError("Parallel sweeps support up to 1024 cells per axis and two pigments");
-    }
-    if (spec.surface && (!parallel || !(spec.surface instanceof Float32Array) || spec.surface.length !== 2*nx*ny)) {
-        throw new RangeError("Paper relief needs parallel sweeps and a height and mobility per cell");
-    }
     const kernels = parallel ? ["parallel", spec.surface ? "relief" : "flat"] : ["sweeps"];
     const shaders = ["sheet", ...kernels].map(name => new URL(`./${name}.wgsl`, import.meta.url));
-    const {module, rates, count, stride} = await transportShader(device, spec, shaders, 5);
+    const {module, rates, count, stride} = await transportShader(device, spec, shaders, 5, allocate);
     const types = ["storage", "storage", "uniform", "read-only-storage", "storage", "read-only-storage"];
     if (spec.surface) types.push("read-only-storage");
     const bindGroupLayout = device.createBindGroupLayout({
@@ -36,28 +36,25 @@ export async function create(device, spec, {parallel = false} = {}) {
     const cells = nx * ny;
     const fieldBytes = 4 * stride * cells;
     const workBytes = 4 * (parallel ? 2 : 4 + 2 * count) * cells;
-    if (fieldBytes > Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize)) {
-        throw new RangeError("Sheet fields exceed this device's buffer limit");
-    }
     const storage = GPUBufferUsage.STORAGE;
-    const fields = device.createBuffer({label: "Sheet fields", size: fieldBytes,
+    const fields = allocate({label: "Sheet fields", size: fieldBytes,
         usage: storage | GPUBufferUsage.COPY_SRC});
-    const work = device.createBuffer({label: "Sweep factors and wet history", size: workBytes, usage: storage});
-    const parameters = device.createBuffer({label: "Material and timestep", size: 64,
+    const work = allocate({label: "Sweep factors and wet history", size: workBytes, usage: storage});
+    const parameters = allocate({label: "Material and timestep", size: 64,
         usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
-    const doses = device.createBuffer({label: "Surface water and pigment dose", size: 4 * (1 + count) * cells,
+    const doses = allocate({label: "Surface water and pigment dose", size: 4 * (1 + count) * cells,
         usage: storage | GPUBufferUsage.COPY_DST});
-    const order = device.createBuffer({label: "Wet step order", size: 8, usage: storage});
+    const order = allocate({label: "Wet step order", size: 8, usage: storage});
     const buffers = [fields, work, parameters, doses, order, rates];
     let surface;
     if (spec.surface) {
-        const buffer = device.createBuffer({label: "Height and pore mobility", size: spec.surface.byteLength,
+        const buffer = allocate({label: "Height and pore mobility", size: spec.surface.byteLength,
             usage: storage | GPUBufferUsage.COPY_DST});
         device.queue.writeBuffer(buffer, 0, spec.surface);
         buffers.push(buffer);
         surface = {buffer, nx, ny, spacing};
     }
-    const status = createStatus(device);
+    const status = createStatus(device, allocate);
     const bindGroup = device.createBindGroup({
         layout: bindGroupLayout,
         entries: buffers.map((buffer, binding) => ({binding, resource: {buffer}}))
@@ -116,15 +113,12 @@ export async function create(device, spec, {parallel = false} = {}) {
         device.queue.submit([encoder.finish()]);
     }
 
-    const blot = spec.lifting ? await createBlotter(device, cells, count, stride) : null;
-    if (blot) buffers.push(...blot.buffers);
-    buffers.push(status.buffer);
+    const blot = spec.lifting ? await createBlotter(device, allocate, cells, count, stride) : null;
     return {
         surface,
         lift: water => blot.apply(water, fields),
         lifted: blot?.lifted,
         status,
-        allocatedBufferBytes: buffers.reduce((sum, buffer) => sum + buffer.size, 0),
         prewetPores: (water, pigment) => apply(water, pigment, true, true),
         apply, applyRaster,
         advance(durationSeconds) {
@@ -134,6 +128,5 @@ export async function create(device, spec, {parallel = false} = {}) {
             if (tail > 0) advanceSteps(1, tail);
         },
         pack() { return fields; },
-        dispose() { for (const buffer of buffers) buffer.destroy(); },
     };
 }

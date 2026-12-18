@@ -2,7 +2,7 @@
 // Only allocate a removal ledger for workloads that can blot. Both existing
 // candidates expose their live packed fields. Unsplit also tracks a fine
 // part of the film, which must be rebased when the film is depleted.
-export async function createBlotter(device, cells, count, stride, compensated = false) {
+export async function createBlotter(device, allocate, cells, count, stride, compensated = false) {
     const shader = `
 @group(0) @binding(0) var<storage, read_write> sheet: array<f32>;
 @group(0) @binding(1) var<storage, read> demand: array<f32>;
@@ -33,10 +33,10 @@ fn blot(@builtin(global_invocation_id) gid: vec3u) {
 }`;
     const module = device.createShaderModule({label: "Surface blot", code: shader});
     const pipeline = await device.createComputePipelineAsync({layout: "auto", compute: {module, entryPoint: "blot"}});
-    const demand = device.createBuffer({size: cells*4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});
-    const lifted = device.createBuffer({size: cells*4*(count+1), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC});
+    const demand = allocate({size: cells*4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});
+    const lifted = allocate({size: cells*4*(count+1), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC});
     return {
-        lifted, buffers: [demand, lifted],
+        lifted,
         apply(water, fields, history) {
             if (water.length !== cells) throw new Error("Blot dimensions differ");
             device.queue.writeBuffer(demand, 0, water);

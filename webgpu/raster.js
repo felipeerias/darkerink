@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {withBuffers} from "./resources.js";
 import {strips} from "./brush.js";
 
 // Experimental fast path for prints wholly on the sheet. Keep pose, area
@@ -64,6 +65,10 @@ export function batch(brush, time, data, weights) {
 }
 
 export async function createRaster(device, spec) {
+    return withBuffers(device, allocate => buildRaster(device, spec, allocate));
+}
+
+async function buildRaster(device, spec, allocate) {
     const cells = spec.nx*spec.ny, planes = 1+(spec.colourants?.length ?? 1);
     const data = new Int32Array(capacity*words);
     const weights = new Float64Array(capacity);
@@ -93,11 +98,10 @@ export async function createRaster(device, spec) {
         }`});
     const pipelines = await Promise.all(["scatter", "resolve"].map(entryPoint =>
         device.createComputePipelineAsync({layout: "auto", compute: {module, entryPoint}})));
-    const buffers = [data.byteLength, 4*cells, 4*planes].map(size => device.createBuffer({
+    const buffers = [data.byteLength, 4*cells, 4*planes].map(size => allocate({
         size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST}));
     let groups;
     return {
-        bytes: buffers.reduce((s, b) => s+b.size, 0),
         deposit(brush, time, solver) {
             const print = batch(brush, time, data, weights);
             if (!print) return;
@@ -118,6 +122,5 @@ export async function createRaster(device, spec) {
                 pass.end();
             });
         },
-        dispose() { for (const b of buffers) b.destroy(); },
     };
 }

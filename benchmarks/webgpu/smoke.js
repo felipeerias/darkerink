@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import {createPainting, resolveActions} from "./painting.js";
+import {createSession, requestDevice} from "./session.js";
 import {post} from "./observation.js";
 import * as sweeps from "./candidates/sweeps/index.js";
 import * as unsplit from "./candidates/unsplit/index.js";
@@ -123,6 +124,50 @@ async function edgeCases(device, spec) {
     assert(exact.every((v,i) => v === tail[i]), "Wet sweep order survives a rounded boundary");
 }
 
+async function sessions(device, input, relief, carbon) {
+    const variant = {solver: "sweeps", parallel: true, raster: true, sparse: true};
+    const canvas = document.createElement("canvas");
+    const first = await createSession(device, input, variant);
+    const second = await createSession(device, input, variant);
+    const time = input.times[35];
+    async function draw(session) {
+        const present = await session.presenter(canvas);
+        await session.advanceThrough(time);
+        await session.render();
+        present();
+        await session.check();
+        return new Uint32Array((await read(device, session.image)).buffer);
+    }
+    try {
+        await rejected(first.advanceThrough(-1), "Invalid painting time");
+        const before = await draw(first);
+        assert(before.some(pixel => pixel !== before[0]), "Strip raster made a mark");
+        first.dispose();
+        first.dispose();
+        await rejected(first.render(), "disposed");
+        const after = await draw(second);
+        assert(before.every((pixel,i) => pixel === after[i]), "Same-device replay is independent");
+        assert(canvas.width === input.spec.nx && canvas.height === input.spec.ny, "Presenter sets grid size");
+    } finally {
+        first.dispose();
+        second.dispose();
+    }
+    for (const study of [relief, carbon]) {
+        const painting = await createSession(device, study, variant, {lightPaper: true});
+        try {
+            const image = await draw(painting);
+            assert(image.some(pixel => pixel !== image[0]), study === relief ?
+                "Rendered two pigments on relief" : "Rendered carbon on a pore prewet");
+        } finally { painting.dispose(); }
+    }
+    for (const solver of ["unsplit", "sweeps"]) {
+        const painting = await createSession(device, input, {solver});
+        try { await draw(painting); }
+        finally { painting.dispose(); }
+        checks.push("Rendered ordinary brush with " + solver);
+    }
+}
+
 async function run() {
     const bundle = await (await fetch("bundle")).json();
     const adapter = await navigator.gpu?.requestAdapter({powerPreference:"high-performance"});
@@ -130,12 +175,13 @@ async function run() {
     const {vendor, architecture, isFallbackAdapter} = adapter.info;
     if (Boolean(isFallbackAdapter || architecture === "swiftshader") !== bundle.software)
         throw new Error("Wrong adapter class");
-    const device = await adapter.requestDevice();
+    const device = await requestDevice(adapter, {solver: "sweeps", parallel: true});
     try {
         device.pushErrorScope("validation");
         const spec = {...bundle.spec, colourant: {...bundle.spec.colourant, capture_per_s:0}};
         await failures(device, spec);
         await edgeCases(device, spec);
+        await sessions(device, bundle.example, bundle.relief, bundle.carbon);
         const error = await device.popErrorScope();
         if (error) throw new Error(error.message);
         await post("smoke", JSON.stringify({adapter: vendor+" "+architecture, checks}));

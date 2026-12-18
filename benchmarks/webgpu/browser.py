@@ -50,7 +50,10 @@ class CheckpointAudit:
 def replay_sources(candidate):
     directory = ASSETS / "candidates" / candidate
     files = [*ASSETS.glob("*.js"), *ASSETS.glob("*.wgsl"), *directory.rglob("*.js"), *directory.rglob("*.wgsl")]
-    return {p.relative_to(ASSETS).as_posix(): p.read_bytes() for p in sorted(files)}
+    sources = {p.relative_to(ASSETS).as_posix(): p.read_bytes() for p in sorted(files)}
+    for name in ("replay.js", "observation.js"):
+        sources[name] = Path(__file__).with_name(name).read_bytes()
+    return sources
 
 
 def field_stride(count, coats=None):

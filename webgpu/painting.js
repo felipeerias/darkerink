@@ -38,6 +38,9 @@ export function createPainting(solver, {spec, times, strokes = [], brushStep, id
     const brushes = strokes.map(stroke => new Brush(spec, stroke));
     const stops = new Set([...times, ...impulses.map(dose => dose.time)]);
     for (const stroke of strokes) for (const time of stroke.stops) stops.add(time);
+    for (const stop of stops) {
+        if (!Number.isFinite(stop) || stop < 0) throw new RangeError("Invalid physical stop");
+    }
     const boundaries = [...stops].sort((a, b) => a-b);
     let time = 0, index = 0, event = 0;
     let advancing = false, failed = false;

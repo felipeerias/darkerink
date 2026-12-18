@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import {Brush} from "./brush.js";
-import {createPainting} from "./painting.js";
-import {createRenderer} from "./optics.js";
-import {screen} from "./screen.js";
+import {createSession, requestDevice} from "./session.js";
 
 const get = id => document.getElementById(id);
 const canvas = document.querySelector("canvas"), progress = document.querySelector("progress");
@@ -83,13 +81,13 @@ for (const button of document.querySelectorAll("#paints button")) {
 async function main() {
     const adapter = await navigator.gpu?.requestAdapter({powerPreference: "high-performance"});
     if (!adapter) throw new Error("WebGPU is unavailable. Open this loopback address in a WebGPU-enabled browser.");
-    const device = await adapter.requestDevice();
+    const device = await requestDevice(adapter, {solver: engine.value});
     device.lost.then(info => fail(new Error("WebGPU device lost. " + info.message)));
     device.addEventListener("uncapturederror", e => fail(e.error));
     const info = adapter.info;
     get("device").textContent = "WebGPU · " + ([info.vendor, info.architecture].filter(Boolean).join(" ") || "local adapter");
     const cases = await (await fetch("inputs.json")).json();
-    let solver, renderer, present, painting, previous, time, elapsed, total, channels;
+    let present, painting, previous, time, elapsed, total, channels;
     function event(e, kind) {
         if (!live || !running) return;
         if (kind === "down" && pointer == null && e.button === 0) {
@@ -111,23 +109,23 @@ async function main() {
     };
     async function start() {
         restart = false;
-        solver?.dispose();
-        renderer?.dispose();
+        painting?.dispose();
         const name = study.value, drawing = name === "sketch";
-        const backend = await import(`./candidates/${engine.value}/index.js`);
+        const variant = {solver: engine.value};
         const bundle = cases[name];
         // Fine brush intervals can rewet a fringe several times during a fold.
         const spec = {...bundle.spec, step: 1/32, coats: 8};
         channels = (spec.colourants?.length ?? 1)+1;
-        solver = await backend.create(device, spec);
-        renderer = await createRenderer(device, bundle.optics, spec.nx*spec.ny, spec.coats);
-        present = await screen(device, spec, renderer.image, canvas, solver.status.buffer);
-        if (restart) return;
-        live = drawing ? sketch(solver, spec) : null;
+        live = null;
         elapsed = time = 0;
         total = drawing ? Infinity : 12;
         const times = [...bundle.times.filter(t => t < total), total];
-        painting = live ?? createPainting(solver, {...bundle, spec, times, brushStep: tick, idleStep: 1/8}, []);
+        const input = {...bundle, spec, times, actions: [], brushStep: tick, idleStep: 1/8};
+        painting = await createSession(device, input, variant,
+            drawing ? {clock: solver => (live = sketch(solver, spec))} : {});
+        try { present = await painting.presenter(canvas); }
+        catch (error) { painting.dispose(); throw error; }
+        if (restart) return;
         progress.hidden = play.hidden = drawing;
         get("paints").hidden = !drawing;
         canvas.classList.toggle("draw", drawing);
@@ -148,15 +146,14 @@ async function main() {
         elapsed = Math.min(total, elapsed + Math.min(0.1, Math.max(0, now-previous)/1000));
         previous = now;
         time = await painting.advanceThrough(elapsed);
-        const fields = await solver.pack();
-        renderer.render(fields);
-        present(fields);
+        await painting.render();
+        present();
         const loads = Array.from(painting.reservoirs()).filter((_, i) => i%channels === 0);
         get("load").textContent = loads.length ? "Water left · " + loads.map(x => x.toFixed(1)).join(" / ") + " µg" : "";
         progress.value = time/total;
         get("clock").textContent = time.toFixed(2) + " s";
         if (time === total) {
-            await solver.status.check();
+            await painting.check();
             running = false;
             play.textContent = "Replay";
         }

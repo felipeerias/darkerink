@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {withBuffers} from "./resources.js";
 import {layout} from "./transport.js";
 
 const shader = `
@@ -96,6 +97,10 @@ function illumination(surface) {
 }
 
 export async function createRenderer(device, optics, cells, sealedCoats, sparse = false, surface = null) {
+    return withBuffers(device, allocate => buildRenderer(device, optics, cells, sealedCoats, sparse, surface, allocate));
+}
+
+async function buildRenderer(device, optics, cells, sealedCoats, sparse, surface, allocate) {
     if (optics.visibility !== 1) throw new Error("Pilot optics requires full pore visibility");
     const paints = optics.spectra ?? [optics];
     const {count, stride, coats} = layout(paints.length, sealedCoats);
@@ -115,13 +120,12 @@ export async function createRenderer(device, optics, cells, sealedCoats, sparse 
         const LAYERS = ${count === 1 ? 1 : coats + 1}u;`;
     const module = device.createShaderModule({code: header + illumination(surface) + shader, label: "Layered spectral reflectance"});
     const pipeline = await device.createComputePipelineAsync({layout: "auto", compute: {module, entryPoint: "main"}});
-    const bands = device.createBuffer({size: packed.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});
+    const bands = allocate({size: packed.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});
     device.queue.writeBuffer(bands, 0, packed);
-    const image = device.createBuffer({size: cells * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC});
+    const image = allocate({size: cells * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC});
     const groups = new WeakMap();
     return {
         image,
-        allocatedBufferBytes: image.size + bands.size,
         render(fields) {
             if (!groups.has(fields)) {
                 const buffers = [fields, bands, image];
@@ -137,6 +141,5 @@ export async function createRenderer(device, optics, cells, sealedCoats, sparse 
             pass.end();
             device.queue.submit([encoder.finish()]);
         },
-        dispose() { bands.destroy(); image.destroy(); }
     };
 }

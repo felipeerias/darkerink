@@ -11,7 +11,24 @@ export function layout(count, coats = count === 1 ? 1 : 2) {
     return {count, coats, stride};
 }
 
-export async function transportShader(device, spec, url, binding) {
+export function validateGrid(device, spec, limits) {
+    const {nx, ny, spacing, step} = spec;
+    if (!Number.isSafeInteger(nx) || !Number.isSafeInteger(ny) || nx < 2 || ny < 2 ||
+        !Number.isFinite(step) || step <= 0 || !Number.isFinite(spacing) || spacing <= 0)
+        throw new RangeError("Invalid painting grid or physical step");
+    const {count, coats, stride} = layout(spec.colourants?.length ?? 1, spec.coats);
+    if (Math.max(nx, ny) > limits.maxAxis || count > limits.maxActivePigments || coats > limits.maxSealedCoats)
+        throw new RangeError("Grid, pigments or coats exceed this solver's limits");
+    if (spec.surface && (!limits.relief || !(spec.surface instanceof Float32Array) || spec.surface.length !== 2*nx*ny))
+        throw new RangeError("Paper relief needs parallel sweeps and a height and mobility per cell");
+    if (spec.lifting && !limits.lift) throw new RangeError("Blotting unsupported");
+    if (4*stride*nx*ny > Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize))
+        throw new RangeError("Sheet fields exceed this device's buffer limit");
+    if (Math.max(Math.ceil(nx*ny/64), Math.ceil(nx/8), Math.ceil(ny/8)) > device.limits.maxComputeWorkgroupsPerDimension)
+        throw new RangeError("Image exceeds this device's dispatch limit");
+}
+
+export async function transportShader(device, spec, url, binding, allocate) {
     const paints = spec.colourants ?? [spec.colourant];
     const {count, coats, stride} = layout(paints.length, spec.coats);
     if (spec.paper.clog_mass_ug_mm2 != null || paints.some(p => p.surface_dispersion_mm2_s !== 0)) {
@@ -29,7 +46,7 @@ export async function transportShader(device, spec, url, binding) {
         @group(0) @binding(8) var<storage, read_write> faults: atomic<u32>;`;
     const module = device.createShaderModule({label: paths.at(-1).pathname, code: [header, ...sources].join("\n")});
     const data = new Float32Array(paints.flatMap(p => [p.capture_per_s, p.release_per_s, p.passage]));
-    const rates = device.createBuffer({label: "Pigment rates", size: data.byteLength,
+    const rates = allocate({label: "Pigment rates", size: data.byteLength,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});
     device.queue.writeBuffer(rates, 0, data);
     return {module, rates, count, stride};
@@ -38,8 +55,8 @@ export async function transportShader(device, spec, url, binding) {
 // Binding 8 is shared across backends, independent of their private field layouts.
 export const statusLayout = () => ({binding: 8, visibility: GPUShaderStage.COMPUTE, buffer: {type: "storage"}});
 
-export function createStatus(device) {
-    const buffer = device.createBuffer({label: "Painting failures", size: 4,
+export function createStatus(device, allocate) {
+    const buffer = allocate({label: "Painting failures", size: 4,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC});
     async function check() {
         const read = device.createBuffer({size: 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST});
