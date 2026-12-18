@@ -3,13 +3,9 @@ import {layout} from "./transport.js";
 
 // Copy packed sRGB directly to the canvas on the GPU. No CPU pixel readback.
 export async function screen(device, spec, image, canvas) {
-    const context = canvas.getContext("webgpu");
     const format = navigator.gpu.getPreferredCanvasFormat();
     const count = spec.colourants?.length ?? 1;
     const {stride} = layout(count, spec.coats);
-    canvas.width = spec.nx;
-    canvas.height = spec.ny;
-    context.configure({device, format});
     const module = device.createShaderModule({code: `
         @group(0) @binding(0) var<storage, read> rgb: array<u32>;
         @group(0) @binding(1) var<storage, read> fields: array<f32>;
@@ -25,10 +21,22 @@ export async function screen(device, spec, image, canvas) {
     const pipeline = await device.createRenderPipelineAsync({layout: "auto",
         vertex: {module, entryPoint: "vertex"}, fragment: {module, entryPoint: "fragment", targets: [{format}]}});
     const groups = new WeakMap();
+    let context;
     return fields => {
         if (!groups.has(fields)) {
             groups.set(fields, device.createBindGroup({layout: pipeline.getBindGroupLayout(0),
                 entries: [image, fields].map((buffer, binding) => ({binding, resource: {buffer}}))}));
+        }
+        // Resizing or configuring clears the canvas. Keep the previous frame
+        // through async setup and make any necessary changes on the first draw.
+        if (!context) {
+            if (canvas.width !== spec.nx) canvas.width = spec.nx;
+            if (canvas.height !== spec.ny) canvas.height = spec.ny;
+            context = canvas.getContext("webgpu");
+            const current = context.getConfiguration?.();
+            if (!current || current.device !== device || current.format !== format) {
+                context.configure({device, format});
+            }
         }
         const encoder = device.createCommandEncoder();
         const pass = encoder.beginRenderPass({colorAttachments: [{view: context.getCurrentTexture().createView(),
