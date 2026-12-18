@@ -14,7 +14,7 @@ def resources(scale):
     files = {}
     for candidate in ("sweeps", "unsplit"):
         files.update(replay_sources(candidate))
-    for name in ("studio.html", "studio.js"):
+    for name in ("studio.html", "studio.js", "screen.js"):
         files[name] = Path(__file__).with_name(name).read_bytes()
     cases = {case: prepare(case, scale=scale)[1] for case in
              ("wet-cross-flat", "simultaneous", "brush-turn-edge", "brush-deposit-only")}

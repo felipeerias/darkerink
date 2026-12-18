@@ -1,0 +1,402 @@
+{
+  "environment": {
+    "width": 960,
+    "height": 640,
+    "mode": "paced",
+    "hz": 60,
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "adapter": {
+      "vendor": "nvidia",
+      "architecture": "ampere",
+      "model": "",
+      "description": "",
+      "isFallbackAdapter": false
+    },
+    "chromium": "Chromium 159.0.8154.58 snap",
+    "windowed": true,
+    "viewport": [
+      1056,
+      652,
+      1
+    ],
+    "ozone": "wayland",
+    "scorer_sha256": "f008943ff08169afe05e68b8f19a37ee780750dc92571f2cf941c056d81d58b8",
+    "build": {
+      "blot.js": "23ccec58b627a87b923b5d0f234ca63339177d84efd33e104ceb4ab4991300b0",
+      "brush.js": "ba466258073af0d12b31921a019960ea5d80ba0fffae41dbc7c6bf9ae95e9eea",
+      "candidates/sweeps/index.js": "60dce52d35e623db42b22d1be0cec5ebb6e77fe9705f9f6f602018264c9ebe14",
+      "candidates/sweeps/parallel.wgsl": "ef58f565356a4338ab7905ba67a220a975a8c8d05d2b8e2a4f800d6da20d4b8f",
+      "candidates/sweeps/sheet.wgsl": "65b89e5126c0dc4ebf4962b658a6afee5b8b60bdd3db791044d21edcae856f0b",
+      "candidates/sweeps/sweeps.wgsl": "f3abc998e696c380da692330a5005336e6a5ff274702dd1a764b30e58ad25866",
+      "observation.js": "e99d6c536d4a5f5e6ccd2292d5a513e1fe43d7ea5bbd93131a8713d6f7adad36",
+      "optics.js": "abe80fbb06947da29ba3a4de5909f4170b0ea604624dbe102c5e206649eb7c1d",
+      "painting.js": "14e2b212fff2277e4b73600c6289ac09c81cdb7d2f32c023ce92b5bb1a662660",
+      "pigment.wgsl": "a866472af86be61c9eece956d04c1f45c14d6d45c195df654a0f4ba686dcc9ab",
+      "raster.js": "b6117638bffaa17518b1baf531a74038cc3a0bb00306d45982efcab553196ab3",
+      "replay.js": "ad575e6ff63dbda7456ae2b66a0390136771ed42179f4995035ec016e0cf7306",
+      "transport.js": "af55fdaa48a110edf5c6db0ab27967876ae70f7eb82c19b661b8356e0ca5c6e9",
+      "playback.js": "7df0e9791566309b673b0f1773645e351a3bc1d65c3d330c222d7c5cb92f9a8a",
+      "screen.js": "3ab235d7bb253825527ca891bfdbd572e938ca46bc9d8add8549d047df406c23"
+    },
+    "device": "NVIDIA RTX A1000",
+    "driver": "620.73.04"
+  },
+  "scenes": {
+    "crossing": {
+      "input_sha256": "43329f06e2ec7840efac380b535f2e7902d227f575ebe6826a7964f18aefa56d",
+      "cpu_target": "crossing-960-d567010dc74e606a8f18674be126ce44adf696d839c18fdfeeb9b5505b26119d",
+      "sweeps": {
+        "config": {
+          "solver": "sweeps"
+        },
+        "cpu_checks": 4,
+        "passed": true,
+        "max_rgb_error": 1,
+        "max_rgb_rmse": 0.00220971,
+        "max_water_residual_ug": 0.0048631,
+        "max_pigment_residual_ug": 1.62057e-08,
+        "cold_setup_ms": 119,
+        "explicit_gpu_bytes": 78644288,
+        "frames": 144,
+        "fps": 10.592,
+        "runs_fps": [
+          10.592
+        ],
+        "gap_ms": {
+          "p50": 49.7,
+          "p95": 289.07,
+          "p99": 303.206,
+          "max": 308.4
+        },
+        "long_gaps": 84,
+        "completion_ms": {
+          "p50": 95.15,
+          "p95": 567.415,
+          "p99": 606.522,
+          "max": 611.0
+        },
+        "over_budget": 109,
+        "advance_js_ms": {
+          "p50": 45.8,
+          "p95": 286.07,
+          "p99": 301.312,
+          "max": 307.6
+        },
+        "redraw_fps": 60.8436,
+        "redraw_p95_ms": 3.625
+      },
+      "parallel": {
+        "config": {
+          "solver": "sweeps",
+          "raster": true,
+          "parallel": true,
+          "sparse": true
+        },
+        "cpu_checks": 4,
+        "passed": true,
+        "max_rgb_error": 1,
+        "max_rgb_rmse": 0.00180422,
+        "max_water_residual_ug": 0.00486096,
+        "max_pigment_residual_ug": 1.07381e-06,
+        "cold_setup_ms": 90.2,
+        "explicit_gpu_bytes": 68977700,
+        "frames": 432,
+        "fps": 60.0134,
+        "runs_fps": [
+          60.0563,
+          60.0134,
+          59.9933
+        ],
+        "gap_ms": {
+          "p50": 16.7,
+          "p95": 16.8,
+          "p99": 16.9,
+          "max": 17.0
+        },
+        "long_gaps": 0,
+        "completion_ms": {
+          "p50": 9.55,
+          "p95": 13.39,
+          "p99": 18.639,
+          "max": 21.3
+        },
+        "over_budget": 5,
+        "advance_js_ms": {
+          "p50": 1.8,
+          "p95": 5.345,
+          "p99": 9.614,
+          "max": 10.3
+        },
+        "redraw_fps": 60.7058,
+        "redraw_p95_ms": 3.815
+      }
+    },
+    "ink": {
+      "input_sha256": "004eb262991481b15cd993341b63b26155f9e8f85f0612f31a941b49d005a2d6",
+      "cpu_target": "ink-960-dc59d51efa379a95ce61a0da08a7ab372092650675f829b9acd14e7dedef7f2d",
+      "sweeps": {
+        "config": {
+          "solver": "sweeps"
+        },
+        "cpu_checks": 4,
+        "passed": true,
+        "max_rgb_error": 1,
+        "max_rgb_rmse": 0.00194878,
+        "max_water_residual_ug": 0.000972971,
+        "max_pigment_residual_ug": 3.02545e-07,
+        "cold_setup_ms": 108.8,
+        "explicit_gpu_bytes": 51610428,
+        "frames": 144,
+        "fps": 14.7668,
+        "runs_fps": [
+          14.7668
+        ],
+        "gap_ms": {
+          "p50": 33.1,
+          "p95": 247.63,
+          "p99": 283.158,
+          "max": 290.1
+        },
+        "long_gaps": 78,
+        "completion_ms": {
+          "p50": 65.25,
+          "p95": 504.94,
+          "p99": 559.985,
+          "max": 577.4
+        },
+        "over_budget": 110,
+        "advance_js_ms": {
+          "p50": 31.95,
+          "p95": 246.735,
+          "p99": 282.072,
+          "max": 286.7
+        },
+        "redraw_fps": 60.0692,
+        "redraw_p95_ms": 3.8
+      },
+      "parallel": {
+        "config": {
+          "solver": "sweeps",
+          "raster": true,
+          "parallel": true,
+          "sparse": true
+        },
+        "cpu_checks": 4,
+        "passed": true,
+        "max_rgb_error": 1,
+        "max_rgb_rmse": 0.00180422,
+        "max_water_residual_ug": 0.000973038,
+        "max_pigment_residual_ug": 2.09163e-05,
+        "cold_setup_ms": 88.7,
+        "explicit_gpu_bytes": 46859036,
+        "frames": 432,
+        "fps": 59.9983,
+        "runs_fps": [
+          60.0386,
+          59.9983,
+          59.9933
+        ],
+        "gap_ms": {
+          "p50": 16.7,
+          "p95": 16.9,
+          "p99": 16.9,
+          "max": 17.0
+        },
+        "long_gaps": 0,
+        "completion_ms": {
+          "p50": 7.7,
+          "p95": 14.19,
+          "p99": 20.907,
+          "max": 21.7
+        },
+        "over_budget": 7,
+        "advance_js_ms": {
+          "p50": 2.0,
+          "p95": 7.29,
+          "p99": 9.807,
+          "max": 11.2
+        },
+        "redraw_fps": 60.3025,
+        "redraw_p95_ms": 3.7
+      }
+    },
+    "wash": {
+      "input_sha256": "e80b0f7e578717862c544e63754ceab970c3d4aecf6aef5b1b8b8a7da79987c8",
+      "cpu_target": "wash-960-fb6e19610deebd063237241a306ace514893db22f37236ff29e4cc9c8ce2634c",
+      "sweeps": {
+        "config": {
+          "solver": "sweeps"
+        },
+        "cpu_checks": 4,
+        "passed": true,
+        "max_rgb_error": 1,
+        "max_rgb_rmse": 0.003125,
+        "max_water_residual_ug": 0.00952167,
+        "max_pigment_residual_ug": 3.71256e-08,
+        "cold_setup_ms": 76.2,
+        "explicit_gpu_bytes": 78644288,
+        "frames": 144,
+        "fps": 4.08359,
+        "runs_fps": [
+          4.08359
+        ],
+        "gap_ms": {
+          "p50": 118.9,
+          "p95": 575.19,
+          "p99": 591.206,
+          "max": 593.3
+        },
+        "long_gaps": 116,
+        "completion_ms": {
+          "p50": 233.35,
+          "p95": 1151.72,
+          "p99": 1165.76,
+          "max": 1168.0
+        },
+        "over_budget": 128,
+        "advance_js_ms": {
+          "p50": 116.1,
+          "p95": 571.3,
+          "p99": 585.734,
+          "max": 589.3
+        },
+        "redraw_fps": 60.9504,
+        "redraw_p95_ms": 4.61
+      },
+      "parallel": {
+        "config": {
+          "solver": "sweeps",
+          "raster": true,
+          "parallel": true,
+          "sparse": true
+        },
+        "cpu_checks": 4,
+        "passed": true,
+        "max_rgb_error": 1,
+        "max_rgb_rmse": 0.00368285,
+        "max_water_residual_ug": 0.0095217,
+        "max_pigment_residual_ug": 2.25603e-06,
+        "cold_setup_ms": 89,
+        "explicit_gpu_bytes": 68977700,
+        "frames": 432,
+        "fps": 60.0638,
+        "runs_fps": [
+          60.0638,
+          60.0941,
+          59.9933
+        ],
+        "gap_ms": {
+          "p50": 16.7,
+          "p95": 16.8,
+          "p99": 16.9,
+          "max": 17.1
+        },
+        "long_gaps": 0,
+        "completion_ms": {
+          "p50": 12.5,
+          "p95": 22.045,
+          "p99": 23.869,
+          "max": 25.0
+        },
+        "over_budget": 29,
+        "advance_js_ms": {
+          "p50": 4.0,
+          "p95": 7.1,
+          "p99": 9.152,
+          "max": 11.0
+        },
+        "redraw_fps": 60.6559,
+        "redraw_p95_ms": 3.835
+      }
+    },
+    "mizu": {
+      "input_sha256": "13a5696c68a39abd88dd89acf586efee9cc6f390c046055cc80690166e78cafa",
+      "cpu_target": "mizu-960-f8b489d298b4887aa2a7e81d074a7b346a1557f8b5c6e57f6050c294dc13a614",
+      "sweeps": {
+        "config": {
+          "solver": "sweeps"
+        },
+        "cpu_checks": 4,
+        "passed": true,
+        "max_rgb_error": 1,
+        "max_rgb_rmse": 0.00180422,
+        "max_water_residual_ug": 0.000263435,
+        "max_pigment_residual_ug": 2.53567e-07,
+        "cold_setup_ms": 76.8,
+        "explicit_gpu_bytes": 51610428,
+        "frames": 144,
+        "fps": 18.9811,
+        "runs_fps": [
+          18.9811
+        ],
+        "gap_ms": {
+          "p50": 44.4,
+          "p95": 126.87,
+          "p99": 145.608,
+          "max": 149.9
+        },
+        "long_gaps": 88,
+        "completion_ms": {
+          "p50": 76.25,
+          "p95": 244.195,
+          "p99": 278.411,
+          "max": 285.0
+        },
+        "over_budget": 111,
+        "advance_js_ms": {
+          "p50": 42.75,
+          "p95": 121.57,
+          "p99": 138.683,
+          "max": 145.6
+        },
+        "redraw_fps": 60.1979,
+        "redraw_p95_ms": 3.6
+      },
+      "parallel": {
+        "config": {
+          "solver": "sweeps",
+          "raster": true,
+          "parallel": true,
+          "sparse": true
+        },
+        "cpu_checks": 4,
+        "passed": true,
+        "max_rgb_error": 1,
+        "max_rgb_rmse": 0.00232924,
+        "max_water_residual_ug": 0.000263445,
+        "max_pigment_residual_ug": 1.26914e-05,
+        "cold_setup_ms": 89,
+        "explicit_gpu_bytes": 46859036,
+        "frames": 432,
+        "fps": 59.9933,
+        "runs_fps": [
+          60.0588,
+          59.9933,
+          59.9933
+        ],
+        "gap_ms": {
+          "p50": 16.7,
+          "p95": 16.8,
+          "p99": 16.9,
+          "max": 17.0
+        },
+        "long_gaps": 0,
+        "completion_ms": {
+          "p50": 8.05,
+          "p95": 12.945,
+          "p99": 15.569,
+          "max": 16.6
+        },
+        "over_budget": 0,
+        "advance_js_ms": {
+          "p50": 2.3,
+          "p95": 7.29,
+          "p99": 9.538,
+          "max": 10.9
+        },
+        "redraw_fps": 60.2287,
+        "redraw_p95_ms": 4.905
+      }
+    }
+  }
+}

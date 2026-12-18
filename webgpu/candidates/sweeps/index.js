@@ -6,14 +6,17 @@ import {transportShader} from "../../transport.js";
 export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 8, lift: true};
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
 
-export async function create(device, spec) {
+export async function create(device, spec, {parallel = false} = {}) {
     const {nx, ny, spacing, step, paper} = spec;
     if (!Number.isSafeInteger(nx) || !Number.isSafeInteger(ny) || nx < 2 || ny < 2 ||
         !Number.isFinite(step) || step <= 0 || !Number.isFinite(spacing) || spacing <= 0) {
         throw new Error("Directional sweeps need a positive timestep and a rectangular grid");
     }
-    const {module, rates, count, stride} = await transportShader(
-        device, spec, new URL("./sweeps.wgsl", import.meta.url), 5);
+    if (parallel && (Math.max(nx, ny) > 1024 || spec.colourants?.length > 2)) {
+        throw new RangeError("Parallel sweeps support up to 1024 cells per axis and two pigments");
+    }
+    const shaders = ["sheet", parallel ? "parallel" : "sweeps"].map(name => new URL(`./${name}.wgsl`, import.meta.url));
+    const {module, rates, count, stride} = await transportShader(device, spec, shaders, 5);
     const bindGroupLayout = device.createBindGroupLayout({
         entries: ["storage", "storage", "uniform", "read-only-storage", "storage", "read-only-storage"].map(
             (type, binding) => ({binding, visibility: GPUShaderStage.COMPUTE, buffer: {type}})),
@@ -26,7 +29,7 @@ export async function create(device, spec) {
 
     const cells = nx * ny;
     const fieldBytes = 4 * stride * cells;
-    const workBytes = 4 * (4 + 2 * count) * cells;
+    const workBytes = 4 * (parallel ? 2 : 4 + 2 * count) * cells;
     if (fieldBytes > Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize)) {
         throw new RangeError("Sheet fields exceed this device's buffer limit");
     }
@@ -55,13 +58,18 @@ export async function create(device, spec) {
     device.queue.writeBuffer(parameters, 0, material);
     const tilesX = Math.ceil(nx / 8);
     const tilesY = Math.ceil(ny / 8);
-    const lines = Math.ceil(Math.max(nx, ny) / 32);
+    const lines = Math.ceil(Math.max(nx, ny) / (parallel ? 1 : 32));
 
     function apply(water, pigment) {
         if (water.length !== cells || pigment.length !== count * cells) throw new Error("Dose dimensions differ");
         device.queue.writeBuffer(doses, 0, water);
         device.queue.writeBuffer(doses, cells * 4, pigment);
+        applyRaster();
+    }
+
+    function applyRaster(encode) {
         const encoder = device.createCommandEncoder();
+        if (encode) encode(encoder, doses);
         const pass = encoder.beginComputePass();
         pass.setBindGroup(0, bindGroup);
         pass.setPipeline(pipelines[0]);
@@ -97,7 +105,7 @@ export async function create(device, spec) {
         lift: water => blot.apply(water, fields),
         lifted: blot?.lifted,
         allocatedBufferBytes: buffers.reduce((sum, buffer) => sum + buffer.size, 0),
-        apply,
+        apply, applyRaster,
         advance(durationSeconds) {
             if (!Number.isFinite(durationSeconds) || durationSeconds < 0) throw new Error("Invalid duration");
             const whole = Math.floor(durationSeconds / step);

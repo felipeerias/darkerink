@@ -109,9 +109,14 @@ def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
         scene = _prefix(scene, 1.)
     if until is not None:
         scene = _prefix(scene, until)
+    return scene, inputs(scene, clear_prefix=case == "flooded-prefix")
+
+
+def inputs(scene, *, clear_prefix=False):
+    """Only prescribed inputs, shared with the frame performance suite."""
     ny, nx = _shape(scene)
     names = list(scene["paints"])
-    if case == "flooded-prefix":
+    if clear_prefix:
         names = names[:1]  # preserve the original clear-column workload
     spectra = []
     colourants = []
@@ -136,7 +141,7 @@ def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
         spec["lifting"] = True
     if strokes(scene) or spec.get("lifting"):
         spec["coats"] = coat_count(scene)
-    return scene, bundle
+    return bundle
 
 
 def _scripted_supply(scene, time, remaining=()):

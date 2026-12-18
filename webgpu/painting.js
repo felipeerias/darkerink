@@ -21,7 +21,7 @@ export function resolveActions(actions, cells, count) {
 
 // A display request consumes only whole physical intervals. Observation
 // times are part of the experiment and redraws never introduce new stops.
-export function createPainting(solver, {spec, times, strokes = [], brushStep, idleStep = Infinity}, impulses) {
+export function createPainting(solver, {spec, times, strokes = [], brushStep, idleStep = Infinity}, impulses, raster) {
     if ((strokes.length && !(brushStep > 0)) || !(idleStep > 0)) throw new RangeError("Invalid painting step");
     const brushes = strokes.map(stroke => new Brush(spec, stroke));
     const stops = new Set([...times, ...impulses.map(dose => dose.time)]);
@@ -41,6 +41,10 @@ export function createPainting(solver, {spec, times, strokes = [], brushStep, id
             if (stop > target) break;
             if (stop > time) {
                 for (const brush of active) {
+                    if (raster) {
+                        raster.deposit(brush, stop, solver);
+                        continue;
+                    }
                     const dose = brush.advanceTo(stop);
                     if (dose) await solver.apply(dose.water, dose.pigment);
                 }

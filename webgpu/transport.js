@@ -17,7 +17,8 @@ export async function transportShader(device, spec, url, binding) {
     if (spec.paper.clog_mass_ug_mm2 != null || paints.some(p => p.surface_dispersion_mm2_s !== 0)) {
         throw new Error("Flat transport requires unclogged pores and zero surface dispersion");
     }
-    const sources = await Promise.all([new URL("./pigment.wgsl", import.meta.url), url].map(async path => {
+    const paths = [new URL("./pigment.wgsl", import.meta.url)].concat(url);
+    const sources = await Promise.all(paths.map(async path => {
         const response = await fetch(path);
         if (!response.ok) throw new Error("Cannot load " + path.pathname);
         return response.text();
@@ -25,7 +26,7 @@ export async function transportShader(device, spec, url, binding) {
     const header = `const N: u32 = ${count}u;
         const COATS: u32 = ${coats}u;
         @group(0) @binding(${binding}) var<storage, read> paints: array<Paint>;`;
-    const module = device.createShaderModule({label: url.pathname, code: [header, ...sources].join("\n")});
+    const module = device.createShaderModule({label: paths.at(-1).pathname, code: [header, ...sources].join("\n")});
     const data = new Float32Array(paints.flatMap(p => [p.capture_per_s, p.release_per_s, p.passage]));
     const rates = device.createBuffer({label: "Pigment rates", size: data.byteLength,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST});

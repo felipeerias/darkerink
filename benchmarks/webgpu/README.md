@@ -4,6 +4,15 @@ Two candidate solvers advance water and pigment on a flat sheet in Chromium. The
 
 The directional solver's pigment transfer revision passes the five earlier conservation regressions. An independent analytical suite also checks capture, pore binding and release on rewetting. [Pigment exchange results and replay commands](pigment-exchange.md)
 
+## Measure complete frames
+
+Use the [four fixed studies](pace/README.md) for work on interactive performance. They measure brush handling, water and pigment transport, spectral colour and canvas submission together. Each run saves the frame trace and checks four times against an independent CPU replay at the same resolution.
+
+```sh
+python3 -m benchmarks.webgpu pace --serve
+python3 -m benchmarks.webgpu pace tmp/pace/first --width 960 --paced
+```
+
 ## Paint and test moving strokes
 
 Run `python3 -m benchmarks.webgpu.studio` from the checkout and open [the loopback page](http://127.0.0.1:8073/). The live study uses the brush, transport and spectral rendering modules directly. It includes a freehand sheet. For reproducible evaluation, run the [seven brush and rewetting cases](brushes.md) and inspect the fields offline.

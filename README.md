@@ -17,6 +17,10 @@ python -m benchmarks check /tmp/darkerink-run --case wet-cross-flat
 
 Run `python -m pytest` from the root for the complete model, benchmark and study test suite. Install the optional `gallery` dependency group for scientific plots. Film export also uses the FFmpeg executable.
 
+## Watch four WebGPU studies
+
+Run `python3 -m benchmarks.webgpu pace --serve` and open [the studies](http://127.0.0.1:8074/) in a WebGPU browser. The page simulates a wet crossing, carbon ink, two meeting washes and [水 in four strokes](http://127.0.0.1:8074/#mizu). Switch between 480 × 320 and 960 × 640 or replay the same path. [Frame measurements and CPU checks](benchmarks/webgpu/pace/README.md)
+
 ## Try a brush in the browser
 
 Run `python3 -m benchmarks.webgpu.studio` and open [the local brush study](http://127.0.0.1:8073/) in a WebGPU browser. Watch the crossed strokes or choose **Freehand** to draw in blue, yellow or carbon. [Brush controls, replay commands and measured limits](benchmarks/webgpu/brushes.md)

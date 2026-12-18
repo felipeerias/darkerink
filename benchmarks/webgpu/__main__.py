@@ -9,6 +9,7 @@ import platform
 import shutil
 import statistics
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 from . import brushes, materials
@@ -109,6 +110,9 @@ def campaign(args, browser, candidates):
 
 
 def main():
+    if sys.argv[1:2] == ["pace"]:
+        from .pace.__main__ import main as measure
+        return measure(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--candidate", action="append", choices=sorted(p.parent.name for p in (ASSETS/"candidates").glob("*/index.js")))

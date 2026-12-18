@@ -64,13 +64,12 @@ function* contacts({points, transfer, dwell, turning}, h, state) {
 
 // Sample equal areas of the trailing parabola. Weight each strip by its
 // changed area for a turning brush. Clip *after* normalising the full print.
-function footprint({rx, ry, tx, ty, width, drag, taut}, {spacing: h, nx, ny}) {
+export function strips({rx, ry, tx, ty, width, drag, taut}, h, visit) {
     const nu = Math.max(4, Math.ceil(4*drag/h));
     const nv = Math.max(4, 2*Math.ceil(2*width/h));
     const slack = 1-taut;
     const peak = 4*slack/(Math.sqrt(taut*taut + 32*slack*slack) + taut);
     const widest = Math.sqrt(1-peak*peak)*(taut + slack*2*peak);
-    const weights = new Map();
     let total = 0;
     for (let i = 0; i < nu; i++) {
         const u = 1 - (1 - (i+0.5)/nu)**(2/3);
@@ -78,6 +77,15 @@ function footprint({rx, ry, tx, ty, width, drag, taut}, {spacing: h, nx, ny}) {
         const span = width*Math.sqrt(1-u)*(scale/widest);
         const x = rx + tx*(drag*u), y = ry + ty*(drag*u);
         total += scale*nv;
+        visit(x, y, span, scale, nv);
+    }
+    return total;
+}
+
+function footprint(c, {spacing: h, nx, ny}) {
+    const weights = new Map();
+    const {tx, ty} = c;
+    const total = strips(c, h, (x, y, span, scale, nv) => {
         for (let j = 0; j < nv; j++) {
             const across = span*((j+0.5)/nv - 0.5);
             const col = Math.floor((x-ty*across)/h);
@@ -86,7 +94,7 @@ function footprint({rx, ry, tx, ty, width, drag, taut}, {spacing: h, nx, ny}) {
             const index = row*nx+col;
             weights.set(index, (weights.get(index) ?? 0) + scale);
         }
-    }
+    });
     let inside = 0;
     for (const weight of weights.values()) inside += weight;
     return {weights, inside, coverage: inside/total};
@@ -135,24 +143,34 @@ export class Brush {
         return this.advanceTo(this.end);
     }
 
-    advanceTo(time) {
+    *intervals(time) {
         if (!Number.isFinite(time) || time < this.time) throw new RangeError("Invalid brush time");
-        const fractions = new Map();
         while (this.current && this.current.start < time) {
             const c = this.current;
             const dt = Math.min(time, c.end) - Math.max(this.time, c.start);
-            const {weights, inside, coverage} = c.print ??= footprint(c, this.spec);
-            if (inside > 0 && dt > 0) {
-                const loss = this.fraction * -Math.expm1(-c.rate * dt * coverage);
-                this.fraction -= loss;
-                for (const [i, weight] of weights) {
-                    fractions.set(i, (fractions.get(i) ?? 0) + loss/inside*weight);
-                }
-            }
+            if (dt > 0) yield {contact: c, dt};
             if (time < c.end) break;
             this.current = this.contacts.next().value;
         }
         this.time = time;
+    }
+
+    release(c, dt, coverage) {
+        const loss = this.fraction * -Math.expm1(-c.rate * dt * coverage);
+        this.fraction -= loss;
+        return loss;
+    }
+
+    advanceTo(time) {
+        const fractions = new Map();
+        for (const {contact: c, dt} of this.intervals(time)) {
+            const {weights, inside, coverage} = c.print ??= footprint(c, this.spec);
+            if (!inside) continue;
+            const loss = this.release(c, dt, coverage);
+            for (const [i, weight] of weights) {
+                fractions.set(i, (fractions.get(i) ?? 0) + loss/inside*weight);
+            }
+        }
         if (!fractions.size) return null;
         const cells = this.spec.nx*this.spec.ny;
         const water = new Float32Array(cells);

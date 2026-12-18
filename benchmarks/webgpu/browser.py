@@ -4,8 +4,10 @@ from collections import Counter
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import secrets
+import signal
 import subprocess
 import sys
 from threading import Event, Thread
@@ -58,7 +60,7 @@ def field_stride(count, coats=None):
     return 2 * ((4 + count * (4 + coats)) // 2)
 
 
-def run_browser(browser, bundle, sources, work, *, software, windowed, timeout):
+def run_browser(browser, bundle, sources, work, *, software, windowed, timeout, ozone=None, window_size=None):
     spec = bundle["spec"]
     cells = spec["nx"] * spec["ny"]
     pigments = len(spec.get("colourants", [None]))
@@ -142,6 +144,15 @@ def run_browser(browser, bundle, sources, work, *, software, windowed, timeout):
                 "--enable-unsafe-webgpu", f"--user-data-dir={work/'profile'}"]
         if not windowed:
             args.append("--headless")
+        if window_size:
+            args.append(f"--window-size={window_size[0]},{window_size[1]}")
+        if ozone == "xvfb":
+            auth = work.resolve()/"xauth"
+            auth.touch(mode=0o600)
+            args = ["xvfb-run", "-a", "-f", str(auth), "--server-args=-screen 0 1440x1000x24",
+                    *args, "--ozone-platform=x11"]
+        elif ozone:
+            args.append(f"--ozone-platform={ozone}")
         if software:
             args.extend(["--enable-unsafe-swiftshader", "--use-webgpu-adapter=swiftshader"])
         else:
@@ -153,7 +164,8 @@ def run_browser(browser, bundle, sources, work, *, software, windowed, timeout):
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            with (work/"browser.log").open("wb") as log, subprocess.Popen([*args, url], stdout=log, stderr=log) as process:
+            with (work/"browser.log").open("wb") as log, subprocess.Popen(
+                    [*args, url], stdout=log, stderr=log, start_new_session=ozone == "xvfb") as process:
                 deadline = monotonic() + timeout
                 try:
                     while not done.wait(.2):
@@ -163,7 +175,10 @@ def run_browser(browser, bundle, sources, work, *, software, windowed, timeout):
                             raise TimeoutError(f"Browser did not finish within {timeout}s")
                 finally:
                     if process.poll() is None:
-                        process.terminate()
+                        if ozone == "xvfb":
+                            os.killpg(process.pid, signal.SIGTERM)
+                        else:
+                            process.terminate()
                         try:
                             process.wait(timeout=5)
                         except subprocess.TimeoutExpired:

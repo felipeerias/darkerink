@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four studies · Darker Ink</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#203139; background:#f8f6f1; font:15px/1.5 system-ui,sans-serif }
+main { max-width:1012px; margin:auto; padding:clamp(12px,3vh,42px) 24px }
+header,nav,footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px }
+header { border-bottom:1px solid #c7c9c5; padding-bottom:12px }
+h1 { margin:0; font:normal clamp(26px,4vw,40px) Georgia,serif; letter-spacing:-.04em }
+small { text-transform:uppercase; font:600 11px system-ui; letter-spacing:.16em; color:#596963 }
+nav { margin:16px 0 }
+button,select { color:inherit; font:inherit; background:transparent; border:0; padding:7px 0; cursor:pointer }
+nav button { border-bottom:2px solid transparent; text-align:left }
+nav button[aria-pressed=true] { border-color:#c45239; color:#973f2c }
+button:hover { color:#973f2c }
+:focus-visible { outline:2px solid #a5482d; outline-offset:3px }
+#replay { padding:8px 20px; background:#203139; color:white; border-radius:4px }
+#replay:disabled { opacity:.6 }
+figure { margin:0; background:#e8e7e2; display:grid; justify-items:center; position:relative }
+canvas { display:block; aspect-ratio:3/2; width:auto; max-width:min(100%,105vh); height:auto; background:#f3f2f8 }
+#progress { position:absolute; bottom:0; left:0; height:2px; background:#c45239; width:100%; transform-origin:left; transform:scaleX(0) }
+footer { margin-top:20px }
+output { font-variant-numeric:tabular-nums; font-size:14px; flex:1; text-align:right }
+p { margin:10px 0; color:#566663 }
+#device { font-size:13px }
+@media(max-width:650px) {
+  main { padding:14px }
+  nav { display:grid; grid-template-columns:1fr 1fr; gap:4px 10px }
+  small { display:none }
+  output { font-size:12px }
+}
+</style>
+<main>
+<header><div><small>Darker Ink &nbsp; / &nbsp; WebGPU</small><h1>Four studies</h1></div>
+<label>Grid <select id="size"></select></label></header>
+<nav aria-label="Study"></nav>
+<figure><canvas width="960" height="640"></canvas><div id="progress"></div></figure>
+<footer><button id="replay" disabled>↻ &nbsp; Replay</button><output>Preparing WebGPU…</output></footer>
+<p id="caption"></p>
+<p id="device"></p>
+</main>
+<script type="module" src="viewer.js"></script>
+</html>

@@ -75,3 +75,36 @@ test("impulses follow transport, contact precedes it, and arbitrary frame pollin
     assert.equal(trace.filter(e => e[0] === "step").reduce((sum, e) => sum+e[1], 0), 4);
     for (const hz of [7, 30, 60, 144]) assert.deepEqual(await run(hz), expected);
 });
+
+test("fixed-point strip scattering preserves water and both pigments through a turn", async () => {
+    const {batch} = await import("../../webgpu/raster.js");
+    const path = {...stroke, points: points.slice(1, 6), pigment: [5, 10]};
+    const grid = {...spec, colourants: [{}, {}]};
+    const direct = new Brush(grid, path);
+    const strips = new Brush(grid, path);
+    const data = new Int32Array(65535*10);
+    const weights = new Float64Array(65535);
+    for (const t of [0.6, 1, 1.5, 1.9, 2]) {
+        const expected = direct.advanceTo(t);
+        const {rows, scales} = batch(strips, t, data, weights);
+        const totals = new Float64Array(grid.nx*grid.ny);
+        for (let r = 0; r < rows; r++) {
+            const i = r*10;
+            for (let j = 0; j < data[i+8]; j++) {
+                const xy = [i, i+1].map(k =>
+                    (data[k]+j*data[k+2]+((data[k+4]+j*data[k+6]) >> 16)) >> 19);
+                totals[xy[1]*grid.nx+xy[0]] += data[i+9] >>> 0;
+            }
+        }
+        for (let i = 0; i < totals.length; i++) {
+            assert.ok(totals[i] <= 0xffffffff);
+            for (let p = 0; p < 3; p++) {
+                const target = p ? expected.pigment[(p-1)*totals.length+i] : expected.water[i];
+                assert.ok(Math.abs(totals[i]*scales[p]-target) < 2e-6*(1+target));
+            }
+        }
+        assert.ok(Math.abs(strips.remaining()[0]-direct.remaining()[0]) < 1e-10);
+    }
+    assert.throws(() => batch(new Brush(spec, stroke), 1, data, weights), /on-sheet/);
+    assert.throws(() => batch(new Brush(grid, path), 1, data, new Float64Array(1)), /too large/);
+});

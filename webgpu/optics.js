@@ -18,6 +18,15 @@ fn layer(k: f32, s: f32, paper: f32) -> f32 {
     return r + paper*tau*tau/(1.0-r*paper);
 }
 
+fn colour(value: vec3f) -> u32 {
+    let xyz = value * vec3<f32>(0.9504559271, 1.0, 1.0890577508);
+    let linear = clamp(vec3<f32>(dot(xyz, vec3<f32>(3.24096994,-1.53738318,-0.49861076)),
+                                 dot(xyz, vec3<f32>(-0.96924364,1.87596750,0.04155506)),
+                                 dot(xyz, vec3<f32>(0.05563008,-0.20397696,1.05697151))), vec3<f32>(0), vec3<f32>(1));
+    let rgb = select(1.055*pow(linear, vec3<f32>(1.0/2.4))-0.055, 12.92*linear, linear <= vec3<f32>(0.0031308));
+    return pack4x8unorm(vec4<f32>(rgb, 1.0));
+}
+
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     let i = gid.x;
@@ -35,11 +44,21 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
         }
         loads[LAYERS-1u][k] = fields[p] + fields[p+1u] + max(0.0, deposit);
     }
+    var first = 0u;
+    if SPARSE {
+        first = LAYERS;
+        for (var j = 0u; j < LAYERS; j++) {
+            for (var k = 0u; k < N; k++) {
+                if loads[j][k] != 0.0 { first = min(first, j); }
+            }
+        }
+        if first == LAYERS { image[i] = colour(BACKING); return; }
+    }
     var xyz = vec3f(0.0);
     for (var band = 0u; band < 31u; band++) {
         let n = band * (4u + 2u*N);
         var reflectance = bands[n];
-        for (var j = 0u; j < LAYERS; j++) {
+        for (var j = first; j < LAYERS; j++) {
             var depth = vec2f(0.0);
             for (var k = 0u; k < N; k++) {
                 let offset = n + 4u + k * 2u;
@@ -49,15 +68,10 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
         }
         xyz += reflectance * vec3f(bands[n+1u], bands[n+2u], bands[n+3u]);
     }
-    xyz *= vec3<f32>(0.9504559271, 1.0, 1.0890577508);
-    let linear = clamp(vec3<f32>(dot(xyz, vec3<f32>(3.24096994,-1.53738318,-0.49861076)),
-                                 dot(xyz, vec3<f32>(-0.96924364,1.87596750,0.04155506)),
-                                 dot(xyz, vec3<f32>(0.05563008,-0.20397696,1.05697151))), vec3<f32>(0), vec3<f32>(1));
-    let rgb = select(1.055*pow(linear, vec3<f32>(1.0/2.4))-0.055, 12.92*linear, linear <= vec3<f32>(0.0031308));
-    image[i] = pack4x8unorm(vec4<f32>(rgb, 1.0));
+    image[i] = colour(xyz);
 }`;
 
-export async function createRenderer(device, optics, cells, sealedCoats) {
+export async function createRenderer(device, optics, cells, sealedCoats, sparse = false) {
     if (optics.visibility !== 1) throw new Error("Pilot optics requires full pore visibility");
     const paints = optics.spectra ?? [optics];
     const {count, stride, coats} = layout(paints.length, sealedCoats);
@@ -67,7 +81,11 @@ export async function createRenderer(device, optics, cells, sealedCoats) {
         const depths = paints.flatMap(p => [p.k[i]/optics.scale, p.s[i]/optics.scale]);
         packed.set([optics.backing[i], ...optics.weights[i], ...depths], i * bandSize);
     }
+    // Only the unpainted backing is constant over the sheet.
+    const backing = [0, 1, 2].map(k => optics.backing.reduce((s, b, i) => s + b*optics.weights[i][k], 0));
     const header = `const N = ${count}u;
+        const SPARSE = ${sparse};
+        const BACKING = vec3f(${backing});
         const STRIDE = ${stride}u;
         const LAYERS = ${count === 1 ? 1 : coats + 1}u;`;
     const module = device.createShaderModule({code: header + shader, label: "Layered spectral reflectance"});
