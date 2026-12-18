@@ -100,6 +100,8 @@ The browser gets prescribed paths, loads, paint, paper and optical parameters. P
 
 At every checkpoint the [screen](quality.py) checks finite nonnegative inventories, deposit partitions, total water and each pigment, the brush reservoirs, surface and pore fields, bound and pore-bound mass, sealed coats, evaporation and sRGB. Mass residuals must stay within 0.000001 µg plus 0.001% of supply. Integrated absolute field errors and evaporation have the same absolute floor plus 0.01% of supply. The reservoir limit is 0.0000001 µg. On an 8-bit scale the RGB root mean square limit is 0.1 and the maximum channel error is 2. These tolerances guard compatibility with the CPU at this grid and step. They do not qualify an approximation against a refined continuum solution.
 
+The [wash timing investigation](../wash-timing.md) separates a warm setup cost from a delay in callback delivery. `warm_setup_ms` records session setup for each timed replay. `metrics.callbacks_after_next_submit` counts callbacks that ran strictly after the following frame's recorded submission in the same replay. A callback can wait behind the next frame's JavaScript even when GPU work finishes earlier. Treat completion percentiles as end-to-end queue observations. Render timing on the GPU and display scanout require separate measurements.
+
 ## Where to experiment
 
 1. `sweeps` retains the JavaScript footprint map and serial Thomas solves along each row or column. `unsplit` exercises the existing explicit solver under the same screen.

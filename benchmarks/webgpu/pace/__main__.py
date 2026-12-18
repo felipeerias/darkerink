@@ -70,6 +70,7 @@ def serve_preview(args, parser):
 
 def summarize(samples, paced=False, count=FRAMES):
     service, gaps, submit, advance, fps = [], [], [], [], []
+    callbacks_after_next_submit = 0
     for sample in samples:
         rows = sample["frames"]
         if [r["tick"] for r in rows] != list(range(1, count+1)):
@@ -82,6 +83,9 @@ def summarize(samples, paced=False, count=FRAMES):
                 or np.any(done-starts+1e-5 < queued) or np.any(np.diff(starts) < 0)
                 or starts[-1] <= starts[0]):
             raise ValueError("Invalid frame trace")
+        # A callback delivered after the next submission includes time for
+        # which JS was busy drawing that frame. Exclude equal timer readings.
+        callbacks_after_next_submit += int(np.sum(done[:-1] > starts[1:] + queued[1:] + 1e-5))
         gaps.extend(np.diff(starts))
         service.extend(done-starts)
         submit.extend(queued)
@@ -94,6 +98,7 @@ def summarize(samples, paced=False, count=FRAMES):
 
     return dict(fps=float(np.median(fps)), runs_fps=fps, completion_ms=stats(service),
                 gap_ms=stats(gaps), submit_ms=stats(submit), advance_js_ms=stats(advance),
+                callbacks_after_next_submit=callbacks_after_next_submit,
                 over_budget=float(np.mean(np.array(service) > 1000/HZ)),
                 long_gaps=int(np.sum(np.array(gaps) > 1.5*1000/HZ)), frames=len(service))
 
@@ -126,6 +131,7 @@ def run(args, case, variant, width, targets, source):
                   ozone=args.ozone, scorer_sha256=hashlib.sha256((HERE/"quality.py").read_bytes()).hexdigest(),
                   input_sha256=scene_hash, cpu_target=targets.name, explicit_gpu_bytes=timing["explicit_gpu_bytes"],
                   cold_setup_ms=timing["cold_setup_ms"], viewport=timing["viewport"],
+                  warm_setup_ms=[r["setup_ms"] for r in timing["warm_samples"]],
                   build={k: hashlib.sha256(v).hexdigest() for k, v in source.items()})
     if args.paced:
         record["redraw"] = summarize([dict(frames=timing["redraw"])], paced=True, count=HZ)

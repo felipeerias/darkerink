@@ -121,7 +121,9 @@ and explicit buffers. Cold setup includes resource and pipeline construction
 after acquiring the device. Across paced blocks it ranged from 147 to 445 ms
 for A and 171 to 189 ms for B.
 
-The wash has an **open performance regression**. Its paced p95 rose
+The wash showed a slowdown in this comparison. The [follow-up investigation](wash-timing.md)
+isolated a setup cost and found that both builds can exhibit the same long
+completion times. In these original runs, paced wash p95 rose
 from 16.20 to 19.39 ms, with B's two blocks at 19.90 and 16.45 ms.
 An additional reverse-order check on just the wash measured B at 19.79 ms
 and A at 16.45 ms (three replays each, kept separate above). The smaller

@@ -93,6 +93,16 @@ def test_trace_checks_and_budget():
         summarize([dict(frames=rows)])
 
 
+def test_callback_overlap_uses_the_next_submission_within_the_same_replay():
+    rows = [dict(tick=i+1, start_ms=16*i, done_ms=16*i+10, advance_js_ms=3., submit_ms=4.) for i in range(5)]
+    rows[0]["done_ms"] = 19.9  # Next frame started, submission still in progress.
+    rows[1]["done_ms"] = 36.0  # Same timer reading as next submission.
+    rows[2]["done_ms"] = 52.1  # Callback after next submission.
+    rows[-1]["done_ms"] = 95.0  # Last frame has no successor.
+    result = summarize([dict(frames=rows)]*2, paced=True, count=5)
+    assert result["callbacks_after_next_submit"] == 2
+
+
 def test_compare_rejects_mismatch_and_failed_quality():
     a = dict(case="ink", width=480, height=320, mode="serial", hz=60, input_sha256="input",
              cpu_target="cpu", scorer_sha256="score", adapter={}, platform="host", chromium="test", windowed=True, ozone=None,
