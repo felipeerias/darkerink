@@ -133,15 +133,23 @@ def prepare(case: str, scale: int = 1, shifted: bool = False, until=None):
         scene = _prefix(scene, 1.)
     if until is not None:
         scene = _prefix(scene, until)
-    bundle = inputs(scene, clear_prefix=case == "flooded-prefix")
+    surface = None
     if case == "wet-cross-tooth":
         z = _elevation(scene)
-        bundle["spec"]["surface"] = np.stack((z, np.ones_like(z)), axis=-1).ravel().tolist()
-    return scene, bundle
+        surface = np.stack((z, np.ones_like(z)), axis=-1).ravel().tolist()
+    return scene, inputs(scene, surface=surface, clear_prefix=case == "flooded-prefix")
 
 
-def inputs(scene, *, clear_prefix=False):
-    """Only prescribed inputs, shared with the frame performance suite."""
+def inputs(scene, *, surface=None, clear_prefix=False):
+    """Translate only settings representable by this browser protocol."""
+    allowed = {"version", "title", "size_mm", "spacing_mm", "step_s", "brush_step_s", "paper",
+               "paints", "actions", "observations_s"}
+    if surface is not None:
+        if "relief" not in scene:
+            raise ValueError("A prepared surface requires matching relief")
+        allowed.update(("relief", "formation"))
+    if scene.get("version") != 1 or set(scene) - allowed:
+        raise ValueError(f"Unsupported WebGPU scene version or options: {sorted(set(scene)-allowed)}")
     ny, nx = _shape(scene)
     names = list(scene["paints"])
     if clear_prefix:
@@ -156,6 +164,8 @@ def inputs(scene, *, clear_prefix=False):
               "scale": 1., "visibility": 1.}
     spec = {"nx": nx, "ny": ny, "spacing": scene["spacing_mm"], "step": scene["step_s"],
             "paper": asdict(Paper(**scene["paper"]))}
+    if surface is not None:
+        spec["surface"] = surface
     if len(names) == 1:
         spec["colourant"] = colourants[0]
         optics.update(spectra[0])

@@ -105,3 +105,7 @@ At every checkpoint the [screen](quality.py) checks finite nonnegative inventori
 3. `parallel` adds [cyclic reduction](../../../webgpu/candidates/sweeps/parallel.wgsl) for the implicit water and upstream pigment systems. One workgroup owns a line, with 16 KiB of shared equations. Dry lines skip the solve. Empty paper uses the integrated backing colour and painted pixels skip empty leading coats. The active layers still use all 31 spectral bands.
 
 The accelerated brush needs fully on-sheet contacts and at most 65,535 strips per brush interval. The parallel solver handles two pigments and up to 1,024 cells per axis. These limits are explicit failures. The default preview uses this variant. The existing freehand studio remains independent. To evaluate another implementation, add a named configuration to `VARIANTS`, keep the input and measurement code fixed, and compare all four cases at matching resolutions.
+
+### Target integrity
+
+The target identity includes the ordered palette, reference sources, target writer, paper and lighting code, effective illumination, physical inputs and clock. Old keys remain separate. Each complete entry has a checksum manifest. Concurrent generators publish by directory rename and verify the winner. If validation fails, use a fresh cache directory. Browser-only solver changes reuse the same CPU targets. A configuration that changes how a reference is produced needs a fresh comparison baseline.

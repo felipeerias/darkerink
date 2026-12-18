@@ -9,7 +9,7 @@ from .scenes import CHECKS
 from .targets import FIELDS
 
 
-def score(targets, frames, spacing, out):
+def score(targets, frames, spacing, out, *, coats=4):
     results = []
     for tick, (state, rgb, remaining, _) in zip(CHECKS, frames, strict=True):
         expected = json.loads((targets/f"{tick}.json").read_text())
@@ -27,7 +27,7 @@ def score(targets, frames, spacing, out):
         area = spacing**2
         lost = area * state[..., evap].sum(dtype=float)
         bound = fields["deposited"]
-        layers = state[..., evap+1:evap+1+4*n].reshape(*rgb.shape[:2], 4, n).transpose(2, 3, 0, 1)
+        layers = state[..., evap+1:evap+1+coats*n].reshape(*rgb.shape[:2], coats, n).transpose(2, 3, 0, 1)
         active = bound - layers.sum(axis=0, dtype=float)
         errors = []
         if np.any(active < 0) or np.any(fields["pore_deposit"] > bound):

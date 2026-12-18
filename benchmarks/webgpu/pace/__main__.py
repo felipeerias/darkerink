@@ -118,7 +118,7 @@ def run(args, case, variant, width, targets, source):
                              window_size=(max(1100, width+80), max(840, spec["ny"]+160)))
         frames = read_frames(Path(tmp), width, spec["ny"], len(CHECKS), len(spec.get("colourants", [None])),
                              coats=spec["coats"], brushes=len(payload["strokes"]))
-        quality = score(targets, frames, spec["spacing"], out)
+        quality = score(targets, frames, spec["spacing"], out, coats=spec["coats"])
     stats = summarize(timing["warm_samples"], args.paced)
     record = dict(case=case, width=width, height=spec["ny"], variant=variant, config=VARIANTS[variant],
                   paper=args.paper, prewet=args.prewet,

@@ -98,8 +98,6 @@ def scene(name, width, stock="flat", prewet=None):
 
 def workload(name, width, stock="flat", prewet=None):
     s = scene(name, width, stock, prewet)
-    bundle = inputs(s)
+    bundle = inputs(s, surface=paper_input(width) if stock == "coldpress" else None)
     bundle["spec"]["coats"] = 4
-    if stock == "coldpress":
-        bundle["spec"]["surface"] = paper_input(width)
     return bundle

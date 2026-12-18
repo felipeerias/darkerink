@@ -43,7 +43,8 @@ def run(args, browser, candidate, case):
         assessment = evaluate(scene, case, export, refine_time=args.refine_reference)
         revision_files = {name: hashlib.sha256(data).hexdigest() for name, data in sources.items()}
         times = [r["completed_ms"] for r in timing["warm_samples"]]
-        meta = {"candidate": candidate, "case": case, "cells_xy": [spec["nx"], spec["ny"]],
+        meta = {"config": dict(solver=candidate, parallel=bool(spec.get("surface")), raster=False, sparse=False),
+                "candidate": candidate, "case": case, "cells_xy": [spec["nx"], spec["ny"]],
                 "physical_end_s": bundle["times"][-1], "scale": args.scale,
                 "solver_step_divisor": args.solver_step_divisor, "solver_maximum_step_s": spec["step"],
                 "shifted": args.shifted and case == "finite-drop", "software_requested": args.software, "windowed": args.windowed,
