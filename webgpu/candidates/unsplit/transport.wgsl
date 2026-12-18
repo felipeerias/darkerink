@@ -58,10 +58,16 @@ fn apply(@builtin(global_invocation_id) at: vec3u) {
     let water = dose_water[i];
     addSurface(&cell, water);
     let old = Water(vec3f(cell.water, cell.evaporated), history[i].fine);
-    let absorbed = select(0.0, water, p.wet_pores != 0u);
+    let vacant = max(0.0, p.capacity-cell.water.y);
+    let absorbed = select(0.0, min(water, vacant), p.wet_pores != 0u);
+    if p.wet_pores == 1u && absorbed < water {
+        atomicOr(&faults, PORE_OVERFLOW);
+        after[i] = before[i];
+        next_history[i] = history[i];
+        return;
+    }
     let supplied = add_water(old, vec3f(water-absorbed, absorbed, 0.0));
     cell.water = supplied.value.xy;
-    if p.wet_pores != 0u && cell.water.y > p.capacity { atomicOr(&faults, PORE_OVERFLOW); }
     for (var k = 0u; k < N; k++) {
         cell.pigment[k].mobile.x += dose_pigment[i + k * p.width * p.height];
     }

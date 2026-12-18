@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Explicit finite-volume transport in both sheet directions on the same time level.
 import {createBlotter} from "../../blot.js";
-import {createStatus, statusLayout, transportShader} from "../../transport.js";
+import {createStatus, splitDuration, statusLayout, transportShader} from "../../transport.js";
 
 export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 8, lift: true};
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
@@ -65,7 +65,7 @@ export async function create(device, spec) {
         pass.end();
         device.queue.submit([encoder.finish()]);
     }
-    function apply(water, pigment, pore = false) {
+    function apply(water, pigment, pore = false, spill = false) {
         if (!(water instanceof Float32Array) || water.length !== n ||
             !(pigment instanceof Float32Array) || pigment.length !== count * n) {
             throw new Error("Dose dimensions differ");
@@ -80,7 +80,7 @@ export async function create(device, spec) {
         // both infiltration and evaporation reduce the maximum film thickness.
         maxFilm += maxDose;
         integers[10] = Number(uniformSheet);
-        integers[11] = Number(pore);
+        integers[11] = pore ? (spill ? 2 : 1) : 0;
         device.queue.writeBuffer(params, 0, uniforms);
         device.queue.writeBuffer(doseWater, 0, water);
         device.queue.writeBuffer(dosePigment, 0, pigment);
@@ -99,8 +99,7 @@ export async function create(device, spec) {
         const maxCoefficients = Math.max(4 * filmMobility, poreMobility);
         const cfl = 0.9 * spacing * spacing / maxCoefficients;
         const maxDt = uniformSheet ? step : Math.min(step, cfl);
-        const count = Math.floor(duration / maxDt);
-        const remainder = duration - count * maxDt;
+        const [count, remainder] = splitDuration(duration, maxDt);
         integers[10] = Number(uniformSheet);
         if (count > 0) {
             uniforms[2] = maxDt;
@@ -119,7 +118,11 @@ export async function create(device, spec) {
     if (blot) buffers.push(...blot.buffers);
     buffers.push(status.buffer);
     return {
-        lift: water => blot.apply(water, currentAndNext[current], history[current]),
+        prewetPores: (water, pigment) => apply(water, pigment, true, true),
+        lift(water) {
+            blot.apply(water, currentAndNext[current], history[current]);
+            uniformSheet = false;
+        },
         lifted: blot?.lifted,
         status,
         allocatedBufferBytes: buffers.reduce((sum, buffer) => sum + buffer.size, 0),

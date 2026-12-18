@@ -63,7 +63,8 @@ export function createPainting(solver, {spec, times, strokes = [], brushStep, id
             const end = boundaries[index];
             const active = brushes.filter(b => b.start <= time && time < b.end);
             const dt = Math.min(end-time, active.length ? brushStep : idleStep);
-            const stop = dt === end-time ? end : time+dt;
+            const next = time+dt;
+            const stop = dt === end-time || end-next <= 4*Number.EPSILON*end ? end : next;
             if (stop === time && end !== time) throw new RangeError("Physical step below clock precision");
             if (stop > target) break;
             if (stop > time) {
@@ -82,7 +83,8 @@ export function createPainting(solver, {spec, times, strokes = [], brushStep, id
             while (event < impulses.length && impulses[event].time === stop) {
                 const dose = impulses[event++];
                 if (dose.lift) await solver.lift(dose.water);
-                else await solver.apply(dose.water, dose.pigment, dose.pore);
+                else if (dose.pore) await solver.prewetPores(dose.water, dose.pigment);
+                else await solver.apply(dose.water, dose.pigment);
             }
         }
         return time;

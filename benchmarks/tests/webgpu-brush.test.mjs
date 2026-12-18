@@ -2,6 +2,7 @@
 // Run with node --test benchmarks/tests/webgpu-brush.test.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {splitDuration} from "../../webgpu/transport.js";
 import {Brush} from "../../webgpu/brush.js";
 import {createPainting, resolveActions} from "../../webgpu/painting.js";
 
@@ -18,7 +19,8 @@ test("a clear prewet covers fractional cells in its prescribed layer before the 
         const actions = resolveActions([{time: 0, rect: [.5, .25, 2.25, 2], loading: 8, layer}], grid);
         const history = [];
         const solver = {
-            apply: (water, pigment, pore) => history.push({water, pigment, pore}),
+            apply: (water, pigment) => history.push({water, pigment, pore:false}),
+            prewetPores: (water, pigment) => history.push({water, pigment, pore:true}),
             advance: dt => history.push(dt),
         };
         const mark = {...stroke, points: [[0, 1, 1, 1], [.1, 2, 1, 1]], stops: [0, .1], pigment: [1, 0]};
@@ -155,3 +157,17 @@ for (const operation of ["apply", "lift", "advance"]) {
         assert.equal(attempts, 1);
     });
 }
+
+test("exact multiples do not create extra wet sweeps and real short steps survive", async () => {
+    assert.deepEqual(splitDuration(.4-.3, .1), [1, 0]);
+    assert.deepEqual(splitDuration(1e-18, .1), [0, 1e-18]);
+    assert.ok(splitDuration(.1+1e-10, .1)[1] > 0);
+    const trace = [];
+    const sim = createPainting({advance: dt => trace.push(dt)},
+        {spec, times: [.8, .8000000001], idleStep: .1}, []);
+    await sim.advanceThrough(.8);
+    assert.equal(trace.length, 8);
+    await sim.advanceThrough(.8000000001);
+    assert.equal(trace.length, 9);
+    assert.ok(trace[8] > 0 && trace[8] < 2e-10);
+});

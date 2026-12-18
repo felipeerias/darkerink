@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // CPU-order, implicit face solves for a multi-pigment sheet.
 import {createBlotter} from "../../blot.js";
-import {createStatus, statusLayout, transportShader} from "../../transport.js";
+import {createStatus, splitDuration, statusLayout, transportShader} from "../../transport.js";
 
 export const capabilities = {contract: "flat-transport-v1", maxActivePigments: 10, maxSealedCoats: 8, lift: true};
 export const requirements = {requiredFeatures: [], requiredLimits: {}};
@@ -28,7 +28,7 @@ export async function create(device, spec, {parallel = false} = {}) {
             (type, binding) => ({binding, visibility: GPUShaderStage.COMPUTE, buffer: {type}})).concat(statusLayout()),
     });
     const layout = device.createPipelineLayout({bindGroupLayouts: [bindGroupLayout]});
-    const entryPoints = ["addDose", "firstSweep", "secondSweep", "exchangeAndDry", "finishStep", "wetPores"];
+    const entryPoints = ["addDose", "firstSweep", "secondSweep", "exchangeAndDry", "finishStep", "wetPores", "prewetPores"];
     const pipelines = await Promise.all(entryPoints.map(entryPoint => device.createComputePipelineAsync({
         label: entryPoint, layout, compute: {module, entryPoint},
     })));
@@ -76,12 +76,12 @@ export async function create(device, spec, {parallel = false} = {}) {
     const tilesY = Math.ceil(ny / 8);
     const lines = Math.ceil(Math.max(nx, ny) / (parallel ? 1 : 32));
 
-    function apply(water, pigment, pore = false) {
+    function apply(water, pigment, pore = false, spill = false) {
         if (water.length !== cells || pigment.length !== count * cells) throw new Error("Dose dimensions differ");
         if (pore && pigment.some(x => x !== 0)) throw new Error("Only clear water can prewet pores");
         device.queue.writeBuffer(doses, 0, water);
         if (!pore) device.queue.writeBuffer(doses, cells * 4, pigment);
-        applyRaster(null, pore ? pipelines[5] : pipelines[0]);
+        applyRaster(null, pipelines[pore ? (spill ? 6 : 5) : 0]);
     }
 
     function applyRaster(encode, pipeline = pipelines[0]) {
@@ -125,12 +125,12 @@ export async function create(device, spec, {parallel = false} = {}) {
         lifted: blot?.lifted,
         status,
         allocatedBufferBytes: buffers.reduce((sum, buffer) => sum + buffer.size, 0),
+        prewetPores: (water, pigment) => apply(water, pigment, true, true),
         apply, applyRaster,
         advance(durationSeconds) {
             if (!Number.isFinite(durationSeconds) || durationSeconds < 0) throw new Error("Invalid duration");
-            const whole = Math.floor(durationSeconds / step);
+            const [whole, tail] = splitDuration(durationSeconds, step);
             advanceSteps(whole, step);
-            const tail = durationSeconds - whole * step;
             if (tail > 0) advanceSteps(1, tail);
         },
         pack() { return fields; },

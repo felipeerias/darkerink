@@ -42,3 +42,17 @@ def test_cache_publish_race_and_corrupt_entry(tmp_path):
     (first/"30.png").write_bytes(b"partial")
     with pytest.raises(ValueError, match="corrupt"):
         render()
+
+def test_scripted_pore_doses_and_wet_step_count():
+    from reference.painting import Painting
+    s = scene("crossing", 48, "flat", "pore")
+    wet = dict(s["actions"][0], rect_mm=[0., 0., 48., 32.])
+    s.update(actions=[dict(wet, water_ug_mm2=d) for d in (63., 7.)], observations_s=[0., .3, .4], step_s=.1)
+    p = Painting(s)
+    p.advance_to(0)
+    np.testing.assert_array_equal(p.sheet.pore_water, 65.)
+    np.testing.assert_array_equal(p.sheet.surface_water, 5.)
+    p.advance_to(.3)
+    trace = []
+    p.advance_to(.4, on_step=lambda paint: trace.append(paint.sheet.time_s))
+    assert trace == [.4]

@@ -23,18 +23,27 @@ struct SweepOrder {
 @group(0) @binding(3) var<storage, read> dose: array<f32>;
 @group(0) @binding(4) var<storage, read_write> order: SweepOrder;
 
-@compute @workgroup_size(8, 8)
-fn wetPores(@builtin(global_invocation_id) gid: vec3u) {
+fn poreDose(gid: vec3u, spill: bool) {
     if gid.x >= params.nx || gid.y >= params.ny { return; }
     let i = gid.y * params.nx + gid.x;
     let water = dose[i];
     if water == 0.0 { return; }
     var cell = sheet[i];
     addSurface(&cell, water);
-    // A prescribed pore dose must fit. Flag invalid histories for the audit.
-    cell.water.y += water;
-    if cell.water.y > params.capacity { atomicOr(&faults, PORE_OVERFLOW); }
+    let absorbed = min(water, max(0.0, params.capacity - cell.water.y));
+    if !spill && absorbed < water { atomicOr(&faults, PORE_OVERFLOW); return; }
+    cell.water += vec2f(water-absorbed, absorbed);
     sheet[i] = cell;
+}
+
+@compute @workgroup_size(8, 8)
+fn wetPores(@builtin(global_invocation_id) gid: vec3u) {
+    poreDose(gid, false);
+}
+
+@compute @workgroup_size(8, 8)
+fn prewetPores(@builtin(global_invocation_id) gid: vec3u) {
+    poreDose(gid, true);
 }
 
 @compute @workgroup_size(8, 8)

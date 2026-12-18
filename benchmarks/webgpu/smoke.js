@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import {createPainting, resolveActions} from "./painting.js";
 import {post} from "./observation.js";
 import * as sweeps from "./candidates/sweeps/index.js";
 import * as unsplit from "./candidates/unsplit/index.js";
@@ -65,6 +66,63 @@ async function failures(device, spec) {
     } finally { solver.dispose(); }
 }
 
+async function edgeCases(device, spec) {
+    const {nx, ny, spacing} = spec;
+    const n = nx*ny, capacity = spec.paper.capacity_ug_mm2;
+    const paper = {...spec.paper, evaporation_ug_mm2_s:0, infiltration_per_s:0, surface_diffusivity_mm2_s:1};
+    const config = {...spec, paper, step:.1, lifting:true};
+    const zero = new Float32Array(n);
+    for (const [backend, parallel] of [[unsplit,false], [sweeps,false], [sweeps,true]]) {
+        const solver = await backend.create(device, config, {parallel});
+        try {
+            const rect = [0,0,nx*spacing,ny*spacing];
+            const actions = [capacity-2, 7].map(loading => ({rect, loading, time:0, layer:"pore"}));
+            const painting = createPainting(solver, {spec:config, times:[0]}, resolveActions(actions, config));
+            await painting.advanceThrough(0);
+            await solver.status.check();
+            const state = await read(device, solver.pack());
+            assert(state[0] === 5 && state[1] === capacity, "Prewet fills available pores then spills");
+        } finally { solver.dispose(); }
+    }
+
+    const at = nx*3+4;
+    async function blotted(force) {
+        const solver = await unsplit.create(device, config);
+        try {
+            const demand = new Float32Array(n);
+            demand[at] = 1;
+            const water = new Float32Array(n).fill(4);
+            if (force) {
+                solver.apply(demand, zero);
+                water[at]--;
+            }
+            solver.apply(water, zero);
+            solver.lift(demand);
+            solver.advance(.05);
+            await solver.status.check();
+            return await read(device, solver.pack());
+        } finally { solver.dispose(); }
+    }
+    const ordinary = await blotted(false);
+    const spatial = await blotted(true);
+    assert(ordinary[at*8] > 3 && ordinary.every((v,i) => v === spatial[i]), "Local blot restarts spatial flow");
+
+    async function swept(dt) {
+        const solver = await sweeps.create(device, config, {parallel:true});
+        try {
+            const water = new Float32Array(n);
+            water[at] = 10;
+            solver.apply(water, zero);
+            solver.advance(dt);
+            solver.advance(.1);
+            await solver.status.check();
+            return await read(device, solver.pack());
+        } finally { solver.dispose(); }
+    }
+    const exact = await swept(.1), tail = await swept(.4-.3);
+    assert(exact.every((v,i) => v === tail[i]), "Wet sweep order survives a rounded boundary");
+}
+
 async function run() {
     const bundle = await (await fetch("bundle")).json();
     const adapter = await navigator.gpu?.requestAdapter({powerPreference:"high-performance"});
@@ -77,6 +135,7 @@ async function run() {
         device.pushErrorScope("validation");
         const spec = {...bundle.spec, colourant: {...bundle.spec.colourant, capture_per_s:0}};
         await failures(device, spec);
+        await edgeCases(device, spec);
         const error = await device.popErrorScope();
         if (error) throw new Error(error.message);
         await post("smoke", JSON.stringify({adapter: vendor+" "+architecture, checks}));

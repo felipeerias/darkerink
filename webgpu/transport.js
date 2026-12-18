@@ -59,3 +59,12 @@ export function createStatus(device) {
     }
     return {buffer, check};
 }
+
+// Only discard roundoff following at least one full step. A genuine short
+// interval, even much shorter than this tolerance, is still a physical step.
+export function splitDuration(duration, step) {
+    const whole = Math.floor(duration / step);
+    if (!Number.isSafeInteger(whole)) throw new RangeError("Unrepresentable step count");
+    const rest = duration - whole*step;
+    return [whole, whole && rest <= 8*Number.EPSILON*duration ? 0 : rest];
+}
